@@ -22,6 +22,12 @@ class Donnees(unittest.TestCase):
         self.assertEqual(len(ids), 421)
         self.assertEqual(len(set(ids)), len(ids), "ids en double")
 
+    def test_chaque_icone_utilisee_existe(self):
+        # Un « <use href="#ic-…"> » vers un symbole absent s'affiche vide, sans aucune erreur : rien d'autre ne le signale.
+        utilisees = set(re.findall(r"#(ic-[\w-]+)", HTML)) | set(re.findall(r'icon: "(ic-[\w-]+)"', HTML))
+        definies = set(re.findall(r'<symbol id="(ic-[\w-]+)"', HTML))
+        self.assertEqual(sorted(utilisees - definies), [], "icônes utilisées mais sans <symbol>")
+
     def test_chaque_fiche_a_un_texte(self):
         for m in re.finditer(r'^\s*\{ id: "([a-z]+\d+)".*$', HTML, re.M):
             self.assertRegex(m.group(0), r'desc: "[^"]{3,}', m.group(1))
