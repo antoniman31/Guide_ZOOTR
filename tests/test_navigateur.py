@@ -935,8 +935,8 @@ class Navigateur(unittest.TestCase):
         self.assertIn("encore 10", etat(20))
         pg.evaluate("toggleItem('eq23', 'ameliorations')")
         self.assertIn("Obtenu", etat(10), "récompense cochée dans l'onglet Améliorations")
-        # Les 6 paliers : 10, 20, 30, 40, 50, 100.
-        self.assertEqual(pg.evaluate("[...document.querySelectorAll('#skullHouse [data-palier]')].map(e => e.dataset.palier).join(',')"), "10,20,30,40,50,100")
+        # Les 5 paliers dont la récompense a une fiche : 10 à 50 (le palier 100 est retiré tant qu'il n'est pas confirmé).
+        self.assertEqual(pg.evaluate("[...document.querySelectorAll('#skullHouse [data-palier]')].map(e => e.dataset.palier).join(',')"), "10,20,30,40,50")
         # Ailleurs que dans Skulltulas, le bloc est caché.
         pg.evaluate("switchTab('chants')")
         self.assertFalse(pg.is_visible("#skullHouse"), "bloc visible hors de l'onglet Skulltulas")

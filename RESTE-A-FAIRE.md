@@ -36,7 +36,6 @@ Mis à jour le 01/12/2026 (Réglages en sections). Les chiffres viennent de mesu
 
 ## Données à trancher
 
-- Palier 100 de la Maison des Skulltulas : « 200 rubis par visite » vient de deux guides lus en résumé seulement (Puissance Zelda, Zeldacentral) ; paliers 10 à 50 concordants. À confirmer en jeu, puis retirer « à vérifier » du bloc.
 - Améliorations Mojo : les pages de Puissance Zelda (Arbre Mojo, quêtes annexes) ne couvrent pas les paliers de Bâtons et de Noix Mojo ; seul Zeldacentral les compte. Aucune fiche ajoutée faute de seconde source ; à confirmer en jeu avant d'ajouter 2 à 4 fiches (deux sont peut-être déjà dans les étapes « Scène de la Forêt » de l'onglet Masques).
 - Vache #8 (`cl91`, Forteresse Gerudo) : aucune source lue ne la confirme ; la garder « À vérifier » ou la retirer (la case cochée disparaîtrait, exporter avant).
 - Skulltulas #18, #99 et #100 : tranché le 01/12/2026, les fiches sont déjà telles que choisies (#18 lieu et Grappin du guide avec texte à nous, #99 Enfant, #100 Adulte d'après les objets requis, déduction non confirmée par le guide). Elles gardent « À vérifier » : à confirmer en jeu, puis retirer la mention.
