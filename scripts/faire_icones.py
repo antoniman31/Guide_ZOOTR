@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fabrique les icônes de la PWA (« 100 % » et ZOOTR en Hylia Serif, la police du titre du site) dans icones/. À relancer seulement si le dessin change : les PNG sont commités.
+"""Fabrique les icônes de la PWA (« GZ » en Hylia Serif, la police du titre du site) dans icones/. À relancer seulement si le dessin change : les PNG sont commités.
 
 Dépendance de développement : Playwright (déjà requise par tests/test_navigateur.py). CHROME_PATH vise un Chrome déjà installé."""
 import os
@@ -26,11 +26,10 @@ def svg(taille, marge):
     c = taille * (1 - 2 * marge)
     m = taille / 2
     f = 'font-family="Hylia Serif, Georgia, serif" fill="%s" text-anchor="middle"' % OR
+    # « GZ » (Guide ZOOTR) seul : lisible à 48 px, ce que « 100 % / ZOOTR » n'était pas. Le centre optique est un peu sous le milieu.
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{taille}" height="{taille}" viewBox="0 0 {taille} {taille}">'
             f'<rect width="{taille}" height="{taille}" fill="{FOND}"/>'
-            f'<text x="{m}" y="{m - c * 0.02:.0f}" font-size="{c * 0.30:.0f}" {f}>100%</text>'
-            f'<rect x="{m - c * 0.28:.0f}" y="{m + c * 0.06:.0f}" width="{c * 0.56:.0f}" height="{max(2, c * 0.012):.0f}" fill="{OR}"/>'
-            f'<text x="{m}" y="{m + c * 0.30:.0f}" font-size="{c * 0.20:.0f}" {f}>ZOOTR</text></svg>')
+            f'<text x="{m}" y="{m + c * 0.19:.0f}" font-size="{c * 0.56:.0f}" {f}>GZ</text></svg>')
 
 
 def main():

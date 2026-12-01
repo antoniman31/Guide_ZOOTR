@@ -38,7 +38,7 @@ serveur tiers), plus de quoi l'installer : `manifest.webmanifest`, `sw.js` (serv
 - `INDEX=/chemin/copie.html` vise une autre copie de la page, pour vérifier qu'un test échoue sur une copie sabotée.
 - Pas de lint séparé : `node --check` du script est dans `test_donnees`.
 - `python3 scripts/injecter_version.py --sortie site` : fabrique le dossier publié (page avec commit court et date du build, plus `versions/`) ; le workflow `pages.yml` le fait au déploiement, après une CI verte sur `main`.
-- `CHROME_PATH=… python3 scripts/faire_icones.py` : refabrique les trois PNG de `icones/` (« 100 % » et ZOOTR en Hylia Serif, lue dans le `@font-face` de `index.html`) ; à relancer seulement si le dessin change.
+- `CHROME_PATH=… python3 scripts/faire_icones.py` : refabrique les trois PNG de `icones/` (« GZ » en Hylia Serif, lue dans le `@font-face` de `index.html`) ; à relancer seulement si le dessin change.
 - Contrôle à la main : ouvrir `index.html` dans un navigateur, à 360 et 412 px, en clair et en sombre.
 
 ## Pièges
