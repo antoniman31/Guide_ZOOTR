@@ -1158,9 +1158,11 @@
   .stat-group .stat-card { min-height: 64px; padding: var(--space-3); gap: var(--space-2); }
   .stat-group .stat-card-title { font-size: 0.7rem; line-height: 1.2; letter-spacing: 0.02em; overflow-wrap: break-word; hyphens: auto; }
   .stat-group .stat-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  @media (max-width: 420px) { .stat-group .stat-card-icon { display: none; } }
   .stat-group .stat-card-val { font-size: 1.1rem; }
   .stat-group .stat-card-icon .icon-lg { width: 24px; height: 24px; }
+  /* Icône à gauche et toujours visible, même sur écran étroit : elle sert à repérer la catégorie d'un coup d'œil. */
+  .stat-group .stat-card { justify-content: flex-start; }
+  .stat-group .stat-card-icon { order: -1; flex-shrink: 0; display: flex; align-items: center; }
   @media (min-width: 900px) {
     .stat-cards-wrap, .dashboard > .stat-group { display: block; }
   }
@@ -1199,28 +1201,38 @@
 
 <!-- Sprite SVG Material Symbols Rounded embarqué (zéro requête réseau) -->
 <svg style="display:none" aria-hidden="true">
+  <!-- Icônes des cartes de catégorie : Material Symbols (arrondi), une par catégorie -->
+  <symbol id="ic-c-biggoron" viewBox="0 -960 960 960"><path d="M190-180h420q13 0 21.5 8.5T640-150q0 13-8.5 21.5T610-120H190q-13 0-21.5-8.5T160-150q0-13 8.5-21.5T190-180Zm150-194L202-512q-17-17-17.5-41.5T201-596l29-30 224 222-30 30q-17 17-42 17t-42-17Zm296-212L414-810l30-29q18-17 42.5-16.5T528-838l138 138q17 17 17 42t-17 42l-30 30Zm181 405L302-696l42-42 515 515q9 9 9 21t-9 21q-9 9-21 9t-21-9Z"/></symbol>
+  <symbol id="ic-c-masks" viewBox="0 -960 960 960"><path d="M773-676q13.6 0 22.8-9.2 9.2-9.2 9.2-22.8 0-13.6-9.2-22.8-9.2-9.2-22.8-9.2-13.6 0-22.8 9-9.2 9-9.2 23t9.2 23q9.2 9 22.8 9Zm-172 0q13.6 0 22.8-9.2 9.2-9.2 9.2-22.8 0-13.6-9-22.8-9-9.2-23-9.2t-23 9q-9 9-9 23t9.2 23q9.2 9 22.8 9Zm29.5 85q-26.5 9-42.5 32-6 10 1 19.5t19.86 9.5h154.28q12.86 0 19.86-9.5t1-19.5q-16-23-42.5-32t-55.5-9q-29 0-55.5 9Zm-522 441.75Q40-217.5 40-315v-207q0-24.75 17.63-42.38Q75.25-582 100-582h348q24.75 0 42.38 17.62Q508-546.75 508-522v207q0 97.5-68.5 165.75T274-81q-97 0-165.5-68.25ZM397-192.11q51-51.12 51-122.89v-207H100v207q0 71.77 51.16 122.89 51.16 51.11 123 51.11T397-192.11ZM920-820v216q0 95.62-69.5 160.31T687-379q-23 0-47-4.5T594-396q-12-5-17-16.09-5-11.08 0-22.91 5-11 16.09-16.5 11.08-5.5 22.91-.5 17 6 35.5 9.5T689-439q69 0 120-47.5T860-604v-216H509v159q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-159q0-24.75 17.63-42.38Q484.25-880 509-880h351q24.75 0 42.38 17.62Q920-844.75 920-820ZM189-386q13.6 0 22.8-9.2 9.2-9.2 9.2-22.8 0-13.6-9.2-22.8-9.2-9.2-22.8-9.2-13.6 0-22.8 9.2-9.2 9.2-9.2 22.8 0 13.6 9.2 22.8 9.2 9.2 22.8 9.2Zm196-9.2q9-9.2 9-22.8 0-13.6-9.2-22.8-9.2-9.2-22.8-9.2-13.6 0-22.8 9.2-9.2 9.2-9.2 22.8 0 13.6 9 22.8 9 9.2 23 9.2t23-9.2ZM332.5-240q26.5-9 42.71-31.63Q381-282 373.96-291.5 366.91-301 354-301H200q-12.91 0-19.96 9.5-7.04 9.5-1.25 19.87Q195-249 221.5-240t55.5 9q29 0 55.5-9ZM274-332Zm406-298Z"/></symbol>
+  <symbol id="ic-c-skulltulas" viewBox="0 -960 960 960"><path d="M365.5-155.5Q314-191 282-247l-75 43q-11 6-22.5 3T167-215q-6-11-3-23t14-18l79-46q-5-17-9-34t-6-34h-92q-13 0-21.5-8.5T120-400q0-13 8.5-21.5T150-430h92q2-17 6-34t9-34l-80-47q-11-6-13.5-18t3.5-23q6-11 17.5-13.5T207-596l74 43q9-16 20-29.5t23-26.5q-2-8-3-15.5t-1-15.5q0-28 10.5-54.5T360-742l-45-44q-9-9-9-21t9-21q9-9 21.5-9.5T358-829l49 49q17-10 35-15t38-5q20 0 38 5t35 15l50-49q9-9 21-8.5t21 9.5q9 9 9 21t-9 21l-45 45q18 21 28.5 47t10.5 54q0 8-.5 15t-2.5 15q12 13 22.5 26.5T678-554l75-42q11-6 22.5-3t17.5 14q6 11 3 23t-14 18l-79 45q6 17 9.5 34t5.5 35h92q13 0 21.5 8.5T840-400q0 13-8.5 21.5T810-370h-92q-2 17-5.5 34.5T703-301l79 46q11 6 14 18t-3 23q-6 11-17.5 13.5T753-204l-75-43q-32 56-83.5 91.5T480-120q-63 0-114.5-35.5ZM381-654q23-13 48-19.5t51-6.5q26 0 50.5 6.5T578-655q-6-33-35-59t-63-26q-34 0-63.5 26T381-654Zm99 474q77 0 128.5-69T660-400q0-75-48.5-147.5T480-620q-83 0-131.5 72.5T300-400q0 82 51.5 151T480-180Zm-21.5-108.5Q450-297 450-310v-180q0-13 8.5-21.5T480-520q13 0 21.5 8.5T510-490v180q0 13-8.5 21.5T480-280q-13 0-21.5-8.5Z"/></symbol>
+  <symbol id="ic-c-hearts" viewBox="0 -960 960 960"><path d="M458.19-144Q447-148 439-156l-53-49Q262-320 171-424.5T80-643q0-90.15 60.5-150.58Q201-854 290-854q51 0 101 24.5t89 80.5q44-56 91-80.5t99-24.5q89 0 149.5 60.42Q880-733.15 880-643q0 114-91 218.5T574-205l-53 49q-8.25 8.38-19.12 12.19Q491-140 480.19-140q-10.8 0-22-4ZM454-683q-27-49-71-80t-93-31q-66 0-108 42.5t-42 108.93q0 57.57 38.88 121.22 38.88 63.66 93 123.5Q326-338 384-286.5q58 51.5 96 86.5 38-34 96-86t112-112.5q54-60.5 93-124.19T820-643q0-66-42.5-108.5T670-794q-50 0-93.5 30.5T504-683q-5 8-11 11.5t-14 3.5q-8 0-14.5-3.5T454-683Zm26 186Z"/></symbol>
+  <symbol id="ic-c-flacons" viewBox="0 -960 960 960"><path d="M172-120q-41.78 0-59.39-39T124-230l248-280v-270h-52q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h320q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5h-52v270l248 280q29 32 11.39 71T788-120H172Zm-12-60h640L528-488v-292h-96v292L160-180Zm318-300Z"/></symbol>
+  <symbol id="ic-c-chants" viewBox="0 -960 960 960"><path d="M286.5-163.5Q243-207 243-270t43.5-106.5Q330-420 393-420q28 0 50.5 8t39.5 22v-420q0-13 8.5-21.5T513-840h174q13 0 21.5 8.5T717-810v75q0 13-8.5 21.5T687-705H543v435q0 63-43.5 106.5T393-120q-63 0-106.5-43.5Z"/></symbol>
+  <symbol id="ic-c-fees" viewBox="0 -960 960 960"><path d="m654-454-91 147q-8 13-22.5 10T522-314l-33-133-306 305q-9 9-21 9t-21-9q-9-9-9-21t9-21l305-305-133-33q-14-4-17-18.5t10-22.5l147-92-12-172q-1-15 12.5-22t24.5 3l132 111 160-64q14-5 24 5t5 24l-65 160 111 132q10 11 3.5 24.5T827-441l-173-13ZM131-721q-5-5-5-11t5-11l46-46q5-5 11-5t11 5l45 45q5 5 5 11t-5 11l-46 46q-5 5-11 5t-11-5l-45-45Zm428 307 63-102 120 9-78-92 45-111-111 45-92-78 9 120-102 64 117 29 29 116Zm163 283-46-46q-5-5-4.5-11t5.5-11l45-45q5-5 11-5t11 5l46 46q5 5 4.5 11t-5.5 11l-45 45q-5 5-11 5t-11-5ZM578-579Z"/></symbol>
+  <symbol id="ic-c-ameliorations" viewBox="0 -960 960 960"><path d="M310-160q-13 0-21.5-8.5T280-190q0-13 8.5-21.5T310-220h340q13 0 21.5 8.5T680-190q0 13-8.5 21.5T650-160H310Zm148.5-178.5Q450-347 450-360v-326L350-586q-9 9-21 9t-21-9q-9-9-9-21t9-21l151-151q5-5 10-7t11-2q6 0 11 2t10 7l151 151q9 9 9 21t-9 21q-9 9-21 9t-21-9L510-686v326q0 13-8.5 21.5T480-330q-13 0-21.5-8.5Z"/></symbol>
+  <symbol id="ic-c-equipement" viewBox="0 -960 960 960"><path d="M470.12-85q-4.56-1-9.12-3-139-47-220-168.5t-81-266.61V-719q0-19.26 10.88-34.66Q181.75-769.07 199-776l260-97q11-4 21-4t21 4l260 97q17.25 6.93 28.13 22.34Q800-738.26 800-719v195.89Q800-378 719-256.5T499-88q-4.56 2-9.12 3T480-84q-5.32 0-9.88-1Zm9.88-58q115-38 187.5-143.5T740-523v-196l-260-98-260 98v196q0 131 72.5 236.5T480-143Zm0-337Z"/></symbol>
+  <symbol id="ic-c-fleches" viewBox="0 -960 960 960"><path d="M686-450H190q-13 0-21.5-8.5T160-480q0-13 8.5-21.5T190-510h496L459-737q-9-9-9-21t9-21q9-9 21-9t21 9l278 278q5 5 7 10t2 11q0 6-2 11t-7 10L501-181q-9 9-21 9t-21-9q-9-9-9-21t9-21l227-227Z"/></symbol>
+  <symbol id="ic-c-armes" viewBox="0 -960 960 960"><path d="M769-88 645-212l-67 67q-19 19-35.5 4.5T514-167q-17-17-17-42t17-42l199-199q17-17 42-17t42 17q12 12 26.5 28.5T819-386l-67 67 123 124q9 9 9 21t-9 21l-64 65q-9 9-21 9t-21-9Zm102-627L427-271l19 20q30 30 15 57t-37 49q-9 9-21 9t-21-9l-67-67L191-88q-9 9-21 9t-21-9l-65-65q-9-9-9-21t9-21l124-124-67-67q-9-9-9-21t9-21q22-22 49-37t57 15l20 19 435-435q8-8 19.5-13t23.5-5h105q13 0 21.5 8.5T880-854v118q0 6-2 11t-7 10ZM320-568l38-38 38-38-38 38-38 38Zm-63 21L98-706q-8-8-13-19.5T80-749v-105q0-13 8.5-21.5T110-884h105q12 0 23.5 5t19.5 13l159 159q9 9 9 21t-9 21q-9 9-21 9t-21-9L215-824h-75v75l159 160q9 9 9 21t-9 21q-9 9-21 9t-21-9Zm126 233 437-435v-75h-75L308-389l75 75Zm0 0-37-38-38-37 38 37 37 38Z"/></symbol>
+  <symbol id="ic-c-objets" viewBox="0 -960 960 960"><path d="M220-80q-24.75 0-42.37-17.63Q160-115.25 160-140v-510q0-55 34-95.5t86-50.5v-54q0-12.75 8.63-21.38Q297.25-880 310-880h40q12.75 0 21.38 8.62Q380-862.75 380-850v50h200v-50q0-12.75 8.63-21.38Q597.25-880 610-880h40q12.75 0 21.38 8.62Q680-862.75 680-850v54q52 10 86 50.5t34 95.5v510q0 24.75-17.62 42.37Q764.75-80 740-80H220Zm0-60h520v-510q0-38-26-64t-64-26H310q-37.12 0-63.56 26Q220-688 220-650v510Zm400-270v50q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-80q0-12.75-8.62-21.38Q662.75-470 650-470H310q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5h310Zm-140-30Z"/></symbol>
+  <symbol id="ic-c-donjons" viewBox="0 -960 960 960"><path d="M40-180v-380q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v50h110v-300q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v50h100v-50q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v50h100v-50q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v50h100v-50q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v300h110v-50q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v380q0 24.75-17.62 42.37Q884.75-120 860-120H600q-12.75 0-21.37-8.63Q570-137.25 570-150v-90q0-38-26-64t-64-26q-38 0-64 26t-26 64v90q0 12.75-8.62 21.37Q372.75-120 360-120H100q-24.75 0-42.37-17.63Q40-155.25 40-180Zm60 0h230v-60q0-63 43.5-106.5T480-390q63 0 106.5 43.5T630-240v60h230v-270H720q-12.75 0-21.37-8.63Q690-467.25 690-480v-220H270v220q0 12.75-8.62 21.37Q252.75-450 240-450H100v270Zm278-310h44.57q3.72 0 5.57-2.5Q430-495 430-498v-72q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62-8.5 8.63-8.5 21.38v72q0 3 2.5 5.5t5.5 2.5Zm160 0h44.57q3.72 0 5.57-2.5Q590-495 590-498v-72q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62-8.5 8.63-8.5 21.38v72q0 3 2.5 5.5t5.5 2.5Zm-58 50Z"/></symbol>
+  <symbol id="ic-c-boss" viewBox="0 -960 960 960"><path d="M240-80v-170q-36-16-65.5-43T124-355.5Q103-391 91.5-433T80-520q0-158 112-259t288-101q176 0 288 101t112 259q0 45-11.5 87T836-355.5Q815-320 785.5-293T720-250v170H240Zm60-60h70v-100h60v100h100v-100h60v100h70v-147q37-11 66.5-33t50.5-52.5q21-30.5 32-68.02 11-37.52 11-79.33 0-133.99-94-217.07Q632-820 480.04-820q-151.95 0-246 83.09Q140-653.82 140-519.81q0 41.81 11 79.31t32 68q21 30.5 50.5 52.5t66.5 33v147Zm120-220h120l-60-120-60 120Zm-79.91-100q28.91 0 49.41-20.59 20.5-20.59 20.5-49.5t-20.59-49.41q-20.59-20.5-49.5-20.5t-49.41 20.59q-20.5 20.59-20.5 49.5t20.59 49.41q20.59 20.5 49.5 20.5Zm280 0q28.91 0 49.41-20.59 20.5-20.59 20.5-49.5t-20.59-49.41q-20.59-20.5-49.5-20.5t-49.41 20.59q-20.5 20.59-20.5 49.5t20.59 49.41q20.59 20.5 49.5 20.5ZM480-140Z"/></symbol>
+  <symbol id="ic-c-miniboss" viewBox="0 -960 960 960"><path d="M480-120q-65.37 0-121.18-31Q303-182 276-240h-86q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h62q-7-26-7-52.67V-406h-56q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h56q0-29 .5-57.5T254-580h-64q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h90q14-28 37-49t51-35l-57-56q-8-8-8-19.79 0-11.78 8.42-20.35 7.72-7.86 19.65-7.86t19.93 8l74 74q27.67-10 56.34-10Q510-756 538-746l74-74q8-8 19.79-8 11.78 0 20.35 8.42 7.86 7.72 7.86 19.65T652-780l-56 56q28 14 49.4 35.67Q666.8-666.67 683-640h88q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5h-65q9 28 8.5 56.67-.5 28.66-.5 57.33h57q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5h-57q0 27 .5 53.5T708-300h63q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5h-86q-26 59-82.45 89.5Q546.11-120 480-120Zm.16-60Q552-180 603-230.5T654-353v-167q0-72-51.16-122.5t-123-50.5Q408-693 357-642.5T306-520v167q0 72 51.16 122.5t123 50.5ZM430-320h100q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H430q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Zm0-173h100q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H430q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Zm50.5 57h-.5.5-.5.5-.5.5-.5.5Z"/></symbol>
+  <symbol id="ic-c-cles" viewBox="0 -960 960 960"><path d="M232-432q-20-20-20-48t20-48q20-20 48-20t48 20q20 20 20 48t-20 48q-20 20-48 20t-48-20Zm48 192q-100 0-170-70T40-480q0-100 70-170t170-70q72 0 126 34t85 103h344q6 0 11 2t10 7l82 82q5 5 7 10.5t2 11.5q0 6-2.5 11t-7.5 10L812-334q-4 4-9 6t-10 2q-5 0-9.5-1t-9.5-4l-69-50-70 51q-4 3-8.5 4t-9.5 1q-5 0-9.5-1.5T599-331l-57-46h-51q-25 60-78.5 98.5T280-240Zm0-60q58 0 107-38.5t63-98.5h114l54 45q-1 0 0 0h.5-.5l88-63 82 62h-.5.5l85-79 .5.5-.5-.5h.5-.5l-51-51H450q-12-56-60-96.5T280-660q-75 0-127.5 52.5T100-480q0 75 52.5 127.5T280-300Z"/></symbol>
+  <symbol id="ic-c-pierres" viewBox="0 -960 960 960"><path d="M455-159q-12-5-21-16L105-570q-7-8-10.5-17.5T91-608q0-7 2-13.5t5-13.5l85-172q8-15 22.5-24t31.5-9h486q17 0 31.5 9t22.5 24l85 172q3 7 5 13.5t2 13.5q0 11-3.5 20.5T855-570L526-175q-9 11-21 16t-25 5q-13 0-25-5Zm-87-471h224l-75-150h-74l-75 150Zm82 381v-321H183l267 321Zm60 0 267-321H510v321Zm149-381h136l-75-150H584l75 150Zm-494 0h136l75-150H240l-75 150Z"/></symbol>
+  <symbol id="ic-c-receptacles" viewBox="0 -960 960 960"><path d="M433-490ZM40-625q0-90 60.5-152.5T250-840q57 0 105.5 26.5T440-736q42-54 89-79t101-25q78 0 132 52t68 127q2 12-5 21.5T806-628q-12 2-21.5-5T773-652q-9-55-46.5-91.5T630-780q-53 0-95 31t-67 79q-5 8-12.68 13T439-652q-9 0-16-5t-12-13q-25-48-66.5-79t-94.65-31Q184-780 142-735.5T100-625q0 39 15.5 76t53.89 84.07q38.39 47.06 104.5 110Q340-292 440-200l97-85q8-8 19.93-7.28 11.92.72 20.12 8.64Q586-275 586-262t-10 21l-95 84q-9 8-19.75 11.5t-21.5 3.5q-10.75 0-21.16-3.81T400-158q-44-41-105.5-94t-118-113.5Q120-426 80-492.5T40-625Zm690 215H630q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h100v-100q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v100h100q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H790v100q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-100Z"/></symbol>
+  <symbol id="ic-c-quetes" viewBox="0 -960 960 960"><path d="M260-429v279q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-620q0-12.75 8.63-21.38Q217.25-800 230-800h289q10.5 0 18.75 6.5T548-776l14 62h208q12.75 0 21.38 8.62Q800-696.75 800-684v310q0 12.75-8.62 21.37Q782.75-344 770-344H568q-10.5 0-18.75-6T539-367l-14-62H260Zm335 25h145v-250H535q-10.5 0-18.75-6.5T506-678l-14-62H260v251h292q10.5 0 18.75 6T581-466l14 62Zm-95-168Z"/></symbol>
+  <symbol id="ic-c-poes" viewBox="0 -960 960 960"><path d="M253-173q-93-93-93-227 0-116 71.5-225T428-811q17-11 34.5-.5T480-780v72q0 34 23.5 57t57.5 23q18 0 33.5-7.5T622-658q8-9 18-12.5t19 2.5q66 45 103.5 116T800-400q0 134-93 227T480-80q-134 0-227-93Zm-33-227q0 63 28.5 118.5T328-189q-4-12-6-24.5t-2-24.5q0-32 12-60t35-51l113-111 113 111q23 23 35 51t12 60q0 12-2 24.5t-6 24.5q51-37 79.5-92.5T740-400q0-54-23-105.5T651-600q-21 15-44 23.5t-46 8.5q-61 0-101-41.5T420-714v-20q-92 66-146 156.5T220-400Zm260 24-71 70q-14 14-21.5 31t-7.5 37q0 41 29 69.5t71 28.5q42 0 71-28.5t29-69.5q0-20-7.5-37T551-306l-71-70Z"/></symbol>
+  <symbol id="ic-c-ames" viewBox="0 -960 960 960"><path d="M160-210q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h400q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H160Zm560 0q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h80q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5h-80ZM160-370q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h80q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5h-80Zm240 0q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h400q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H400ZM160-530q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h440q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H160Zm600 0q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h40q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5h-40ZM160-690q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h200q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H160Zm360 0q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h280q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H520Z"/></symbol>
+  <symbol id="ic-c-potins" viewBox="0 -960 960 960"><path d="M920-591q0 80-24.5 142T826-333q-10 12-24.5 13T776-330q-11-11-10.5-26t10.5-27q36-44 55-92.5T850-591q0-67-19-115.5T776-799q-10-12-10.5-27t10.5-26q11-11 25.5-10t24.5 13q45 54 69.5 116T920-591Zm-200 0q0 32-9.5 61T684-475q-8 12-22 13t-25-10q-11-11-12-25t7-27q8-14 13-31t5-36q0-19-5-36t-13-31q-8-13-7-27t12-25q11-11 25-10t22 13q17 26 26.5 55t9.5 61ZM360-441q-66 0-108-42t-42-108q0-66 42-108t108-42q66 0 108 42t42 108q0 66-42 108t-108 42ZM40-180v-34q0-38 19-64.5t49-41.5q51-26 120.5-43T360-380q62 0 131 17t120 43q30 15 49.5 41.5T680-214v34q0 25-17.5 42.5T620-120H100q-25 0-42.5-17.5T40-180Zm60 0h520v-34q0-16-8.5-29.5T587-266q-48-27-109-40.5T360-320q-57 0-118.5 14.5T132-266q-14 7-23 21.5t-9 30.5v34Zm324.5-346.5Q450-552 450-591t-25.5-64.5Q399-681 360-681t-64.5 25.5Q270-630 270-591t25.5 64.5Q321-501 360-501t64.5-25.5ZM360-591Zm0 411Z"/></symbol>
+  <symbol id="ic-c-pensees" viewBox="0 -960 960 960"><path d="m446-418 2 30q.74 6.22 4.78 10.11 4.05 3.89 9.94 3.89h32.39q5.89 0 10.02-3.89 4.12-3.89 4.87-10.11l2-30q12-2 22.47-8.46Q544.94-432.92 553-441l30 10q5 2 10 0t7.8-6.85l15.4-26.3q2.8-4.85 2.3-9.85t-5.19-9.17L593-499q5-14 5-29t-5-29l20.31-15.83Q618-577 618.5-582t-2.3-9.85l-15.4-26.3Q598-623 593-625t-10 0l-30 10q-8.33-7.69-19.17-13.85Q523-635 512-638l-2-30q-.74-6.22-4.78-10.11-4.05-3.89-9.94-3.89h-32.39q-5.89 0-10.01 3.89-4.13 3.89-4.88 10.11l-2 30q-11 3-21.83 9.15Q413.33-622.69 405-615l-30-10q-5-2-10 0t-7.8 6.85l-15.4 26.3Q339-587 339.5-582t5.19 9.17L365-557q-5 14-5 29t5 29l-20.31 15.83Q340-479 339.5-474t2.3 9.85l15.4 26.3Q360-433 365-431t10 0l30-10q8.06 8.08 18.53 14.54Q434-420 446-418Zm-16.5-60.38q-20.5-20.38-20.5-49.5t20.38-49.62q20.38-20.5 49.5-20.5t49.62 20.38q20.5 20.38 20.5 49.5t-20.38 49.62q-20.38 20.5-49.5 20.5t-49.62-20.38ZM240-252q-57-52-88.5-121.5T120-520q0-150 105-255t255-105q125 0 221.5 73.5T827-615l55 218q4 14-5 25.5T853-360h-93v140q0 24.75-17.62 42.37Q724.75-160 700-160H600v50q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63Q540-97.25 540-110v-80q0-12.75 8.63-21.38Q557.25-220 570-220h130v-170q0-12.75 8.63-21.38Q717.25-420 730-420h84l-45-180q-24-97-105-158.5T480-820q-125 0-212.5 86.5T180-522.46q0 64.42 26.32 122.39Q232.65-342.09 281-297l19 18v169q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63Q240-97.25 240-110v-142Zm257-198Z"/></symbol>
+  <symbol id="ic-c-vaches" viewBox="0 -960 960 960"><path d="M169.86-485Q132-485 106-511.14t-26-64Q80-613 106.14-639t64-26Q208-665 234-638.86t26 64Q260-537 233.86-511t-64 26ZM291-681.14q-26-26.14-26-64T291.14-809q26.14-26 64-26T419-808.86q26 26.14 26 64T418.86-681q-26.14 26-64 26T291-681.14Zm250 0q-26-26.14-26-64T541.14-809q26.14-26 64-26T669-808.86q26 26.14 26 64T668.86-681q-26.14 26-64 26T541-681.14ZM789.86-485Q752-485 726-511.14t-26-64Q700-613 726.14-639t64-26Q828-665 854-638.86t26 64Q880-537 853.86-511t-64 26ZM266-75q-42 0-69-31.53-27-31.52-27-74.47 0-42 25.5-74.5T250-318q22-22 41-46.5t36-50.5q29-44 65-82t88-38q52 0 88.5 38t65.5 83q17 26 35.5 50t40.5 46q29 30 54.5 62.5T790-181q0 42.95-27 74.47Q736-75 694-75q-54 0-107-9t-107-9q-54 0-107 9t-107 9Z"/></symbol>
+  <symbol id="ic-c-coffres" viewBox="0 -960 960 960"><path d="M180-80q-24.75 0-42.37-17.63Q120-115.25 120-140v-483q-17-6-28.5-21.39T80-680v-140q0-24.75 17.63-42.38Q115.25-880 140-880h680q24.75 0 42.38 17.62Q880-844.75 880-820v140q0 20.22-11.5 35.61T840-623v483q0 24.75-17.62 42.37Q804.75-80 780-80H180Zm0-540v480h600v-480H180Zm-40-60h680v-140H140v140Zm250 260h180q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H390q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Zm90 40Z"/></symbol>
+  <symbol id="ic-c-chrono" viewBox="0 -960 960 960"><path d="M390-860q-13 0-21.5-8.5T360-890q0-13 8.5-21.5T390-920h180q13 0 21.5 8.5T600-890q0 13-8.5 21.5T570-860H390Zm111.5 438.5Q510-430 510-443v-170q0-13-8.5-21.5T480-643q-13 0-21.5 8.5T450-613v170q0 13 8.5 21.5T480-413q13 0 21.5-8.5Zm-161 312Q275-138 226-187t-77.5-114.5Q120-367 120-441t28.5-139.5Q177-646 226-695t114.5-77.5Q406-801 480-801q67 0 126 22.5T711-716l30-30q9-9 21-9t21 9q9 9 9 21t-9 21l-30 30q36 40 61.5 97T840-441q0 74-28.5 139.5T734-187q-49 49-114.5 77.5T480-81q-74 0-139.5-28.5Zm352-119Q780-316 780-441t-87.5-212.5Q605-741 480-741t-212.5 87.5Q180-566 180-441t87.5 212.5Q355-141 480-141t212.5-87.5ZM480-440Z"/></symbol>
+  <symbol id="ic-c-foes" viewBox="0 -960 960 960"><path d="M324-111.5Q251-143 197-197t-85.5-127Q80-397 80-480t31.5-156Q143-709 197-763t127-85.5Q397-880 480-880t156 31.5Q709-817 763-763t85.5 127Q880-563 880-480t-31.5 156Q817-251 763-197t-127 85.5Q563-80 480-80t-156-31.5ZM721-239q99-99 99-241t-99-241q-99-99-241-99t-241 99q-99 99-99 241t99 241q99 99 241 99t241-99Zm-411-71q-70-70-70-170t70-170q70-70 170-70t170 70q70 70 70 170t-70 170q-70 70-170 70t-170-70Zm297.5-42.5Q660-405 660-480t-52.5-127.5Q555-660 480-660t-127.5 52.5Q300-555 300-480t52.5 127.5Q405-300 480-300t127.5-52.5Zm-184-71Q400-447 400-480t23.5-56.5Q447-560 480-560t56.5 23.5Q560-513 560-480t-23.5 56.5Q513-400 480-400t-56.5-23.5Z"/></symbol>
   <symbol id="ic-triforce" viewBox="0 0 100 88">
     <polygon points="50,4 73,44 27,44" fill="currentColor"/>
     <polygon points="27,44 50,84 4,84" fill="currentColor"/>
     <polygon points="73,44 96,84 50,84" fill="currentColor"/>
-  </symbol>
-  <symbol id="ic-explore" viewBox="0 -960 960 960">
-    <path d="M300-300l280-100 100-280-280 100-100 280Zm180-150q-12.75 0-21.37-8.63Q450-467.25 450-480t8.63-21.38Q467.25-510 480-510t21.38 8.62Q510-492.75 510-480t-8.62 21.37Q492.75-450 480-450Zm0 370q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/>
-  </symbol>
-  <symbol id="ic-sword" viewBox="0 -960 960 960">
-    <path d="M762-96 645-212l-88 88-28-28q-23-23-23-57t23-57l169-169q23-23 57-23t57 23l28 28-88 88 116 117q12 12 12 28t-12 28l-50 50q-12 12-28 12t-28-12Zm118-628L426-270l5 4q23 23 23 57t-23 57l-28 28-88-88L198-96q-12 12-28 12t-28-12l-50-50q-12-12-12-28t12-28l116-117-88-88 28-28q23-23 57-23t57 23l4 5 454-454h160v160Z"/>
-  </symbol>
-  <symbol id="ic-theater" viewBox="0 0 24 24">
-    <path fill-rule="evenodd" d="M5 4.5H19V13C19 17.2 15.6 20.2 12 21.2C8.4 20.2 5 17.2 5 13ZM9 9.5A1.6 1.6 0 1 0 9 12.7A1.6 1.6 0 1 0 9 9.5ZM15 9.5A1.6 1.6 0 1 0 15 12.7A1.6 1.6 0 1 0 15 9.5ZM9.5 15.4H14.5V16.9H9.5Z"/>
-  </symbol>
-  <symbol id="ic-bug" viewBox="0 -960 960 960">
-    <path d="M480-200q66 0 113-47t47-113v-160q0-66-47-113t-113-47q-66 0-113 47t-47 113v160q0 66 47 113t113 47Zm-80-120h160v-80H400v80Zm0-160h160v-80H400v80Zm80 40Zm0 320q-65 0-120.5-32T272-240H160v-80h84q-3-20-3.5-40t-.5-40h-80v-80h80q0-20 .5-40t3.5-40h-84v-80h112q14-23 31.5-43t40.5-35l-64-66 56-56 86 86q28-9 57-9t57 9l88-86 56 56-66 66q23 15 41.5 34.5T688-640h112v80h-84q3 20 3.5 40t.5 40h80v80h-80q0 20-.5 40t-3.5 40h84v80H688q-32 56-87.5 88T480-120Z"/>
-  </symbol>
-  <symbol id="ic-heart" viewBox="0 -960 960 960">
-    <path d="m480-120-58-52q-101-91-167-157T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Z"/>
-  </symbol>
-  <symbol id="ic-music" viewBox="0 -960 960 960">
-    <path d="M400-120q-66 0-113-47t-47-113q0-66 47-113t113-47q23 0 42.5 5.5T480-418v-422h240v160H560v400q0 66-47 113t-113 47Z"/>
   </symbol>
   <symbol id="ic-download" viewBox="0 -960 960 960">
     <path d="M480-320 280-520l56-58 104 104v-326h80v326l104-104 56 58-200 200ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z"/>
@@ -1241,9 +1253,6 @@
   </symbol>
   <symbol id="ic-pin" viewBox="0 -960 960 960">
     <path d="M480-480q33 0 56.5-23.5T560-560q0-33-23.5-56.5T480-640q-33 0-56.5 23.5T400-560q0 33 23.5 56.5T480-480Zm0 400Q319-217 239.5-334.5T160-552q0-150 96.5-239T480-880q127 0 223.5 89T800-552q0 100-79.5 217.5T480-80Z"/>
-  </symbol>
-  <symbol id="ic-check" viewBox="0 -960 960 960">
-    <path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z"/>
   </symbol>
   <symbol id="ic-timer" viewBox="0 -960 960 960">
     <path d="M360-840v-80h240v80H360Zm80 440h80v-240h-80v240Zm40 320q-74 0-139.5-28.5T226-186q-49-49-77.5-114.5T120-440q0-74 28.5-139.5T226-694q49-49 114.5-77.5T480-800q62 0 119 20t107 58l56-56 56 56-56 56q38 50 58 107t20 119q0 74-28.5 139.5T734-186q-49 49-114.5 77.5T480-80Z"/>
@@ -1336,63 +1345,63 @@
           <div class="stat-card-title">Skulltulas d'Or</div>
           <div class="stat-card-val" id="statSkulls">0 / 100</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-bug"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-skulltulas"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-hearts" aria-pressed="false" onclick="switchTab('hearts')">
         <div>
           <div class="stat-card-title">Quarts de Cœur</div>
           <div class="stat-card-val" id="statHearts">0 / 36</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-heart"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-hearts"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-receptacles" aria-pressed="false" onclick="switchTab('receptacles')">
         <div>
           <div class="stat-card-title">Réceptacles de Cœur</div>
           <div class="stat-card-val" id="stat-receptacles">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-heart"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-receptacles"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-poes" aria-pressed="false" onclick="switchTab('poes')">
         <div>
           <div class="stat-card-title">Grands Poes</div>
           <div class="stat-card-val" id="statPoes">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-night"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-poes"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-ames" aria-pressed="false" onclick="switchTab('ames')">
         <div>
           <div class="stat-card-title">Âmes</div>
           <div class="stat-card-val" id="statAmes">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-explore"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-ames"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-potins" aria-pressed="false" onclick="switchTab('potins')">
         <div>
           <div class="stat-card-title">Pierres à potin</div>
           <div class="stat-card-val" id="statPotins">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-pin"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-potins"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-pensees" aria-pressed="false" onclick="switchTab('pensees')">
         <div>
           <div class="stat-card-title">Pensées de la fée</div>
           <div class="stat-card-val" id="statPensees">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-search"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-pensees"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-vaches" aria-pressed="false" onclick="switchTab('vaches')">
         <div>
           <div class="stat-card-title">Vaches</div>
           <div class="stat-card-val" id="statVaches">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-check"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-vaches"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-coffres" aria-pressed="false" onclick="switchTab('coffres')">
         <div>
           <div class="stat-card-title">Coffres Peste Mojo</div>
           <div class="stat-card-val" id="statCoffres">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-key"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-coffres"/></svg></div>
       </button>
       </div>
     </div>
@@ -1404,56 +1413,56 @@
           <div class="stat-card-title">Flacons</div>
           <div class="stat-card-val" id="stat-flacons">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-refresh"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-flacons"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-chants" aria-pressed="false" onclick="switchTab('chants')">
         <div>
           <div class="stat-card-title">Chants de l'Ocarina</div>
           <div class="stat-card-val" id="stat-chants">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-music"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-chants"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-fees" aria-pressed="false" onclick="switchTab('fees')">
         <div>
           <div class="stat-card-title">Grandes Fées</div>
           <div class="stat-card-val" id="stat-fees">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-heart"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-fees"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-ameliorations" aria-pressed="false" onclick="switchTab('ameliorations')">
         <div>
           <div class="stat-card-title">Améliorations</div>
           <div class="stat-card-val" id="stat-ameliorations">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-upload"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-ameliorations"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-equipement" aria-pressed="false" onclick="switchTab('equipement')">
         <div>
           <div class="stat-card-title">Équipement</div>
           <div class="stat-card-val" id="stat-equipement">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-sword"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-equipement"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-fleches" aria-pressed="false" onclick="switchTab('fleches')">
         <div>
           <div class="stat-card-title">Flèches magiques</div>
           <div class="stat-card-val" id="stat-fleches">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-play"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-fleches"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-armes" aria-pressed="false" onclick="switchTab('armes')">
         <div>
           <div class="stat-card-title">Armes &amp; Boucliers</div>
           <div class="stat-card-val" id="stat-armes">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-sword"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-armes"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-objets" aria-pressed="false" onclick="switchTab('objets')">
         <div>
           <div class="stat-card-title">Objets</div>
           <div class="stat-card-val" id="stat-objets">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-key"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-objets"/></svg></div>
       </button>
       </div>
     </div>
@@ -1465,35 +1474,35 @@
           <div class="stat-card-title">Donjons</div>
           <div class="stat-card-val" id="stat-donjons">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-triforce"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-donjons"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-boss" aria-pressed="false" onclick="switchTab('boss')">
         <div>
           <div class="stat-card-title">Boss</div>
           <div class="stat-card-val" id="stat-boss">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-trophy"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-boss"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-miniboss" aria-pressed="false" onclick="switchTab('miniboss')">
         <div>
           <div class="stat-card-title">Mini-boss</div>
           <div class="stat-card-val" id="stat-miniboss">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-bug"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-miniboss"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-pierres" aria-pressed="false" onclick="switchTab('pierres')">
         <div>
           <div class="stat-card-title">Pierres &amp; Médaillons</div>
           <div class="stat-card-val" id="stat-pierres">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-check"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-pierres"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-cles" aria-pressed="false" onclick="switchTab('cles')">
         <div>
           <div class="stat-card-title">Clés &amp; Cartes</div>
           <div class="stat-card-val" id="stat-cles">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-key"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-cles"/></svg></div>
       </button>
       </div>
     </div>
@@ -1505,35 +1514,35 @@
           <div class="stat-card-title">Épée de Biggoron</div>
           <div class="stat-card-val" id="statBiggoron">0 / 12</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-sword"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-biggoron"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-masks" aria-pressed="false" onclick="switchTab('masks')">
         <div>
           <div class="stat-card-title">Quête des Masques</div>
           <div class="stat-card-val" id="statMasks">0 / 14</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-theater"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-masks"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-quetes" aria-pressed="false" onclick="switchTab('quetes')">
         <div>
           <div class="stat-card-title">Quêtes secondaires</div>
           <div class="stat-card-val" id="stat-quetes">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-explore"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-quetes"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-foes" aria-pressed="false" onclick="switchTab('foes')">
         <div>
           <div class="stat-card-title">Hall des ennemis vaincus</div>
           <div class="stat-card-val" id="statFoes">0 / 3</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-trophy"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-foes"/></svg></div>
       </button>
       <button type="button" class="stat-card" id="card-tab-chrono" aria-pressed="false" onclick="switchTab('chrono')">
         <div>
           <div class="stat-card-title">Épreuves chrono</div>
           <div class="stat-card-val" id="statChrono">0 / 0</div>
         </div>
-        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-timer"/></svg></div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-chrono"/></svg></div>
       </button>
       </div>
     </div>
@@ -2235,33 +2244,33 @@ const DATA = {
 };
 
 const TABS = [
-  { id: "biggoron", label: "Épée de Biggoron", short: "Biggoron", icon: "ic-sword" },
-  { id: "masks", label: "Quête des Masques", short: "Masques", icon: "ic-theater" },
-  { id: "skulltulas", label: "Skulltulas d'Or (100)", short: "Skulltulas", icon: "ic-bug" },
-  { id: "hearts", label: "Quarts de Cœur (36)", short: "Cœurs", icon: "ic-heart" },
-  { id: "flacons", label: "Flacons", short: "Flacons", icon: "ic-refresh" },
-  { id: "chants", label: "Chants de l'Ocarina", short: "Chants", icon: "ic-music" },
-  { id: "fees", label: "Grandes Fées", short: "Fées", icon: "ic-heart" },
-  { id: "ameliorations", label: "Améliorations", short: "Améliorations", icon: "ic-upload" },
-  { id: "equipement", label: "Équipement", short: "Équipement", icon: "ic-sword" },
-  { id: "fleches", label: "Flèches magiques", short: "Flèches", icon: "ic-play" },
-  { id: "armes", label: "Armes & Boucliers", short: "Armes", icon: "ic-sword" },
-  { id: "objets", label: "Objets", short: "Objets", icon: "ic-key" },
-  { id: "donjons", label: "Donjons", short: "Donjons", icon: "ic-triforce" },
-  { id: "boss", label: "Boss", short: "Boss", icon: "ic-trophy" },
-  { id: "miniboss", label: "Mini-boss", short: "Mini-boss", icon: "ic-bug" },
-  { id: "cles", label: "Clés & Cartes", short: "Clés", icon: "ic-key" },
-  { id: "pierres", label: "Pierres & Médaillons", short: "Pierres", icon: "ic-check" },
-  { id: "receptacles", label: "Réceptacles de Cœur", short: "Réceptacles", icon: "ic-heart" },
-  { id: "quetes", label: "Quêtes secondaires", short: "Quêtes", icon: "ic-explore" },
-  { id: "poes", label: "Grands Poes", short: "Poes", icon: "ic-night" },
-  { id: "ames", label: "Âmes", short: "Âmes", icon: "ic-explore" },
-  { id: "potins", label: "Pierres à potin", short: "Potins", icon: "ic-pin" },
-  { id: "pensees", label: "Pensées de la fée", short: "Pensées", icon: "ic-search" },
-  { id: "vaches", label: "Vaches", short: "Vaches", icon: "ic-check" },
-  { id: "coffres", label: "Coffres Peste Mojo", short: "Coffres", icon: "ic-key" },
-  { id: "chrono", label: "Épreuves chrono", short: "Chrono", icon: "ic-timer" },
-  { id: "foes", label: "Hall des ennemis vaincus", short: "Ennemis", icon: "ic-trophy" }
+  { id: "biggoron", label: "Épée de Biggoron", short: "Biggoron", icon: "ic-c-biggoron" },
+  { id: "masks", label: "Quête des Masques", short: "Masques", icon: "ic-c-masks" },
+  { id: "skulltulas", label: "Skulltulas d'Or (100)", short: "Skulltulas", icon: "ic-c-skulltulas" },
+  { id: "hearts", label: "Quarts de Cœur (36)", short: "Cœurs", icon: "ic-c-hearts" },
+  { id: "flacons", label: "Flacons", short: "Flacons", icon: "ic-c-flacons" },
+  { id: "chants", label: "Chants de l'Ocarina", short: "Chants", icon: "ic-c-chants" },
+  { id: "fees", label: "Grandes Fées", short: "Fées", icon: "ic-c-fees" },
+  { id: "ameliorations", label: "Améliorations", short: "Améliorations", icon: "ic-c-ameliorations" },
+  { id: "equipement", label: "Équipement", short: "Équipement", icon: "ic-c-equipement" },
+  { id: "fleches", label: "Flèches magiques", short: "Flèches", icon: "ic-c-fleches" },
+  { id: "armes", label: "Armes & Boucliers", short: "Armes", icon: "ic-c-armes" },
+  { id: "objets", label: "Objets", short: "Objets", icon: "ic-c-objets" },
+  { id: "donjons", label: "Donjons", short: "Donjons", icon: "ic-c-donjons" },
+  { id: "boss", label: "Boss", short: "Boss", icon: "ic-c-boss" },
+  { id: "miniboss", label: "Mini-boss", short: "Mini-boss", icon: "ic-c-miniboss" },
+  { id: "cles", label: "Clés & Cartes", short: "Clés", icon: "ic-c-cles" },
+  { id: "pierres", label: "Pierres & Médaillons", short: "Pierres", icon: "ic-c-pierres" },
+  { id: "receptacles", label: "Réceptacles de Cœur", short: "Réceptacles", icon: "ic-c-receptacles" },
+  { id: "quetes", label: "Quêtes secondaires", short: "Quêtes", icon: "ic-c-quetes" },
+  { id: "poes", label: "Grands Poes", short: "Poes", icon: "ic-c-poes" },
+  { id: "ames", label: "Âmes", short: "Âmes", icon: "ic-c-ames" },
+  { id: "potins", label: "Pierres à potin", short: "Potins", icon: "ic-c-potins" },
+  { id: "pensees", label: "Pensées de la fée", short: "Pensées", icon: "ic-c-pensees" },
+  { id: "vaches", label: "Vaches", short: "Vaches", icon: "ic-c-vaches" },
+  { id: "coffres", label: "Coffres Peste Mojo", short: "Coffres", icon: "ic-c-coffres" },
+  { id: "chrono", label: "Épreuves chrono", short: "Chrono", icon: "ic-c-chrono" },
+  { id: "foes", label: "Hall des ennemis vaincus", short: "Ennemis", icon: "ic-c-foes" }
 ];
 
 const SECTION_ORDER = ["Flacons","Chants","Grandes Fées","Améliorations","Équipement","Flèches","Donjons","Boss","Mini-boss","Pierres & Médaillons","Clés & Cartes","Réceptacles de Cœur","Quêtes secondaires","Armes & Boucliers","Objets","Grands Poes","Âmes","Pierres à potin","Pensées de la fée","Vaches","Coffres Peste Mojo","Épreuves chrono"];
