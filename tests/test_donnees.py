@@ -18,8 +18,8 @@ class Donnees(unittest.TestCase):
 
     def test_fiches(self):
         ids = re.findall(r'^\s*\{ id: "([a-z]+\d+)"', HTML, re.M)
-        # 418 : nombre mesuré sur la v5.1 ; un changement voulu se met à jour ici, dans la même PR.
-        self.assertEqual(len(ids), 418)
+        # 421 : 418 sur la v5.1, moins la Vache #8 (cl91), plus 4 améliorations Mojo (01/12/2026) ; un changement voulu se met à jour ici, dans la même PR.
+        self.assertEqual(len(ids), 421)
         self.assertEqual(len(set(ids)), len(ids), "ids en double")
 
     def test_chaque_fiche_a_un_texte(self):
