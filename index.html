@@ -510,6 +510,8 @@
     user-select: none;
     white-space: nowrap;
   }
+  .toggle-hide[hidden] { display: none; } /* comme les autres : display l'emporterait sur l'attribut hidden */
+  .toggle-hide small { color: var(--text-secondary); font-weight: 700; margin-left: var(--space-1); }
   .toggle-hide input {
     accent-color: var(--accent-gold);
     width: 20px;
@@ -1651,6 +1653,10 @@
         <label class="toggle-hide">
           <input type="checkbox" id="onlyDoable" onchange="renderContent()">
           <span>Faisable maintenant</span>
+        </label>
+        <label class="toggle-hide" id="onlyNightLabel" hidden>
+          <input type="checkbox" id="onlyNight" onchange="renderContent()">
+          <span>De nuit seulement <small id="onlyNightCount"></small></span>
         </label>
       </div>
     <div class="era-bar" aria-label="Filtre par ère et prochains objets">
@@ -2946,10 +2952,21 @@ function toggleFilters(ouvert) {
   panel.hidden = !open;
   btn.setAttribute("aria-expanded", String(open));
 }
+// Le filtre Nuit n'a de sens que dans un onglet qui a des fiches « de nuit » (aujourd'hui, seulement les Skulltulas). Ailleurs la case est
+// cachée ET le filtre est ignoré : sinon une case cochée dans Skulltulas viderait la liste des autres onglets sans qu'on puisse le défaire.
+function nuitApplicable() { return (DATA[activeTab] || []).some(i => i.night); }
+function nuitActif() { const el = document.getElementById("onlyNight"); return !!(el && el.checked && nuitApplicable()); }
+function updateNightToggle() {
+  const label = document.getElementById("onlyNightLabel");
+  if (!label) return;
+  const n = (DATA[activeTab] || []).filter(i => i.night).length;
+  label.hidden = n === 0;
+  document.getElementById("onlyNightCount").textContent = n ? n : "";
+}
 function filtresActifs() {
   // La recherche reste visible en permanence : elle ne compte pas. Un lieu choisi ou une ère comptent chacun pour un.
   const coche = id => (document.getElementById(id) || {}).checked ? 1 : 0;
-  return coche("hideCompleted") + coche("onlyVerify") + coche("onlyDoable") + (eraFilter !== "all" ? 1 : 0) + (selectedRegion ? 1 : 0);
+  return coche("hideCompleted") + coche("onlyVerify") + coche("onlyDoable") + (eraFilter !== "all" ? 1 : 0) + (selectedRegion ? 1 : 0) + (nuitActif() ? 1 : 0);
 }
 function updateFiltersCount() {
   const el = document.getElementById("filtersCount"), btn = document.getElementById("filtersBtn");
@@ -3228,8 +3245,10 @@ function renderContent() {
   searchEl.placeholder = "Dans " + tabCourt + "…";
   const query = normalize(searchEl.value.trim());
   const hideDone = document.getElementById("hideCompleted").checked;
+  updateNightToggle();
   updateFiltersCount();
   const onlyDoable = document.getElementById("onlyDoable").checked;
+  const onlyNight = nuitActif();
   const onlyVerify = document.getElementById("onlyVerify").checked; // fiches marquées « À vérifier » : la liste à confirmer en jeu
 
   const items = tabItems.filter(item => {
@@ -3238,6 +3257,7 @@ function renderContent() {
     if (hideDone && completed[item.id]) return false;
     if (onlyVerify && !item.verify) return false;
     if (onlyDoable && reqManquants(item).length) return false;
+    if (onlyNight && !item.night) return false;
     if (query) {
       const hay = normalize(item.title + " " + item.desc + " " + item.region + " " + (item.sec || "") + " " + (item.req || "") + " " + (notes[item.id] || ""));
       if (!hay.includes(query)) return false;
@@ -3527,6 +3547,8 @@ function ouvrirFiche(id) {
   // Les filtres pourraient cacher la fiche : on les remet à zéro.
   const hide = document.getElementById("hideCompleted"); if (hide) hide.checked = false;
   const only = document.getElementById("onlyVerify"); if (only) only.checked = false;
+  const doable = document.getElementById("onlyDoable"); if (doable) doable.checked = false;
+  const nuit = document.getElementById("onlyNight"); if (nuit) nuit.checked = false;
   if (eraFilter !== "all") setEra("all");
   if (activeTab !== ID_TAB[id]) switchTab(ID_TAB[id]);
   expanded[id] = true;

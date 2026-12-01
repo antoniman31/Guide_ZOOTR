@@ -1146,6 +1146,49 @@ class Navigateur(unittest.TestCase):
         pg.wait_for_timeout(500)
         self.assertEqual(pg.evaluate("activeTab"), "objets", "onglet de l'objet non ouvert")
         self.assertEqual(pg.get_attribute("#card-ob8 .item-main", "aria-expanded"), "true", "fiche du Boomerang non dépliée")
+    # ----- Filtre Nuit (seulement là où des fiches sont de nuit) -----
+
+    def test_filtre_nuit_seulement_dans_skulltulas(self):
+        pg = self.page("light")
+        nuit = pg.evaluate("DATA.skulltulas.filter(i => i.night).length")
+        self.assertEqual(nuit, 29, "29 Skulltulas de nuit mesurées sur les données")
+        self.assertTrue(pg.is_visible("#onlyNight"), "case absente de l'onglet Skulltulas")
+        self.assertIn(str(nuit), pg.inner_text("#onlyNightLabel"))
+        pg.check("#onlyNight")
+        self.assertEqual(pg.evaluate("document.querySelectorAll('.item-card').length"), nuit, "seules les fiches de nuit doivent rester")
+        # Ailleurs, où aucune fiche n'est de nuit : la case disparaît ET le filtre ne s'applique pas (sinon la liste serait vide).
+        pg.evaluate("switchTab('hearts')")
+        self.assertFalse(pg.is_visible("#onlyNight"), "case visible dans un onglet sans fiche de nuit")
+        self.assertEqual(pg.evaluate("document.querySelectorAll('.item-card').length"), pg.evaluate("DATA.hearts.length"), "filtre appliqué dans un onglet sans fiche de nuit")
+        # De retour dans Skulltulas, le choix est resté.
+        pg.evaluate("switchTab('skulltulas')")
+        self.assertEqual(pg.evaluate("document.querySelectorAll('.item-card').length"), nuit)
+
+    def test_filtre_nuit_compte_dans_la_pastille_seulement_quand_il_s_applique(self):
+        pg = self.page("light", filtres=False)
+        pg.click("#filtersBtn")
+        pg.check("#onlyNight")
+        pg.click("#filtersBtn")
+        self.assertEqual(pg.inner_text("#filtersCount").strip(), "1")
+        pg.evaluate("switchTab('hearts')")
+        self.assertFalse(pg.is_visible("#filtersCount"), "pastille comptée pour un filtre qui ne s'applique pas ici")
+
+    def test_lien_direct_vers_une_fiche_de_jour_malgre_le_filtre_nuit(self):
+        pg = self.page("light")
+        pg.check("#onlyNight")
+        pg.goto(INDEX.resolve().as_uri() + "#sk1")  # sk1 n'est pas de nuit
+        pg.wait_for_timeout(600)
+        self.assertTrue(pg.evaluate("!!document.getElementById('card-sk1')"), "le filtre Nuit cache la fiche demandée par l'adresse")
+
+    def test_lien_direct_vers_une_fiche_bloquee_malgre_faisable_maintenant(self):
+        # Même garde-fou pour « Faisable maintenant » (oublié dans la PR qui l'a ajouté) : la fiche demandée doit s'afficher.
+        pg = self.page("light")
+        sk = pg.evaluate("DATA.skulltulas.find(i => i.req === 'Grappin').id")
+        pg.check("#onlyDoable")
+        self.assertFalse(pg.evaluate(f"!!document.getElementById('card-{sk}')"), "préalable : la fiche doit être masquée par le filtre")
+        pg.evaluate(f"ouvrirFiche('{sk}')")
+        pg.wait_for_timeout(500)
+        self.assertTrue(pg.evaluate(f"!!document.getElementById('card-{sk}')"), "« Faisable maintenant » cache la fiche demandée")
 
 
 if __name__ == "__main__":
