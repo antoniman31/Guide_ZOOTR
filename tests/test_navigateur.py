@@ -294,6 +294,85 @@ class Navigateur(unittest.TestCase):
             return r.width && (Math.max(r.width, q.width) < 48 || Math.max(r.height, q.height) < 48); }).map(e => e.id || e.className))]""")
         self.assertEqual(petits, [], "zones tactiles sous 48 px en texte très grand")
 
+    def test_rappel_d_export_reglable(self):
+        pg = self.page("light")
+        remplir = "() => { for (let i = 0; i < 30; i++) completed['x' + i] = true; exportNudgeCheck(); }"
+        pg.evaluate(remplir)
+        self.assertTrue(pg.evaluate("document.getElementById('exportNudge').hidden"), "rappel affiché à 30 cases avec un pas de 50")
+        pg.evaluate("openSettings()")
+        pg.click("[data-pas-choix='25']")
+        self.assertFalse(pg.evaluate("document.getElementById('exportNudge').hidden"), "rappel absent à 30 cases avec un pas de 25")
+        pg.click("label:has(#rappelToggle)")
+        self.assertTrue(pg.evaluate("document.getElementById('exportNudge').hidden"), "rappel affiché alors qu'il est coupé")
+        pg.reload()
+        self.assertFalse(pg.evaluate("document.getElementById('rappelToggle').checked"), "rappel coupé non mémorisé")
+        self.assertEqual(pg.evaluate("document.querySelector('[data-pas-choix=\\'25\\']').getAttribute('aria-pressed')"), "true", "pas non mémorisé")
+
+    def test_rappel_d_export_pas_inconnu(self):
+        pg, erreurs = self._ouvrir_a_froid(init="try { localStorage.setItem('oot_100_rappel_pas', '7'); } catch (e) {}")
+        self.assertEqual(pg.evaluate("nudgeStep()"), 50)
+        self.assertEqual(erreurs, [])
+
+    def test_dernier_export_en_heure_de_paris(self):
+        # Le fuseau de l'appareil est volontairement très éloigné de Paris : la date affichée doit rester celle de Paris.
+        pg, _ = self._ouvrir_a_froid(timezone_id="Pacific/Auckland")
+        pg.evaluate("openSettings()")
+        self.assertIn("jamais", pg.evaluate("document.getElementById('dernierExport').textContent"))
+        pg.evaluate("exportNudgeDone()")  # « Plus tard » ne vaut pas export
+        self.assertIn("jamais", pg.evaluate("document.getElementById('dernierExport').textContent"), "« Plus tard » compté comme un export")
+        pg.evaluate("noterDernierExport()")
+        self.assertRegex(pg.evaluate("document.getElementById('dernierExport').textContent"), r"Dernier export JSON : \d{2}/\d{2}/\d{4} \d{2}:\d{2}$")
+        # Changements d'heure 2026 : 29 mars (dernier dimanche de mars) et 25 octobre (dernier dimanche d'octobre), instants donnés en UTC.
+        cas = {
+            "2026-03-29T00:30:00Z": "29/03/2026 01:30",  # avant le passage à l'heure d'été : UTC+1
+            "2026-03-29T01:30:00Z": "29/03/2026 03:30",  # après : UTC+2, 02:30 n'existe pas
+            "2026-10-25T00:30:00Z": "25/10/2026 02:30",  # avant le retour à l'heure d'hiver : UTC+2
+            "2026-10-25T01:30:00Z": "25/10/2026 02:30",  # après : UTC+1, 02:30 revient une seconde fois
+            "2026-12-01T10:00:00Z": "01/12/2026 11:00",
+        }
+        for iso, attendu in cas.items():
+            self.assertEqual(pg.evaluate("(iso) => formatParis(new Date(iso))", iso), attendu, iso)
+
+    def test_forcer_la_mise_a_jour(self):
+        import functools, http.server, shutil, tempfile, threading
+        racine = Path(__file__).resolve().parent.parent
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, True)
+        shutil.copy(INDEX, d / "index.html")
+        for f in ("sw.js", "manifest.webmanifest"):
+            shutil.copy(racine / f, d / f)
+        shutil.copytree(racine / "icones", d / "icones")
+
+        class Muet(http.server.SimpleHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Muet, directory=str(d)))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.shutdown)
+        ctx = self.browser.new_context(viewport={"width": 412, "height": 900}, has_touch=True, is_mobile=True, service_workers="allow")
+        self.addCleanup(ctx.close)
+        pg = ctx.new_page()
+        pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html")
+        pg.wait_for_function("(document.getElementById('horsLigne')||{}).textContent && document.getElementById('horsLigne').textContent.includes('prêt')", timeout=10000)
+        # Une pièce périmée dans le cache de la page, une progression, et un repère pour voir le rechargement.
+        pg.evaluate("""async () => {
+            const c = await caches.open('oot-__COMMIT__'); await c.put('/sentinelle', new Response('ancien'));
+            localStorage.setItem('oot_sw2_save', JSON.stringify({sk1: true})); window.__avant = 1; }""")
+        pg.evaluate("openSettings()")
+        with pg.expect_navigation():
+            pg.click("text=Forcer la mise à jour")
+        pg.wait_for_function("(document.getElementById('horsLigne')||{}).textContent && document.getElementById('horsLigne').textContent.includes('prêt')", timeout=10000)
+        self.assertIsNone(pg.evaluate("window.__avant || null"), "page non rechargée")
+        self.assertFalse(pg.evaluate("caches.open('oot-__COMMIT__').then(c => c.match('/sentinelle')).then(r => !!r)"), "cache périmé conservé")
+        self.assertIn("sk1", pg.evaluate("localStorage.getItem('oot_sw2_save')"), "la progression a été touchée")
+
+    def test_forcer_la_mise_a_jour_refuse_hors_ligne(self):
+        pg = self.page("light")
+        pg.evaluate("() => { Object.defineProperty(navigator, 'onLine', { get: () => false }); }")
+        pg.evaluate("openSettings(); forcerMiseAJour()")
+        pg.wait_for_function("document.getElementById('majMsg').textContent.includes('Pas de réseau')")
+
     def test_hors_ligne_indique_son_echec_en_file(self):
         # Ouverte en file:// la page ne peut pas enregistrer de service worker : elle doit le dire, pas rester muette.
         pg = self.page("light")

@@ -1685,6 +1685,23 @@
         <span>Lueurs de fées</span>
       </label>
     </div>
+    <h3 class="settings-sub">Sauvegarde</h3>
+    <div class="settings-toggles">
+      <label class="toggle-hide">
+        <input type="checkbox" id="rappelToggle" onchange="setRappel(this.checked)">
+        <span>Rappel d'export</span>
+      </label>
+    </div>
+    <p class="settings-label" id="pasLabel">Me rappeler toutes les</p>
+    <div class="segment" role="group" aria-labelledby="pasLabel">
+      <button type="button" class="btn" data-pas-choix="25" aria-pressed="false" onclick="setRappelPas(25)">25 cases</button>
+      <button type="button" class="btn" data-pas-choix="50" aria-pressed="true" onclick="setRappelPas(50)">50 cases</button>
+      <button type="button" class="btn" data-pas-choix="100" aria-pressed="false" onclick="setRappelPas(100)">100 cases</button>
+    </div>
+    <p class="signature__version" id="dernierExport" role="status"></p>
+    <h3 class="settings-sub">Application</h3>
+    <button type="button" class="btn" onclick="forcerMiseAJour()"><svg class="icon"><use href="#ic-refresh"/></svg><span>Forcer la mise à jour</span></button>
+    <p class="signature__version" id="majMsg" role="status"></p>
     <h3 class="settings-sub">À propos</h3>
     <div class="signature">
       <button type="button" class="am31" id="am31Btn" data-couleur="app" aria-label="Logo AM.31. Double appui : alterner la couleur de l'appli et le bleu d'origine.">
@@ -2434,7 +2451,12 @@ function playFanfare() {
 }
 
 /* Rappel d'export : toutes les 50 cases cochées depuis la dernière sauvegarde. Le repère est mémorisé dans oot_sw2_lastexport. */
-const NUDGE_STEP = 50;
+const PAS_RAPPEL = [25, 50, 100];
+function nudgeStep() {
+  let v = 50;
+  try { v = parseInt(localStorage.getItem("oot_100_rappel_pas") || "50", 10); } catch (e) {}
+  return PAS_RAPPEL.includes(v) ? v : 50;  // valeur venue du stockage : entrée non fiable
+}
 function doneCount() { return Object.keys(completed).length; }
 function exportNudgeDone() {
   try { localStorage.setItem("oot_sw2_lastexport", String(doneCount())); } catch (e) {}
@@ -2446,11 +2468,69 @@ function exportNudgeCheck() {
   const n = doneCount();
   if (n < last) last = 0; // progression réinitialisée entre-temps
   const box = document.getElementById("exportNudge");
-  if (n - last >= NUDGE_STEP) {
+  if (!lireReglageBool("oot_100_rappel")) { box.hidden = true; return; }
+  if (n - last >= nudgeStep()) {
     document.getElementById("exportNudgeText").textContent = (n - last) + " cases cochées depuis ta dernière sauvegarde : exporte-la (Réglages › Exporter JSON).";
     box.hidden = false;
   } else {
     box.hidden = true;
+  }
+}
+
+/* Réglages › Sauvegarde. Dates toujours en heure de Paris (règle commune), quel que soit le fuseau de l'appareil. */
+function formatParis(date) {
+  return new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" }).format(date);
+}
+function afficherDernierExport() {
+  const el = document.getElementById("dernierExport");
+  if (!el) return;
+  let iso = null;
+  try { iso = localStorage.getItem("oot_100_dernier_export"); } catch (e) {}
+  const d = iso ? new Date(iso) : null;
+  el.textContent = "Dernier export JSON : " + (d && !isNaN(d) ? formatParis(d) : "jamais");
+}
+function noterDernierExport() {
+  try { localStorage.setItem("oot_100_dernier_export", new Date().toISOString()); }
+  catch (e) { showError("Date du dernier export non enregistrée : le stockage du navigateur est refusé."); }
+  afficherDernierExport();
+}
+function setRappel(on) {
+  setReglageBool("oot_100_rappel", on);
+  exportNudgeCheck();
+}
+function setRappelPas(n) {
+  if (!PAS_RAPPEL.includes(n)) n = 50;
+  try { localStorage.setItem("oot_100_rappel_pas", String(n)); }
+  catch (e) { showError("Réglage non enregistré : le stockage du navigateur est refusé. Libère de la place ou autorise-le, puis réessaie."); }
+  document.querySelectorAll("[data-pas-choix]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.pasChoix) === n)));
+  exportNudgeCheck();
+}
+function initReglagesSauvegarde() {
+  const cb = document.getElementById("rappelToggle"); if (cb) cb.checked = lireReglageBool("oot_100_rappel");
+  const n = nudgeStep();
+  document.querySelectorAll("[data-pas-choix]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.pasChoix) === n)));
+  afficherDernierExport();
+}
+
+/* Forcer la mise à jour : désinscrit le service worker, vide ses caches (oot-*) puis recharge. La progression est dans
+   localStorage, jamais dans le cache : elle n'est pas touchée. Hors ligne on refuse, sinon la copie hors ligne serait perdue. */
+async function forcerMiseAJour() {
+  const msg = document.getElementById("majMsg");
+  const dire = (t) => { if (msg) msg.textContent = t; };
+  if (!navigator.onLine) { dire("Pas de réseau : la mise à jour effacerait la copie hors ligne. Reconnecte-toi puis réessaie."); return; }
+  try {
+    dire("Mise à jour en cours…");
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+    if (window.caches) {
+      const noms = await caches.keys();
+      await Promise.all(noms.filter(n => n.startsWith("oot-")).map(n => caches.delete(n)));
+    }
+    location.reload();
+  } catch (e) {
+    dire("La mise à jour a échoué. Recharge la page avec du réseau, puis réessaie.");
   }
 }
 
@@ -3233,6 +3313,7 @@ function exportSave() {
     a.download = "zelda_oot_sw2_sauvegarde.json";
     a.click();
     exportNudgeDone();
+    noterDernierExport();
   } catch (e) {
     showError("L'exportation du fichier JSON a échoué ; réessayez ou vérifiez les autorisations de téléchargement.");
   }
@@ -3539,6 +3620,7 @@ initTheme();
 loadState();
 initFairies();
 initReglagesAffichage();
+initReglagesSauvegarde();
 updateDashboard();
 
 const buildVersionEl = document.getElementById("buildVersion");
