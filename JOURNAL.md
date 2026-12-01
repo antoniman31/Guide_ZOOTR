@@ -80,3 +80,7 @@ Ajout de `manifest.webmanifest`, `sw.js` et `icones/` (monogramme « 100 % » au
 ### Nouvelle icône de la PWA — 01/12/2026
 
 Le monogramme « 100 % » n'a pas plu. Six propositions sans symbole de Nintendo (la Triforce est écartée), puis six autour du nom Guide-ZOOTR ; Antoni a demandé la police du site. Icône retenue : « 100 % » au-dessus d'un filet et de « ZOOTR », en or sur le fond vert du thème sombre, composée en Hylia Serif. `scripts/faire_icones.py` lit le `@font-face` déjà embarqué dans `index.html` : aucune police téléchargée ni ajoutée au dépôt. Seuls les trois PNG changent ; les tailles restent contrôlées par `test_manifeste_et_icones`. Variante choisie par moi (la 5 des propositions, celle que je recommandais) : Antoni n'a donné que la police.
+
+### Icône « GZ » — 01/12/2026
+
+L'icône « 100 % / ZOOTR » n'a pas plu non plus. Après deux planches de six propositions (sans symbole de Nintendo), Antoni a demandé « GZ » dans la police Zelda du site : « GZ » (Guide ZOOTR) en Hylia Serif, or sur le fond vert du thème sombre. Seuls les trois PNG et `scripts/faire_icones.py` changent.
