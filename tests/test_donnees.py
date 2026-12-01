@@ -182,5 +182,79 @@ class Migration(unittest.TestCase):
         self.assertEqual(res["out"], {"cl84": True, "hc7": True})
 
 
+class Prerequis(unittest.TestCase):
+    """Table de correspondance « Faisable maintenant » : chaque prérequis (texte libre des fiches) relié aux fiches d'objets.
+    La table attendue est écrite ici, à part, d'après les choix d'Antoni (01/12/2026) : deux listes indépendantes qui doivent concorder."""
+
+    ATTENDU = {
+        "Grappin": {"ob9", "ob10"},          # le Super Grappin remplace le Grappin dans le jeu
+        "Super Grappin": {"ob10"}, "Boomerang": {"ob8"}, "Bombes": {"ob13"}, "Sac de Bombes": {"ob13"},
+        "Épona": {"eq6"},                    # repère : le Chant d'Épona
+        "Insecte en flacon": {"eq1", "eq2", "eq3", "eq4", "eq47"},   # n'importe quel flacon
+        "Chant de l'Épouvantail": {"eq48"}, "Haricot Magique": {"ob19"}, "Lance-Pierre des Fées": {"ob6"},
+        "Monocle de Vérité": {"eq40"}, "Bottes de Plomb": {"eq38"}, "Boléro du Feu": {"eq12"},
+        "Chant des Tempêtes": {"eq10"}, "Chant du Temps": {"eq9"}, "Requiem des Esprits": {"eq14"},
+        "Masse des Titans": {"ob11"}, "Arc des Fées": {"ob7"}, "Bracelet Goron": {"ob12"}, "Gantelets d'Argent": {"eq42"},
+        "Bottes des Airs": {"eq39"}, "Ocarina du Temps": {"ob18"}, "Tunique Goron": {"eq36"}, "Tunique Zora": {"eq37"},
+        "Écaille d'Or": {"eq35"}, "Bâton Mojo": {"ob15"},
+        "3 Pierres": {"pg33", "pg34", "pg35"}, "4 masques vendus": {"mk2", "mk4", "mk6", "mk8"},
+        "Masque de Goron rendu": {"mk12"}, "Masque Zora rendu": {"mk13"},
+    }
+    TITRE = {  # fragment attendu (sans accents, minuscules) dans le titre de la fiche visée
+        "ob9": "grappin", "ob10": "super grappin", "ob8": "boomerang", "ob13": "sac de bombes", "eq6": "epona",
+        "eq1": "flacon", "eq2": "flacon", "eq3": "flacon", "eq4": "flacon", "eq47": "flacon", "eq48": "epouvantail",
+        "ob19": "haricot", "ob6": "lance-pierre", "eq40": "monocle", "eq38": "plomb", "eq12": "bolero", "eq10": "tempetes",
+        "eq9": "temps", "eq14": "requiem", "ob11": "masse", "ob7": "arc", "ob12": "bracelet goron", "eq42": "gantelets d'argent",
+        "eq39": "bottes des airs", "ob18": "ocarina du temps", "eq36": "tunique goron", "eq37": "tunique zora", "eq35": "ecaille d'or",
+        "ob15": "baton", "pg33": "emeraude", "pg34": "rubis goron", "pg35": "saphir", "mk2": "vendre", "mk4": "vendre", "mk6": "vendre",
+        "mk8": "vendre", "mk12": "goron", "mk13": "zora",
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        data = re.search(r"^const DATA = (\{.*?^\});", SCRIPT, re.S | re.M)
+        regles = re.search(r"^const REQ_REGLES = (\{.*?^\});", SCRIPT, re.S | re.M)
+        libres = re.search(r"^const REQ_LIBRES = (\[.*?\]);", SCRIPT, re.S | re.M)
+        parse = re.search(r"^function reqParse\(txt\) \{.*?^\}", SCRIPT, re.S | re.M)
+        assert data and regles and libres and parse, "DATA, REQ_REGLES, REQ_LIBRES ou reqParse introuvable"
+        cls.regles = json.loads(regles.group(1))
+        cls.libres = json.loads(libres.group(1))
+        prog = (f"const DATA = {data.group(1)};\nconst REQ_CACHE = {{}};\n{parse.group(0)}\n"
+                "const out = {items: {}, jetons: []};\n"
+                "for (const l of Object.values(DATA)) for (const i of l) { out.items[i.id] = i.title; "
+                "if (i.req) reqParse(i.req).forEach(alts => alts.forEach(j => out.jetons.push(j))); }\n"
+                "console.log(JSON.stringify(out));")
+        r = subprocess.run(["node", "-"], input=prog, capture_output=True, text=True)  # par stdin : DATA est trop long pour la ligne de commande
+        assert r.returncode == 0, r.stderr
+        sortie = json.loads(r.stdout)
+        cls.titres, cls.jetons = sortie["items"], set(sortie["jetons"])
+
+    @staticmethod
+    def norm(t):
+        import unicodedata
+        return "".join(c for c in unicodedata.normalize("NFD", t.lower()) if not unicodedata.combining(c))
+
+    def ids_de(self, regle):
+        return set(regle.get("un", []) + regle.get("tous", []))
+
+    def test_chaque_jeton_est_connu(self):
+        connus = set(self.regles) | set(self.libres)
+        self.assertEqual(sorted(self.jetons - connus), [], "prérequis sans règle : ajouter à REQ_REGLES ou REQ_LIBRES")
+
+    def test_les_regles_suivent_la_table_validee(self):
+        regles = {j: self.ids_de(r) for j, r in self.regles.items() if "skulltulas" not in r}
+        self.assertEqual(regles, self.ATTENDU)
+        self.assertEqual(self.regles["50 Skulltulas d'Or"], {"skulltulas": 50})
+
+    def test_les_fiches_visees_existent_et_portent_le_bon_nom(self):
+        for jeton, ids in self.ATTENDU.items():
+            for i in ids:
+                self.assertIn(i, self.titres, f"{jeton} : fiche {i} introuvable")
+                self.assertIn(self.TITRE[i], self.norm(self.titres[i]), f"{jeton} : {i} = {self.titres[i]!r}")
+
+    def test_non_bloquants_decides(self):
+        self.assertEqual(set(self.libres), {"petite clé", "100 Rubis", "Flamme Bleue", "Rien", "Carte Gerudo"})
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -739,6 +739,7 @@
   .flag { display: inline-flex; align-items: center; gap: 2px; }
   .flag-verify { color: var(--accent-gold-strong); }
   .item-req { font-size: 0.78rem; font-weight: 700; color: var(--accent-gold-strong); display: inline-flex; gap: 4px; align-items: center; }
+  .item-req-manque { color: var(--accent-danger); }
   .item-chevron { width: 24px; height: 24px; flex-shrink: 0; color: var(--accent-gold-strong); transition: transform 0.15s ease; margin-right: var(--space-2); }
   .item-main[aria-expanded="true"] .item-chevron { transform: rotate(180deg); }
   /* La liste coupe ce qui dépasse (coins arrondis) : le contour de focus est dessiné à l'intérieur pour rester visible. */
@@ -1610,6 +1611,10 @@
       <label class="toggle-hide">
         <input type="checkbox" id="onlyVerify" onchange="renderContent()">
         <span>À vérifier seulement</span>
+      </label>
+      <label class="toggle-hide">
+        <input type="checkbox" id="onlyDoable" onchange="renderContent()">
+        <span>Faisable maintenant</span>
       </label>
     </div>
   </section>
@@ -2682,8 +2687,9 @@ function toggleItem(id, tabId) {
 
   // Mise à jour incrémentale : pas de rebuild complet du DOM à chaque clic.
   const hideDoneEl = document.getElementById("hideCompleted");
-  if (hideDoneEl && hideDoneEl.checked) {
-    renderContent(); // filtre "cacher les terminés" actif : liste à rafraîchir
+  const doableEl = document.getElementById("onlyDoable");
+  if ((hideDoneEl && hideDoneEl.checked) || (doableEl && doableEl.checked)) {
+    renderContent(); // filtre « cacher les terminés » ou « faisable maintenant » actif : liste à rafraîchir
   } else if (ITEM_PAR_ID[id]) {
     groupe.forEach(x => { if (ITEM_PAR_ID[x]) updateItemCard(ITEM_PAR_ID[x]); }); // sans effet pour une fiche d'un autre onglet (pas dans le DOM)
   } else {
@@ -2794,6 +2800,7 @@ function updateDashboard() {
   });
   updateHearts();
   updateSkullHouse();
+  refreshReqs();
   updateActiveStatCard();
 }
 
@@ -3048,7 +3055,7 @@ function buildCard(item) {
         <span class="item-text">
           <span class="item-title">${displayTitle(item)}</span>
           <span class="item-meta"><span class="era-tag ${eraCls(item)}">${eraTxt}</span><span>${item.region}</span><span class="badges">${getBadgesHtml(item)}</span></span>
-          ${item.req ? `<span class="item-req"><svg class="icon"><use href="#ic-key"/></svg>${item.req}</span>` : ""}
+          ${item.req ? `<span class="item-req${reqTexte(item) !== item.req ? " item-req-manque" : ""}" data-req="${item.id}"><svg class="icon"><use href="#ic-key"/></svg><span class="req-txt">${reqTexte(item)}</span></span>` : ""}
         </span>
         <svg class="icon item-chevron"><use href="#ic-expand"/></svg>
       </button>
@@ -3123,6 +3130,7 @@ function renderContent() {
   searchEl.placeholder = "Rechercher dans " + tabLabel.replace(/\s*\(\d+\)$/, "") + "…";
   const query = normalize(searchEl.value.trim());
   const hideDone = document.getElementById("hideCompleted").checked;
+  const onlyDoable = document.getElementById("onlyDoable").checked;
   const onlyVerify = document.getElementById("onlyVerify").checked; // fiches marquées « À vérifier » : la liste à confirmer en jeu
 
   const items = tabItems.filter(item => {
@@ -3130,6 +3138,7 @@ function renderContent() {
     if (!eraAllows(item)) return false;
     if (hideDone && completed[item.id]) return false;
     if (onlyVerify && !item.verify) return false;
+    if (onlyDoable && reqManquants(item).length) return false;
     if (query) {
       const hay = normalize(item.title + " " + item.desc + " " + item.region + " " + (item.sec || "") + " " + (item.req || "") + " " + (notes[item.id] || ""));
       if (!hay.includes(query)) return false;
@@ -3380,6 +3389,58 @@ function ouvrirFiche(id) {
   goToItem(id);
 }
 window.addEventListener("hashchange", openFromHash);
+
+/* ---------- Faisable maintenant : les prérequis (texte libre des fiches) reliés aux fiches d'objets ---------- */
+/* Table validée par Antoni le 01/12/2026. « un » : une seule de ces fiches suffit ; « tous » : toutes. Le Super Grappin remplace
+   le Grappin dans le jeu ; « Épona » a pour repère le Chant d'Épona ; « Insecte en flacon » = n'importe quel flacon. */
+const REQ_REGLES = {
+  "Grappin": { "un": ["ob9", "ob10"] }, "Super Grappin": { "tous": ["ob10"] }, "Boomerang": { "tous": ["ob8"] },
+  "Bombes": { "tous": ["ob13"] }, "Sac de Bombes": { "tous": ["ob13"] }, "Épona": { "tous": ["eq6"] },
+  "Insecte en flacon": { "un": ["eq1", "eq2", "eq3", "eq4", "eq47"] }, "Chant de l'Épouvantail": { "tous": ["eq48"] },
+  "Haricot Magique": { "tous": ["ob19"] }, "Lance-Pierre des Fées": { "tous": ["ob6"] }, "Monocle de Vérité": { "tous": ["eq40"] },
+  "Bottes de Plomb": { "tous": ["eq38"] }, "Boléro du Feu": { "tous": ["eq12"] }, "Chant des Tempêtes": { "tous": ["eq10"] },
+  "Chant du Temps": { "tous": ["eq9"] }, "Requiem des Esprits": { "tous": ["eq14"] }, "Masse des Titans": { "tous": ["ob11"] },
+  "Arc des Fées": { "tous": ["ob7"] }, "Bracelet Goron": { "tous": ["ob12"] }, "Gantelets d'Argent": { "tous": ["eq42"] },
+  "Bottes des Airs": { "tous": ["eq39"] }, "Ocarina du Temps": { "tous": ["ob18"] }, "Tunique Goron": { "tous": ["eq36"] },
+  "Tunique Zora": { "tous": ["eq37"] }, "Écaille d'Or": { "tous": ["eq35"] }, "Bâton Mojo": { "tous": ["ob15"] },
+  "3 Pierres": { "tous": ["pg33", "pg34", "pg35"] }, "4 masques vendus": { "tous": ["mk2", "mk4", "mk6", "mk8"] },
+  "Masque de Goron rendu": { "tous": ["mk12"] }, "Masque Zora rendu": { "tous": ["mk13"] },
+  "50 Skulltulas d'Or": { "skulltulas": 50 }
+};
+/* Prérequis qu'on ne peut pas déduire de ce qui est coché : ils ne bloquent jamais (jamais de fausse alerte). */
+const REQ_LIBRES = ["petite clé", "100 Rubis", "Flamme Bleue", "Rien", "Carte Gerudo"];
+const REQ_CACHE = {};
+function reqParse(txt) {
+  // « A + B ou C » : les « + » sont des ET, les « ou » des alternatives ; « Grappin (ou Boomerang) » devient « Grappin ou Boomerang ».
+  if (REQ_CACHE[txt]) return REQ_CACHE[txt];
+  return (REQ_CACHE[txt] = txt.replace(/\s*\(ou ([^)]+)\)/g, " ou $1").split(" + ").map(t => t.split(" ou ").map(x => x.trim())));
+}
+function reqSatisfait(jeton) {
+  if (REQ_LIBRES.includes(jeton)) return true;
+  const r = REQ_REGLES[jeton];
+  if (!r) return true; // jeton inconnu : ne bloque pas ; test_chaque_jeton_est_connu le signale
+  if (r.skulltulas) return DATA.skulltulas.filter(i => completed[i.id]).length >= r.skulltulas;
+  return r.un ? r.un.some(id => completed[id]) : r.tous.every(id => completed[id]);
+}
+// Termes du prérequis qui ne sont pas remplis (liste vide : faisable).
+function reqManquants(item) {
+  if (!item.req) return [];
+  return reqParse(item.req).filter(alts => !alts.some(reqSatisfait)).map(alts => alts.join(" ou "));
+}
+function reqTexte(item) {
+  const m = completed[item.id] ? [] : reqManquants(item);
+  return m.length ? "Il te manque : " + m.join(", ") : item.req;
+}
+// Les mentions « Il te manque » dépendent de tout ce qui est coché, dans tous les onglets : on les remet à jour à chaque changement.
+function refreshReqs() {
+  document.querySelectorAll(".item-req[data-req]").forEach(el => {
+    const item = ITEM_PAR_ID[el.dataset.req];
+    if (!item) return;
+    const t = reqTexte(item);
+    el.classList.toggle("item-req-manque", t !== item.req);
+    el.querySelector(".req-txt").textContent = t;
+  });
+}
 
 /* ---------- Code de sauvegarde ---------- */
 const CODE_PREFIX = "OOTSW2:";
