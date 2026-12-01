@@ -40,3 +40,13 @@ Ancienne section « Mise en ligne » de `RESTE-A-FAIRE.md` :
 2. Régler Settings › Pages › Source « GitHub Actions ».
 3. Vérifier la première exécution de `pages.yml`.
 4. Ouvrir le site : la version affichée doit être le commit court et la date du build.
+
+### Corrections de l'audit — 01/12/2026
+
+Audit du site en ligne (Chrome à 360, 412 et 1366 px, clair et sombre, plus lecture du code) : aucune erreur JS, aucune requête tierce, pas de débordement. Corrigé :
+- chrono des étapes d'échange calé sur l'heure de fin, plus sur le nombre de tics (Chrome Android ralentit les onglets en arrière-plan) ; la fin s'affiche dans le chrono, plus dans le bandeau d'erreur ;
+- fenêtres Réglages, Code et 100 % : le focus y entre, Tab y reste, Échap ferme celle du dessus et rend le focus au bouton d'origine ;
+- Réinitialiser confirme avant de télécharger la copie JSON et ne l'annonce que si elle a lieu ;
+- une note en cours est enregistrée quand la page passe en arrière-plan ;
+- recherche : étiquette pour lecteur d'écran, aide « Rechercher dans <onglet>… » (elle ne fouille que l'onglet ouvert) ; message de migration Skulltulas retiré.
+Cinq tests navigateur ajoutés, chacun vu échouer sur le code d'avant. Une seule PR pour ces sujets, à la demande d'Antoni (exception à « une PR, un sujet »).

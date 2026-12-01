@@ -174,6 +174,71 @@ class Navigateur(unittest.TestCase):
     def test_focus_visible_reglages(self):
         self.verifier_focus(True)
 
+    # ----- Corrections de l'audit du 01/12/2026 -----
+
+    def test_chrono_suit_l_horloge(self):
+        # Chrome Android ralentit ou gèle un onglet en arrière-plan : le chrono doit se caler sur l'heure, pas compter les tics.
+        pg = self.page("light")
+        pg.evaluate("""() => { switchTab('biggoron'); startTimer('bg5', 180);
+          const vrai = Date.now.bind(Date); Date.now = () => vrai() + 60000; }""")
+        pg.wait_for_timeout(1300)
+        m, s = pg.evaluate("document.getElementById('timer-bg5').textContent").split(":")
+        reste = int(m) * 60 + int(s)
+        self.assertTrue(115 <= reste <= 120, f"le chrono affiche {reste} s au lieu d'environ 119 s")
+        # Fin : annoncée dans le chrono, pas dans le bandeau d'erreur.
+        pg.evaluate("() => { const vrai = Date.now; Date.now = () => vrai() + 200000; }")
+        pg.wait_for_timeout(1300)
+        self.assertIn("Temps écoulé", pg.evaluate("document.getElementById('timer-bg5').textContent"))
+        self.assertFalse(pg.evaluate("document.getElementById('errorBanner').classList.contains('show')"))
+
+    def test_fenetres_gardent_le_focus(self):
+        pg = self.page("light")
+        pg.focus("#settingsBtn")
+        pg.keyboard.press("Enter")
+        pg.wait_for_timeout(200)
+        dedans = "() => !!document.activeElement.closest('#settingsModal')"
+        self.assertTrue(pg.evaluate(dedans), "le focus n'entre pas dans Réglages")
+        # Maj+Tab depuis le premier élément : on reste dans la fenêtre (dernier élément), pas sur la page cachée.
+        pg.keyboard.press("Shift+Tab")
+        self.assertTrue(pg.evaluate(dedans), "Maj+Tab sort de Réglages")
+        for _ in range(30):
+            pg.keyboard.press("Tab")
+            self.assertTrue(pg.evaluate(dedans), "Tab sort de Réglages")
+        pg.keyboard.press("Escape")
+        self.assertEqual(pg.evaluate("document.activeElement.id"), "settingsBtn", "le focus ne revient pas au bouton")
+
+    def test_reinitialiser_ne_telecharge_rien_si_annule(self):
+        pg = self.page("light")
+        pg.evaluate("() => { window._exports = 0; window.exportSave = () => { window._exports++; }; }")
+        messages = []
+        def refuser(d):
+            messages.append(d.message)
+            d.dismiss()
+        pg.on("dialog", refuser)
+        pg.evaluate("resetSave()")  # rien de coché
+        self.assertNotIn("téléchargée", messages[-1], "le message annonce un téléchargement qui n'a pas lieu")
+        pg.evaluate("toggleItem('sk1', 'skulltulas')")
+        pg.evaluate("resetSave()")
+        self.assertEqual(pg.evaluate("window._exports"), 0, "export lancé alors que la réinitialisation est annulée")
+        self.assertTrue(pg.evaluate("!!completed.sk1"), "progression effacée malgré l'annulation")
+
+    def test_note_enregistree_en_arriere_plan(self):
+        pg = self.page("light")
+        pg.evaluate("toggleDesc('sk1')")
+        pg.fill("#note-sk1", "derrière la caisse")
+        pg.evaluate("""() => { Object.defineProperty(document, 'visibilityState', { get: () => 'hidden', configurable: true });
+          document.dispatchEvent(new Event('visibilitychange')); }""")
+        notes = pg.evaluate("localStorage.getItem('oot_sw2_notes') || ''")
+        self.assertIn("derrière la caisse", notes, "note non enregistrée quand la page passe en arrière-plan")
+
+    def test_recherche_nomme_l_onglet(self):
+        pg = self.page("light")
+        self.assertTrue(pg.evaluate("document.getElementById('searchInput').labels.length > 0"), "champ de recherche sans étiquette")
+        self.assertIn("Skulltulas", pg.get_attribute("#searchInput", "placeholder"))
+        pg.evaluate("switchTab('chants')")
+        self.assertIn("Chants", pg.get_attribute("#searchInput", "placeholder"))
+        self.assertNotIn("reportée", pg.evaluate("TAB_NOTES.skulltulas"), "message de migration encore affiché")
+
 
 if __name__ == "__main__":
     unittest.main()
