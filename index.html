@@ -339,6 +339,15 @@
     gap: var(--space-2);
   }
 
+  .hearts-row { margin: var(--space-3) 0 var(--space-4); }
+  .hearts-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--space-2); font-weight: 800; color: var(--text-primary); }
+  .hearts-quarter { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
+  .hearts { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; }
+  .heart { width: 20px; height: 20px; fill: var(--accent-danger); }
+  /* Contour seul : un cœur vide ne doit pas ressembler à un cœur plein d'une autre couleur. */
+  .heart-empty { fill: none; stroke: var(--text-secondary); stroke-width: 56; }
+  .link-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
+  .link-msg { font-size: 0.82rem; color: var(--text-secondary); overflow-wrap: anywhere; }
   .progress-bar-bg {
     position: relative;
     width: 100%;
@@ -1269,6 +1278,12 @@
   <symbol id="ic-night" viewBox="0 -960 960 960">
     <path d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q14 0 27.5 1t26.5 3q-41 29-65.5 75.5T444-660q0 90 63 153t153 63q55 0 101-24.5t75-65.5q2 13 3 26.5t1 27.5q0 150-105 255T480-120Z"/>
   </symbol>
+  <symbol id="ic-heart-full" viewBox="0 -960 960 960">
+    <path d="M480-120 422-172Q321-263 255-329T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Z"/>
+  </symbol>
+  <symbol id="ic-link" viewBox="0 -960 960 960">
+    <path d="M440-280H280q-83 0-141.5-58.5T80-480q0-83 58.5-141.5T280-680h160v80H280q-50 0-85 35t-35 85q0 50 35 85t85 35h160v80ZM320-440v-80h320v80H320Zm200 160v-80h160q50 0 85-35t35-85q0-50-35-85t-85-35H520v-80h160q83 0 141.5 58.5T880-480q0 83-58.5 141.5T680-280H520Z"/>
+  </symbol>
   <symbol id="ic-key" viewBox="0 -960 960 960">
     <path d="M280-400q-33 0-56.5-23.5T200-480q0-33 23.5-56.5T280-560q33 0 56.5 23.5T360-480q0 33-23.5 56.5T280-400Zm0 160q-100 0-170-70T40-480q0-100 70-170t170-70q67 0 121.5 33t86.5 87h352l120 120-180 180-80-60-80 60-85-60h-47q-32 54-86.5 87T280-240Z"/>
   </symbol>
@@ -1338,6 +1353,11 @@
 
     <div class="progress-bar-bg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="globalBarWrap">
       <div class="progress-bar-fill" id="globalBar"></div>
+    </div>
+
+    <div class="hearts-row">
+      <div class="hearts-head"><span id="heartCount">Cœurs · 3 / 20</span><span class="hearts-quarter" id="heartQuarter">quart en cours 0 / 4</span></div>
+      <div class="hearts" id="heartIcons" role="img" aria-label="3 cœurs sur 20"></div>
     </div>
 
     <div class="stat-group" role="group" aria-labelledby="sg0">
@@ -2753,7 +2773,26 @@ function updateDashboard() {
     const el = document.getElementById("stat-" + t.id);
     if (el) el.textContent = `${countTab(t.id)} / ${DATA[t.id].length}`;
   });
+  updateHearts();
   updateActiveStatCard();
+}
+
+/* ---------- Compteur de cœurs : 3 au départ, un par 4 quarts, un par réceptacle ---------- */
+const HEARTS_START = 3;
+function updateHearts() {
+  const quarts = DATA.hearts.filter(i => completed[i.id]).length;
+  const recept = DATA.receptacles.filter(i => completed[i.id]).length;
+  const max = HEARTS_START + Math.floor(DATA.hearts.length / 4) + DATA.receptacles.length;
+  const n = HEARTS_START + Math.floor(quarts / 4) + recept;
+  const countEl = document.getElementById("heartCount");
+  if (!countEl) return;
+  countEl.textContent = "Cœurs · " + n + " / " + max;
+  document.getElementById("heartQuarter").textContent = "quart en cours " + (quarts % 4) + " / 4";
+  const icons = document.getElementById("heartIcons");
+  icons.setAttribute("aria-label", n + " cœurs sur " + max);
+  let html = "";
+  for (let k = 0; k < max; k++) html += '<svg class="heart' + (k < n ? "" : " heart-empty") + '" aria-hidden="true"><use href="#ic-heart-full"/></svg>';
+  icons.innerHTML = html;
 }
 
 function updateActiveStatCard() {
@@ -2964,6 +3003,10 @@ function buildCard(item) {
     <div class="item-desc" id="desc-${item.id}"${isOpen ? "" : " hidden"}>
       <div>${item.desc}${verifyHtml}${lienHtml}</div>
       ${timerHtml}
+      <div class="link-row">
+        <button type="button" class="btn link-btn" onclick="shareItem('${item.id}')"><svg class="icon"><use href="#ic-link"/></svg><span>Lien</span></button>
+        <span class="link-msg" id="linkmsg-${item.id}" role="status"></span>
+      </div>
       <label class="note-label" for="note-${item.id}">Ma note</label>
       <textarea class="note-field" id="note-${item.id}" rows="2" maxlength="1000" placeholder="Une astuce, un rappel…"></textarea>
     </div>
@@ -3247,6 +3290,39 @@ function goToItem(id) {
   card.classList.add("highlight");
   setTimeout(() => card.classList.remove("highlight"), 2500);
 }
+
+/* ---------- Liens directs : …/#sk12 ouvre la fiche ---------- */
+function itemUrl(id) { return location.href.split("#")[0] + "#" + id; }
+async function shareItem(id) {
+  const item = ITEM_PAR_ID[id];
+  const msg = document.getElementById("linkmsg-" + id);
+  const url = itemUrl(id);
+  // Sur le S26, le partage Android ; sur PC (pas de partage), la copie dans le presse-papiers.
+  if (navigator.share) {
+    try { await navigator.share({ title: item ? item.title : "", url }); } catch (e) { /* partage annulé : rien à dire */ }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    if (msg) msg.textContent = "Lien copié.";
+  } catch (e) {
+    if (msg) msg.textContent = "Copie impossible : sélectionne et copie l'adresse " + url;
+  }
+}
+function openFromHash() {
+  // L'adresse vient de l'extérieur : seul un id de fiche existant est accepté.
+  let id = "";
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+  if (!/^[a-z]+\d+$/.test(id) || !ITEM_PAR_ID[id]) return;
+  // Les filtres pourraient cacher la fiche : on les remet à zéro.
+  const hide = document.getElementById("hideCompleted"); if (hide) hide.checked = false;
+  const only = document.getElementById("onlyVerify"); if (only) only.checked = false;
+  if (eraFilter !== "all") setEra("all");
+  if (activeTab !== ID_TAB[id]) switchTab(ID_TAB[id]);
+  expanded[id] = true;
+  goToItem(id);
+}
+window.addEventListener("hashchange", openFromHash);
 
 /* ---------- Code de sauvegarde ---------- */
 const CODE_PREFIX = "OOTSW2:";
@@ -3754,6 +3830,7 @@ initHorsLigne();
 initSplash();
 
 renderContent();
+openFromHash();
 </script>
 </body>
 </html>
