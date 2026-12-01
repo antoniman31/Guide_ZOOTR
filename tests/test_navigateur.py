@@ -83,7 +83,9 @@ class Navigateur(unittest.TestCase):
         cls.browser.close()
         cls.pw.stop()
 
-    def page(self, scheme):
+    def page(self, scheme, groupes=True):
+        # groupes=True : les groupes du tableau de bord sont dépliés d'office, pour que les contrôles de contraste, de focus et de zones
+        # tactiles mesurent toujours les mêmes cartes ; les tests de l'accordéon passent groupes=False (état réel à l'ouverture).
         ctx = self.browser.new_context(viewport={"width": 412, "height": 900}, has_touch=True, is_mobile=True, color_scheme=scheme)
         self.addCleanup(ctx.close)
         # Les autres tests mesurent la page, pas l'écran de démarrage : on le marque déjà vu (test_ecran_demarrage le couvre).
@@ -94,6 +96,8 @@ class Navigateur(unittest.TestCase):
         pg.goto(INDEX.resolve().as_uri())
         pg.wait_for_timeout(400)
         self.assertEqual(erreurs, [], "erreur JS au chargement")
+        if groupes:
+            pg.evaluate("typeof deplierGroupes === 'function' && deplierGroupes(true)")
         return pg
 
     def test_a_propos_signature_et_version(self):
@@ -1008,6 +1012,45 @@ class Navigateur(unittest.TestCase):
         self.assertEqual(erreurs, [])
         self.assertEqual(pg.evaluate("['mk10','eq52','eq2','cl109'].map(i => !!completed[i])"), [True] * 4)
         self.assertEqual(pg.evaluate("localStorage.getItem('oot_sw2_liens')"), "2")
+    # ----- Groupes réductibles du tableau de bord et accès direct à la liste -----
+
+    def test_groupes_reduits_par_defaut_et_depliables(self):
+        pg = self.page("light", groupes=False)
+        self.assertEqual(pg.evaluate("document.querySelectorAll('.group-toggle').length"), 4)
+        self.assertEqual(pg.evaluate("[...document.querySelectorAll('.group-toggle')].map(b => b.getAttribute('aria-expanded')).join()"), "false,false,false,false")
+        self.assertFalse(pg.is_visible("#card-tab-skulltulas"), "cartes visibles alors que le groupe est réduit")
+        # Un chevron déplie, un second le réduit.
+        pg.click("#sgb0")
+        self.assertTrue(pg.is_visible("#card-tab-skulltulas"))
+        self.assertEqual(pg.get_attribute("#sgb0", "aria-expanded"), "true")
+        pg.click("#sgb0")
+        self.assertFalse(pg.is_visible("#card-tab-skulltulas"))
+        # Rien n'est mémorisé : un groupe déplié se réduit de nouveau à la prochaine ouverture.
+        self.assertIsNone(pg.evaluate("Object.keys(localStorage).find(k => /group/i.test(k)) || null"))
+
+    def test_groupes_compteur_fait_sur_total(self):
+        pg = self.page("light", groupes=False)
+        # Le total d'un groupe est la somme des valeurs « n / m » de ses cartes (source indépendante du code qui le calcule).
+        somme = """(i) => { let f = 0, t = 0;
+            document.querySelectorAll('#sgc' + i + ' .stat-card-val').forEach(v => { const m = v.textContent.match(/(\\d+) \\/ (\\d+)/); f += +m[1]; t += +m[2]; });
+            return f + ' / ' + t; }"""
+        lire = "(i) => document.getElementById('sgs' + i).textContent.trim()"
+        for i in range(4):
+            self.assertEqual(pg.evaluate(lire, i), pg.evaluate(somme, i), f"compteur du groupe {i}")
+        pg.evaluate("DATA.skulltulas.slice(0, 3).forEach(i => toggleItem(i.id, 'skulltulas'))")
+        self.assertEqual(pg.evaluate(lire, 0), pg.evaluate(somme, 0))
+        self.assertTrue(pg.evaluate(lire, 0).startswith("3 /"), "3 Skulltulas cochées : le groupe Collectibles doit compter 3")
+
+    def test_clic_sur_une_carte_defile_jusqu_a_la_liste(self):
+        pg = self.page("light", groupes=False)
+        pg.click("#sgb1")  # Équipement
+        self.assertEqual(pg.evaluate("window.scrollY < 600"), True, "départ en haut de la page")
+        pg.click("#card-tab-chants")
+        pg.wait_for_timeout(900)  # défilement doux
+        self.assertEqual(pg.evaluate("activeTab"), "chants")
+        haut = pg.evaluate("document.getElementById('regionSelectorBar').getBoundingClientRect().top")
+        nav = pg.evaluate("document.getElementById('stickyNav').offsetHeight")
+        self.assertTrue(0 <= haut - nav <= 24, f"la barre « Lieu » est à {haut:.0f} px du haut, bande fixe de {nav} px")
 
 
 if __name__ == "__main__":
