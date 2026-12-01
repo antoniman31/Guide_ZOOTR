@@ -947,6 +947,30 @@ class Navigateur(unittest.TestCase):
         pg.wait_for_timeout(500)
         self.assertEqual(pg.evaluate("activeTab"), "ameliorations", "onglet de la récompense non ouvert")
         self.assertEqual(pg.get_attribute("#card-eq25 .item-main", "aria-expanded"), "true", "fiche non dépliée")
+    # ----- Faisable maintenant -----
+
+    def test_faisable_maintenant_filtre_et_affiche(self):
+        pg = self.page("light")
+        sk = pg.evaluate("DATA.skulltulas.find(i => i.req === 'Grappin').id")
+        sans = pg.evaluate("DATA.skulltulas.find(i => !i.req).id")
+        manque = lambda: pg.evaluate(f"document.querySelector('#card-{sk} .item-req').textContent.trim()")
+        self.assertIn("Il te manque : Grappin", manque())
+        pg.check("#onlyDoable")
+        self.assertEqual(pg.evaluate(f"!!document.getElementById('card-{sk}')"), False, "fiche bloquée encore listée")
+        self.assertEqual(pg.evaluate(f"!!document.getElementById('card-{sans}')"), True, "fiche sans prérequis disparue")
+        # Le Super Grappin remplace le Grappin : cocher l'un ou l'autre suffit.
+        pg.evaluate("toggleItem('ob10', 'objets')")
+        self.assertEqual(pg.evaluate(f"!!document.getElementById('card-{sk}')"), True, "Super Grappin coché : fiche toujours masquée")
+        pg.uncheck("#onlyDoable")
+        self.assertNotIn("Il te manque", manque(), "mention « il te manque » encore affichée")
+        self.assertIn("Grappin", manque())
+
+    def test_faisable_maintenant_mention_se_met_a_jour_sans_recharger_la_liste(self):
+        pg = self.page("light")
+        sk = pg.evaluate("DATA.skulltulas.find(i => i.req === 'Boomerang').id")
+        self.assertIn("Il te manque : Boomerang", pg.evaluate(f"document.querySelector('#card-{sk} .item-req').textContent"))
+        pg.evaluate("toggleItem('ob8', 'objets')")
+        self.assertNotIn("Il te manque", pg.evaluate(f"document.querySelector('#card-{sk} .item-req').textContent"))
 
 
 if __name__ == "__main__":
