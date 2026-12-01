@@ -262,5 +262,48 @@ class Prerequis(unittest.TestCase):
         self.assertEqual(set(self.libres), {"petite clé", "100 Rubis", "Flamme Bleue", "Rien", "Carte Gerudo"})
 
 
+class AttenteArtefact(unittest.TestCase):
+    """Course de timing du 01/12/2026 : l'artefact github-pages était créé moins d'une seconde avant que deploy-pages le cherche,
+    et l'API ne le listait pas encore. Le script attend qu'il apparaisse, sans jamais faire échouer le déploiement."""
+    RACINE = Path(__file__).resolve().parent.parent
+    SCRIPT = RACINE / "scripts" / "attendre_artefact.sh"
+
+    def lancer(self, reponses, tentatives=3):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / "compteur").write_text("0")
+            # « gh » factice : chaque appel renvoie la réponse suivante (« E » = l'API échoue), puis 0.
+            (d / "gh").write_text('#!/usr/bin/env bash\nn=$(cat "%s/compteur"); echo $((n+1)) > "%s/compteur"\nr=(%s)\nv="${r[$n]:-0}"\n[ "$v" = E ] && exit 1\necho "$v"\n'
+                                  % (d, d, " ".join(reponses)))
+            (d / "gh").chmod(0o755)
+            env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "DEPOT": "a/b", "RUN_ID": "1", "TENTATIVES": str(tentatives), "PAUSE": "0"}
+            r = subprocess.run(["bash", str(self.SCRIPT)], env=env, capture_output=True, text=True)
+            return r, int((d / "compteur").read_text())
+
+    def test_artefact_deja_liste(self):
+        r, appels = self.lancer(["1"])
+        self.assertEqual((r.returncode, appels), (0, 1), r.stderr)
+
+    def test_artefact_liste_apres_quelques_essais(self):
+        r, appels = self.lancer(["0", "0", "1"])
+        self.assertEqual((r.returncode, appels), (0, 3), r.stderr)
+        self.assertIn("listé", r.stdout)
+
+    def test_erreurs_de_l_api_comptent_comme_absent(self):
+        r, appels = self.lancer(["E", "E", "1"])
+        self.assertEqual((r.returncode, appels), (0, 3), r.stderr)
+
+    def test_jamais_vu_n_echoue_pas_et_avertit(self):
+        r, appels = self.lancer(["0", "0", "0"])
+        self.assertEqual((r.returncode, appels), (0, 3), "le déploiement doit pouvoir essayer quand même")
+        self.assertIn("::warning::", r.stdout)
+
+    def test_le_workflow_attend_avant_de_deployer(self):
+        yml = (self.RACINE / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+        self.assertIn("actions: read", yml, "lire la liste des artefacts du run demande cette permission")
+        self.assertIn("scripts/attendre_artefact.sh", yml)
+        self.assertLess(yml.index("attendre_artefact.sh"), yml.index("actions/deploy-pages"), "l'attente doit précéder le déploiement")
+
+
 if __name__ == "__main__":
     unittest.main()
