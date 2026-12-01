@@ -38,9 +38,56 @@ class Signature(unittest.TestCase):
         self.assertIn("Fait par <b>AntoniMan31/Claude Code</b>", HTML)
 
     def test_version_non_vide(self):
-        m = re.search(r'const BUILD_INFO = "([^"]*)"', HTML)
-        self.assertIsNotNone(m)
-        self.assertTrue(m.group(1).strip(), "BUILD_INFO vide")
+        # Dans le dépôt, la version est un marqueur remplacé au déploiement ; jamais une valeur figée ni vide.
+        self.assertIn('const BUILD_INFO = "__COMMIT__";', HTML)
+        self.assertIn('const BUILD_DATE = "__DATE__";', HTML)
+
+
+class Injection(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("injecter", Path(__file__).resolve().parent.parent / "scripts" / "injecter_version.py")
+        cls.inj = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.inj)
+
+    def test_remplace_commit_et_date(self):
+        out = self.inj.injecter(HTML, "a1b2c3d", "2026-12-01")
+        self.assertIn('const BUILD_INFO = "a1b2c3d";', out)
+        self.assertIn('const BUILD_DATE = "2026-12-01";', out)
+        self.assertNotIn("__COMMIT__", out)
+
+    def test_refuse_commit_ou_date_invalides(self):
+        for commit, date in (("", "2026-12-01"), ("XYZ", "2026-12-01"), ("a1b2c3d", "01/12/2026")):
+            with self.assertRaises(ValueError):
+                self.inj.injecter(HTML, commit, date)
+
+    def test_refuse_marqueur_absent(self):
+        with self.assertRaises(ValueError):
+            self.inj.injecter(HTML.replace("__COMMIT__", "v5"), "a1b2c3d", "2026-12-01")
+
+    def test_date_paris_changements_d_heure(self):
+        import datetime as dt
+        utc = dt.timezone.utc
+        cas = [
+            (dt.datetime(2026, 12, 1, 8, 0, tzinfo=utc), "2026-12-01"),
+            (dt.datetime(2026, 3, 28, 23, 30, tzinfo=utc), "2026-03-29"),   # hiver : UTC+1, minuit passé à Paris
+            (dt.datetime(2026, 3, 29, 22, 30, tzinfo=utc), "2026-03-30"),   # été, juste après le passage à l'heure d'été : UTC+2
+            (dt.datetime(2026, 10, 24, 22, 30, tzinfo=utc), "2026-10-25"),  # été : UTC+2
+            (dt.datetime(2026, 10, 25, 23, 30, tzinfo=utc), "2026-10-26"),  # hiver : UTC+1
+        ]
+        for instant, attendu in cas:
+            self.assertEqual(self.inj.date_paris(instant), attendu, instant.isoformat())
+        with self.assertRaises(ValueError):
+            self.inj.date_paris(dt.datetime(2026, 12, 1, 8, 0))
+
+    def test_dossier_publie(self):
+        with tempfile.TemporaryDirectory() as d:
+            sortie = Path(d) / "site"
+            self.assertEqual(self.inj.main(["--sortie", str(sortie), "--commit", "a1b2c3d", "--instant", "2026-12-01T08:00:00+00:00"]), 0)
+            self.assertIn('const BUILD_INFO = "a1b2c3d";', (sortie / "index.html").read_text(encoding="utf-8"))
+            self.assertTrue((sortie / "versions").is_dir())
+            self.assertTrue((sortie / ".nojekyll").exists())
 
 
 class Migration(unittest.TestCase):

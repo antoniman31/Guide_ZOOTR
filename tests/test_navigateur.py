@@ -82,6 +82,15 @@ class Navigateur(unittest.TestCase):
         self.assertEqual(erreurs, [], "erreur JS au chargement")
         return pg
 
+    def test_a_propos_signature_et_version(self):
+        import re
+        pg = self.page("light")
+        pg.evaluate("openSettings()")
+        txt = pg.evaluate("document.querySelector('.signature').innerText")
+        self.assertIn("Fait par AntoniMan31/Claude Code", txt)
+        # En local : « dev » ; déployée : commit court. Dans les deux cas, une date jj/mm/aaaa.
+        self.assertRegex(txt, r"version (dev|[0-9a-f]{7}) · \d{2}/\d{2}/\d{4}")
+
     def test_aucun_debordement_horizontal(self):
         for scheme in ("light", "dark"):
             pg = self.page(scheme)

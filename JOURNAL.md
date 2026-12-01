@@ -17,3 +17,7 @@ Section « Règles propres à ce dépôt » de `CLAUDE.md` complétée : rôle d
 ### Tests et CI — 01/12/2026
 
 `tests/test_donnees.py` (9 tests, niveau rapide) et `tests/test_navigateur.py` (5 tests, niveau lourd), plus `.github/workflows/ci.yml`. Chaque test a été vu échouer sur une copie sabotée. Sur la v5.1, les 14 passent en local : le contraste, le focus et les zones tactiles n'ont donc rien révélé à corriger.
+
+### Version déployée et workflow Pages — 01/12/2026
+
+`BUILD_INFO` et `BUILD_DATE` deviennent des marqueurs remplacés par `scripts/injecter_version.py` (commit court, date du build en heure de Paris, « dev » en local). `pages.yml` déploie `index.html` et `versions/` après une CI verte sur `main`. Tests ajoutés pour l'injection, les changements d'heure et l'affichage ; chacun vu échouer sur une copie sabotée.

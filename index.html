@@ -1689,7 +1689,9 @@
 
 
 <script>
-const BUILD_INFO = "v5.1.0";
+/* Remplacés au déploiement par scripts/injecter_version.py (commit court, date du build en heure de Paris).
+   Tels quels, la page tourne en local : « dev » et la date du jour. */
+const BUILD_INFO = "__COMMIT__";
 
 const DATA = {
   biggoron: [
@@ -2197,7 +2199,7 @@ const TABS = [
 ];
 
 const SECTION_ORDER = ["Flacons","Chants","Grandes Fées","Améliorations","Équipement","Flèches","Donjons","Boss","Mini-boss","Pierres & Médaillons","Clés & Cartes","Réceptacles de Cœur","Quêtes secondaires","Armes & Boucliers","Objets","Grands Poes","Âmes","Pierres à potin","Pensées de la fée","Vaches","Coffres Peste Mojo","Épreuves chrono"];
-const BUILD_DATE = "2026-12-01";
+const BUILD_DATE = "__DATE__";
 
 const TAB_NOTES = {
   skulltulas: "Source : Puissance Zelda (remake), numérotation du guide. Ordre différent de la liste précédente : ta progression a été reportée quand l'emplacement était identique.",
@@ -3272,14 +3274,22 @@ function songHtml(item) {
     keys.map(k => '<span class="note note-' + k + '" aria-hidden="true">' + SONG_SYM[k] + "</span>").join("") + "</div>";
 }
 
+/* Version affichée : en local (marqueurs non remplacés) « dev » et le jour même ; déployée, commit court et date du build.
+   Midi UTC évite qu'un changement d'heure fasse glisser la date d'un jour à l'affichage. */
+function buildLabel() {
+  const dev = BUILD_INFO.startsWith("__");
+  const d = dev ? new Date() : new Date(BUILD_DATE + "T12:00:00Z");
+  const jour = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", year: "numeric" }).format(d);
+  return { commit: dev ? "dev" : BUILD_INFO, jour };
+}
+
 /* Logo AM.31 : double appui = bleu d'origine, puis retour. Rien n'est mémorisé. */
 (function initSignature() {
   const btn = document.getElementById("am31Btn");
   const ver = document.getElementById("signatureVersion");
   if (ver) {
-    const d = new Date(BUILD_DATE + "T12:00:00Z");
-    const jour = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", year: "numeric" }).format(d);
-    ver.textContent = "version " + BUILD_INFO + " · " + jour;
+    const b = buildLabel();
+    ver.textContent = "version " + b.commit + " · " + b.jour;
   }
   if (!btn) return;
   let dernier = 0;
@@ -3302,7 +3312,7 @@ initFairies();
 updateDashboard();
 
 const buildVersionEl = document.getElementById("buildVersion");
-if (buildVersionEl) buildVersionEl.textContent = BUILD_INFO;
+if (buildVersionEl) buildVersionEl.textContent = buildLabel().commit;
 initWake();
 
 renderContent();
