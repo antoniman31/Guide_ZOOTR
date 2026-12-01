@@ -1206,6 +1206,8 @@
 
   .export-nudge { position: fixed; left: 12px; right: 12px; bottom: 84px; z-index: 89; max-width: 520px; margin-inline: auto; display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between; background: var(--surface-1); border: 2px solid var(--accent-gold-strong); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); box-shadow: var(--shadow-card); font-size: 0.9rem; }
   .export-nudge[hidden] { display: none; }
+  /* Lu par les lecteurs d'écran, invisible à l'écran. */
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 </style>
 </head>
 <body>
@@ -1556,7 +1558,8 @@
   <section class="filters-bar" aria-label="Filtres de recherche">
     <div class="search-wrap">
       <svg class="icon"><use href="#ic-search"/></svg>
-      <input type="text" id="searchInput" class="input-ctrl" placeholder="Rechercher un objet, un lieu, un PNJ... (touche /)">
+      <label for="searchInput" class="sr-only">Rechercher dans l'onglet ouvert</label>
+      <input type="text" id="searchInput" class="input-ctrl" placeholder="Rechercher…">
     </div>
     <label class="toggle-hide">
       <input type="checkbox" id="hideCompleted" onchange="renderContent()">
@@ -2202,7 +2205,7 @@ const SECTION_ORDER = ["Flacons","Chants","Grandes Fées","Améliorations","Équ
 const BUILD_DATE = "__DATE__";
 
 const TAB_NOTES = {
-  skulltulas: "Source : Puissance Zelda (remake), numérotation du guide. Ordre différent de la liste précédente : ta progression a été reportée quand l'emplacement était identique.",
+  skulltulas: "Source : Puissance Zelda (remake), numérotation du guide.",
   hearts: "Total inchangé (36). Le remake retire 2 cœurs (trou d'eau de la Plaine, Caverne Polaire) et en ajoute 2 (coffre en Plaine, Peste Mojo au Cratère), d'après 4 guides remake. Entrées « À vérifier » = sources en désaccord.",
   flacons: "5e flacon ajouté par le remake et Big Poes à 5 (sites de fans). Entrées « À vérifier » incertaines.",
   chants: "Séquences : jeu d'origine (Puissance Zelda). Hauteurs de notes : A = ré, bas = fa, droite = la, gauche = si, haut = ré aigu. Boutons Switch 2 (L, R, A, Y, X) d'après des guides de fans (Timesaver, Keengamer), non testés.",
@@ -2431,7 +2434,7 @@ function checkTabCompletion(tabId) {
     const tabObj = TABS.find(t => t.id === tabId);
     document.getElementById("modalTitle").textContent = tabObj.label + " — 100 % !";
     document.getElementById("modalDesc").textContent = `Vous avez complété les ${list.length} éléments de cette catégorie.`;
-    document.getElementById("celebrationModal").classList.add("show");
+    openDialog("celebrationModal");
     playFanfare();
   } else if (doneCount < list.length && celebratedTabs[tabId]) {
     delete celebratedTabs[tabId];
@@ -2439,9 +2442,40 @@ function checkTabCompletion(tabId) {
   }
 }
 
-function closeModal() {
-  document.getElementById("celebrationModal").classList.remove("show");
+function closeModal() { closeDialog("celebrationModal"); }
+
+/* ---------- Fenêtres : le focus entre, reste dedans au clavier et revient au bouton d'origine ---------- */
+// Pile : la fenêtre Code s'ouvre par-dessus Réglages, Échap et Tab visent toujours celle du dessus.
+const dialogStack = [];
+function dialogFocusables(el) {
+  return [...el.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+    .filter(e => !e.disabled && e.getClientRects().length > 0);
 }
+function openDialog(id, focusEl) {
+  const el = document.getElementById(id);
+  if (!el || dialogStack.some(d => d.el === el)) return;
+  dialogStack.push({ el, back: document.activeElement });
+  el.classList.add("show");
+  const cible = focusEl || dialogFocusables(el)[0];
+  if (cible) cible.focus();
+}
+function closeDialog(id) {
+  const el = document.getElementById(id);
+  const i = dialogStack.findIndex(d => d.el === el);
+  if (el) el.classList.remove("show");
+  if (i < 0) return;
+  const [d] = dialogStack.splice(i, 1);
+  if (d.back && d.back.isConnected && typeof d.back.focus === "function") d.back.focus();
+}
+document.addEventListener("keydown", e => {
+  if (e.key !== "Tab" || !dialogStack.length) return;
+  const items = dialogFocusables(dialogStack[dialogStack.length - 1].el);
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1];
+  const dedans = items.includes(document.activeElement);
+  if (e.shiftKey && (document.activeElement === first || !dedans)) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && (document.activeElement === last || !dedans)) { e.preventDefault(); first.focus(); }
+});
 
 function getAllItems() {
   const all = [];
@@ -2519,19 +2553,30 @@ function formatSec(sec) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
+/* Le chrono garde son heure de fin et recalcule le reste depuis l'horloge : Chrome Android ralentit ou gèle
+   les onglets en arrière-plan, un simple décompte par tic prendrait du retard sur le jeu. */
+function timerRemaining(id) {
+  const t = timers[id];
+  if (!t) return null;
+  return Math.max(0, Math.ceil((t.end - Date.now()) / 1000));
+}
 function startTimer(id, duration) {
   stopTimer(id);
-  timers[id] = { remaining: duration, interval: null };
+  timers[id] = { end: Date.now() + duration * 1000, interval: null, done: false };
   updateTimerUI(id);
-  timers[id].interval = setInterval(() => {
-    timers[id].remaining--;
+  timers[id].interval = setInterval(() => tickTimer(id), 500);
+}
+function tickTimer(id) {
+  const t = timers[id];
+  if (!t || t.done) return;
+  updateTimerUI(id);
+  if (timerRemaining(id) <= 0) {
+    clearInterval(t.interval);
+    t.interval = null;
+    t.done = true;
     updateTimerUI(id);
-    if (timers[id].remaining <= 0) {
-      stopTimer(id);
-      playFanfare();
-      showError("Temps écoulé pour cette étape chronométrée ; relancez le chrono pour réessayer.");
-    }
-  }, 1000);
+    playFanfare();
+  }
 }
 
 function stopTimer(id) {
@@ -2547,12 +2592,18 @@ function resetTimer(id, duration) {
   if (el) el.textContent = formatSec(duration);
 }
 
+function timerText(id, duration) {
+  if (!timers[id]) return formatSec(duration);
+  return timers[id].done ? "Temps écoulé" : formatSec(timerRemaining(id));
+}
 function updateTimerUI(id) {
   const el = document.getElementById("timer-" + id);
-  if (el && timers[id]) {
-    el.textContent = formatSec(Math.max(0, timers[id].remaining));
-  }
+  if (el && timers[id]) el.textContent = timerText(id, 0);
 }
+// Au retour sur la page, l'affichage rattrape tout de suite l'heure réelle.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") Object.keys(timers).forEach(tickTimer);
+});
 
 function eraCls(item) { return item.era === "Enfant" ? "era-child" : (item.era === "Adulte" ? "era-adult" : "era-both"); }
 function cardClass(item, isChecked) { return "item-card " + eraCls(item) + (isChecked ? " checked" : ""); }
@@ -2640,10 +2691,9 @@ function buildCard(item) {
 
   let timerHtml = "";
   if (item.timed) {
-    const cur = timers[item.id] ? timers[item.id].remaining : item.timed;
     timerHtml = `
       <div class="timer-box">
-        <span class="timer-display" id="timer-${item.id}">${formatSec(cur)}</span>
+        <span class="timer-display" id="timer-${item.id}" role="timer">${timerText(item.id, item.timed)}</span>
         <div class="timer-btns">
           <button type="button" class="timer-btn" onclick="startTimer('${item.id}', ${item.timed})"><svg class="icon"><use href="#ic-play"/></svg> Lancer</button>
           <button type="button" class="timer-btn" onclick="resetTimer('${item.id}', ${item.timed})"><svg class="icon"><use href="#ic-refresh"/></svg> Reset</button>
@@ -2727,7 +2777,11 @@ function renderContent() {
     noteEl.hidden = !note;
   }
 
-  const query = normalize(document.getElementById("searchInput").value.trim());
+  // La recherche ne fouille que l'onglet ouvert : l'aide le dit, avec le nom de l'onglet (sans son compteur).
+  const searchEl = document.getElementById("searchInput");
+  const tabLabel = (TABS.find(t => t.id === activeTab) || {}).label || "";
+  searchEl.placeholder = "Rechercher dans " + tabLabel.replace(/\s*\(\d+\)$/, "") + "…";
+  const query = normalize(searchEl.value.trim());
   const hideDone = document.getElementById("hideCompleted").checked;
 
   const items = tabItems.filter(item => {
@@ -2830,11 +2884,21 @@ function cleanNotes(obj) {
 }
 
 let _noteTimer = null;
+// Une note tapée juste avant de quitter l'appli partirait avec le délai de 400 ms : on l'enregistre tout de suite.
+function flushNotes() {
+  if (!_noteTimer) return;
+  clearTimeout(_noteTimer);
+  _noteTimer = null;
+  saveState();
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushNotes(); });
+window.addEventListener("pagehide", flushNotes);
 function setNote(id, value) {
   if (value.trim()) notes[id] = value.slice(0, 1000);
   else delete notes[id];
   clearTimeout(_noteTimer);
   _noteTimer = setTimeout(() => {
+    _noteTimer = null;
     saveState();
     const item = getAllItems().find(i => i.id === id);
     if (item) updateItemCard(item);
@@ -2971,13 +3035,10 @@ function openCodeModal(mode) {
     area.readOnly = false;
     document.getElementById("codeAction").textContent = "Restaurer";
   }
-  document.getElementById("codeModal").classList.add("show");
-  area.focus();
+  openDialog("codeModal", area);
   if (mode === "export") area.select();
 }
-function closeCodeModal() {
-  document.getElementById("codeModal").classList.remove("show");
-}
+function closeCodeModal() { closeDialog("codeModal"); }
 function runCodeAction() {
   if (codeMode === "export") copyCode();
   else applyCode();
@@ -3153,31 +3214,30 @@ function toggleInfo(which) {
     btn.setAttribute("aria-expanded", String(open));
   });
 }
-function openSettings() { document.getElementById("settingsModal").classList.add("show"); }
-function closeSettings() { document.getElementById("settingsModal").classList.remove("show"); }
+function openSettings() { openDialog("settingsModal"); }
+function closeSettings() { closeDialog("settingsModal"); }
 
 function resetSave() {
-  if (Object.keys(completed).length > 0) {
-    exportSave();
-  }
-  if (confirm("Une sauvegarde JSON vient d'être téléchargée par sécurité. Confirmer la réinitialisation de la progression ? Tes notes sont conservées.")) {
-    completed = {};
-    celebratedTabs = {};
-    saveState();
-    updateDashboard();
-    
-    renderContent();
-  }
+  // Confirmer d'abord : annuler ne doit rien télécharger. La copie JSON n'a lieu que s'il y a une progression à perdre.
+  const aSauver = Object.keys(completed).length > 0;
+  const question = aSauver
+    ? "Réinitialiser la progression ? Une sauvegarde JSON sera d'abord téléchargée par sécurité. Tes notes sont conservées."
+    : "Réinitialiser la progression ? Aucune case n'est cochée. Tes notes sont conservées.";
+  if (!confirm(question)) return;
+  if (aSauver) exportSave();
+  completed = {};
+  celebratedTabs = {};
+  saveState();
+  updateDashboard();
+  renderContent();
 }
 
 document.addEventListener("keydown", e => {
-  if (e.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+  if (e.key === "/" && !dialogStack.length && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
     e.preventDefault();
     document.getElementById("searchInput").focus();
-  } else if (e.key === "Escape") {
-    closeModal();
-    if (document.getElementById("codeModal").classList.contains("show")) closeCodeModal();
-    else closeSettings();
+  } else if (e.key === "Escape" && dialogStack.length) {
+    closeDialog(dialogStack[dialogStack.length - 1].el.id);
   }
 });
 
