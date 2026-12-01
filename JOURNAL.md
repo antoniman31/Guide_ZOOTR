@@ -64,6 +64,7 @@ Idées retirées de `RESTE-A-FAIRE.md` à la demande d'Antoni : carte interactiv
 ### Skulltulas #18, #99 et #100 tranchées — 01/12/2026
 
 Relecture de la page des Skulltulas de Puissance Zelda : la #18 est bien au Château de Ganon (futur, jour et nuit, Grappin) mais son texte est recopié de la #17, erreur du guide ; la #99 et la #100 sont marquées « (passé) » alors que la #100 demande Bottes des Airs, Super Grappin et chant de l'Épouvantail. Choix d'Antoni : #18 lieu et Grappin du guide avec texte reformulé, #99 Enfant, #100 Adulte (déduction d'après les objets, pas du guide). Les trois fiches de `index.html` étaient déjà ainsi depuis la v5.0 : aucune donnée changée, seul le suivi l'est. « À vérifier » reste sur les trois jusqu'à un test en jeu.
+
 ### Contraste de la bande de navigation mesuré — 01/12/2026
 
 Nouveau test `test_contraste_aa_bande_navigation` : la bande défile par pas de 80 % de sa largeur visible et chaque texte qui entre à l'écran est mesuré (AA, clair et sombre), avec la photo de la page entière texte masqué. Refuse de passer si la bande ne défile pas ou si moins de 20 textes sont mesurés. Vu échouer sur une copie sabotée (couleur du compteur des pastilles éclaircie : ratio 1,51 sur la première pastille), passe sur la page actuelle. Aucun changement dans `index.html`. Limite : mesuré sur Chrome Linux seulement, pas sur le S26.
