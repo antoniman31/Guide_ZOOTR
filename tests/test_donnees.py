@@ -32,6 +32,17 @@ class Donnees(unittest.TestCase):
             self.assertNotRegex(m.group(2), r"(?i)\b(vous|votre|vos)\b", m.group(1))
 
 
+class Peche(unittest.TestCase):
+    def fiche(self, ident):
+        return re.search(r'^\s*\{ id: "%s".*$' % ident, HTML, re.M).group(0)
+
+    def test_seuils_du_remake_selon_puissance_zelda(self):
+        # Puissance Zelda (remake) : plus de 50 cm pour l'enfant, plus de 60 cm pour l'Écaille d'Or. Les livres du jeu d'origine
+        # ne restent qu'en mention dans « À vérifier ».
+        self.assertIn("plus de 60 cm", self.fiche("eq35").split("verify:")[0])
+        self.assertIn("plus de 50 cm", self.fiche("hc27").split("verify:")[0])
+
+
 class Signature(unittest.TestCase):
     def test_texte_exact(self):
         # Même texte dans toutes les langues (règle commune « Interface »).

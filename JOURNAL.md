@@ -68,3 +68,7 @@ Relecture de la page des Skulltulas de Puissance Zelda : la #18 est bien au Châ
 ### Contraste de la bande de navigation mesuré — 01/12/2026
 
 Nouveau test `test_contraste_aa_bande_navigation` : la bande défile par pas de 80 % de sa largeur visible et chaque texte qui entre à l'écran est mesuré (AA, clair et sombre), avec la photo de la page entière texte masqué. Refuse de passer si la bande ne défile pas ou si moins de 20 textes sont mesurés. Vu échouer sur une copie sabotée (couleur du compteur des pastilles éclaircie : ratio 1,51 sur la première pastille), passe sur la page actuelle. Aucun changement dans `index.html`. Limite : mesuré sur Chrome Linux seulement, pas sur le S26.
+
+### Seuils de pêche alignés sur Puissance Zelda — 01/12/2026
+
+Sa page des fragments de cœur du remake donne plus de 50 cm à l'étang pour l'enfant (`hc27`) et plus de 60 cm pour l'Écaille d'Or (`eq35`, adulte). Les fiches parlaient de livres (jeu d'origine, un guide tiers) : desc passée en centimètres, les livres et le 55 cm d'un guide restent dans « À vérifier », seul le remake sur Puissance Zelda faisant foi pour le texte. Test `Peche` vu échouer sur le code d'avant. Mojo : ni la page Arbre Mojo ni les quêtes annexes de Puissance Zelda ne couvrent les paliers de Bâtons et Noix, aucune fiche ajoutée. `eq10` (âge du Chant des Tempêtes) : pas de source lue, inchangé.
