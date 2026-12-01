@@ -1184,7 +1184,14 @@
     gap: var(--space-3);
     margin: 0 0 var(--space-2);
   }
-  .stat-group-title::after { content: ""; flex: 1; height: 1px; background: var(--border-strong); opacity: 0.6; }
+  /* Le titre est un vrai bouton (48 px) : il garde l'apparence du titre, plus un compteur et un chevron. */
+  .group-toggle { flex: 1; min-width: 0; min-height: var(--touch-min); display: flex; align-items: center; gap: var(--space-3); background: none; border: 0; padding: 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; }
+  .group-line { flex: 1; height: 1px; background: var(--border-strong); opacity: 0.6; }
+  .group-sum { font-family: var(--font-sans); letter-spacing: 0; text-transform: none; font-weight: 700; color: var(--text-secondary); }
+  .group-chev { width: 24px; height: 24px; flex-shrink: 0; transition: transform 0.15s ease; }
+  .group-toggle[aria-expanded="true"] .group-chev { transform: rotate(180deg); }
+  .group-toggle:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  .stat-cards[hidden] { display: none; } /* sans cela, display: grid ci-dessous l'emporte sur l'attribut hidden */
   .stat-group .stat-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin-bottom: 0; }
   .stat-group .stat-card { min-height: 64px; padding: var(--space-3); gap: var(--space-2); }
   .stat-group .stat-card-title { font-size: 0.7rem; line-height: 1.2; letter-spacing: 0.02em; overflow-wrap: break-word; hyphens: auto; }
@@ -1380,65 +1387,65 @@
     </div>
 
     <div class="stat-group" role="group" aria-labelledby="sg0">
-      <h3 class="stat-group-title" id="sg0">Collectibles</h3>
-      <div class="stat-cards">
-      <button type="button" class="stat-card" id="card-tab-skulltulas" aria-pressed="true" onclick="switchTab('skulltulas')">
+      <h3 class="stat-group-title" id="sg0"><button type="button" class="group-toggle" id="sgb0" aria-expanded="false" aria-controls="sgc0" onclick="toggleGroup(0)"><span class="group-name">Collectibles</span><span class="group-line" aria-hidden="true"></span><span class="group-sum" id="sgs0"></span><svg class="icon group-chev" aria-hidden="true"><use href="#ic-expand"/></svg></button></h3>
+      <div class="stat-cards" id="sgc0" hidden>
+      <button type="button" class="stat-card" id="card-tab-skulltulas" aria-pressed="true" onclick="chooseTab('skulltulas')">
         <div>
           <div class="stat-card-title">Skulltulas d'Or</div>
           <div class="stat-card-val" id="statSkulls">0 / 100</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-skulltulas"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-hearts" aria-pressed="false" onclick="switchTab('hearts')">
+      <button type="button" class="stat-card" id="card-tab-hearts" aria-pressed="false" onclick="chooseTab('hearts')">
         <div>
           <div class="stat-card-title">Quarts de Cœur</div>
           <div class="stat-card-val" id="statHearts">0 / 36</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-hearts"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-receptacles" aria-pressed="false" onclick="switchTab('receptacles')">
+      <button type="button" class="stat-card" id="card-tab-receptacles" aria-pressed="false" onclick="chooseTab('receptacles')">
         <div>
           <div class="stat-card-title">Réceptacles de Cœur</div>
           <div class="stat-card-val" id="stat-receptacles">0 / 0</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-receptacles"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-poes" aria-pressed="false" onclick="switchTab('poes')">
+      <button type="button" class="stat-card" id="card-tab-poes" aria-pressed="false" onclick="chooseTab('poes')">
         <div>
           <div class="stat-card-title">Grands Poes</div>
           <div class="stat-card-val" id="statPoes">0 / 0</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-poes"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-ames" aria-pressed="false" onclick="switchTab('ames')">
+      <button type="button" class="stat-card" id="card-tab-ames" aria-pressed="false" onclick="chooseTab('ames')">
         <div>
           <div class="stat-card-title">Âmes</div>
           <div class="stat-card-val" id="statAmes">0 / 0</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-ames"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-potins" aria-pressed="false" onclick="switchTab('potins')">
+      <button type="button" class="stat-card" id="card-tab-potins" aria-pressed="false" onclick="chooseTab('potins')">
         <div>
           <div class="stat-card-title">Pierres à potin</div>
           <div class="stat-card-val" id="statPotins">0 / 0</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-potins"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-pensees" aria-pressed="false" onclick="switchTab('pensees')">
+      <button type="button" class="stat-card" id="card-tab-pensees" aria-pressed="false" onclick="chooseTab('pensees')">
         <div>
           <div class="stat-card-title">Pensées de la fée</div>
           <div class="stat-card-val" id="statPensees">0 / 0</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-pensees"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-vaches" aria-pressed="false" onclick="switchTab('vaches')">
+      <button type="button" class="stat-card" id="card-tab-vaches" aria-pressed="false" onclick="chooseTab('vaches')">
         <div>
           <div class="stat-card-title">Vaches</div>
           <div class="stat-card-val" id="statVaches">0 / 0</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-vaches"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-coffres" aria-pressed="false" onclick="switchTab('coffres')">
+      <button type="button" class="stat-card" id="card-tab-coffres" aria-pressed="false" onclick="chooseTab('coffres')">
         <div>
           <div class="stat-card-title">Coffres Peste Mojo</div>
           <div class="stat-card-val" id="statCoffres">0 / 0</div>
@@ -1448,58 +1455,58 @@
       </div>
     </div>
     <div class="stat-group" role="group" aria-labelledby="sg1">
-      <h3 class="stat-group-title" id="sg1">Équipement</h3>
-      <div class="stat-cards">
-      <button type="button" class="stat-card" id="card-tab-flacons" aria-pressed="false" onclick="switchTab('flacons')">
+      <h3 class="stat-group-title" id="sg1"><button type="button" class="group-toggle" id="sgb1" aria-expanded="false" aria-controls="sgc1" onclick="toggleGroup(1)"><span class="group-name">Équipement</span><span class="group-line" aria-hidden="true"></span><span class="group-sum" id="sgs1"></span><svg class="icon group-chev" aria-hidden="true"><use href="#ic-expand"/></svg></button></h3>
+      <div class="stat-cards" id="sgc1" hidden>
+      <button type="button" class="stat-card" id="card-tab-flacons" aria-pressed="false" onclick="chooseTab('flacons')">
         <div>
           <div class="stat-card-title">Flacons</div>
           <div class="stat-card-val" id="stat-flacons">0 / 0</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-flacons"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-chants" aria-pressed="false" onclick="switchTab('chants')">
+      <button type="button" class="stat-card" id="card-tab-chants" aria-pressed="false" onclick="chooseTab('chants')">
         <div>
           <div class="stat-card-title">Chants de l'Ocarina</div>
           <div class="stat-card-val" id="stat-chants">0 / 0</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-chants"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-fees" aria-pressed="false" onclick="switchTab('fees')">
+      <button type="button" class="stat-card" id="card-tab-fees" aria-pressed="false" onclick="chooseTab('fees')">
         <div>
           <div class="stat-card-title">Grandes Fées</div>
           <div class="stat-card-val" id="stat-fees">0 / 0</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-fees"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-ameliorations" aria-pressed="false" onclick="switchTab('ameliorations')">
+      <button type="button" class="stat-card" id="card-tab-ameliorations" aria-pressed="false" onclick="chooseTab('ameliorations')">
         <div>
           <div class="stat-card-title">Améliorations</div>
           <div class="stat-card-val" id="stat-ameliorations">0 / 0</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-ameliorations"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-equipement" aria-pressed="false" onclick="switchTab('equipement')">
+      <button type="button" class="stat-card" id="card-tab-equipement" aria-pressed="false" onclick="chooseTab('equipement')">
         <div>
           <div class="stat-card-title">Équipement</div>
           <div class="stat-card-val" id="stat-equipement">0 / 0</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-equipement"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-fleches" aria-pressed="false" onclick="switchTab('fleches')">
+      <button type="button" class="stat-card" id="card-tab-fleches" aria-pressed="false" onclick="chooseTab('fleches')">
         <div>
           <div class="stat-card-title">Flèches magiques</div>
           <div class="stat-card-val" id="stat-fleches">0 / 0</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-fleches"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-armes" aria-pressed="false" onclick="switchTab('armes')">
+      <button type="button" class="stat-card" id="card-tab-armes" aria-pressed="false" onclick="chooseTab('armes')">
         <div>
           <div class="stat-card-title">Armes &amp; Boucliers</div>
           <div class="stat-card-val" id="stat-armes">0 / 0</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-armes"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-objets" aria-pressed="false" onclick="switchTab('objets')">
+      <button type="button" class="stat-card" id="card-tab-objets" aria-pressed="false" onclick="chooseTab('objets')">
         <div>
           <div class="stat-card-title">Objets</div>
           <div class="stat-card-val" id="stat-objets">0 / 0</div>
@@ -1509,37 +1516,37 @@
       </div>
     </div>
     <div class="stat-group" role="group" aria-labelledby="sg2">
-      <h3 class="stat-group-title" id="sg2">Progression</h3>
-      <div class="stat-cards">
-      <button type="button" class="stat-card" id="card-tab-donjons" aria-pressed="false" onclick="switchTab('donjons')">
+      <h3 class="stat-group-title" id="sg2"><button type="button" class="group-toggle" id="sgb2" aria-expanded="false" aria-controls="sgc2" onclick="toggleGroup(2)"><span class="group-name">Progression</span><span class="group-line" aria-hidden="true"></span><span class="group-sum" id="sgs2"></span><svg class="icon group-chev" aria-hidden="true"><use href="#ic-expand"/></svg></button></h3>
+      <div class="stat-cards" id="sgc2" hidden>
+      <button type="button" class="stat-card" id="card-tab-donjons" aria-pressed="false" onclick="chooseTab('donjons')">
         <div>
           <div class="stat-card-title">Donjons</div>
           <div class="stat-card-val" id="stat-donjons">0 / 0</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-donjons"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-boss" aria-pressed="false" onclick="switchTab('boss')">
+      <button type="button" class="stat-card" id="card-tab-boss" aria-pressed="false" onclick="chooseTab('boss')">
         <div>
           <div class="stat-card-title">Boss</div>
           <div class="stat-card-val" id="stat-boss">0 / 0</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-boss"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-miniboss" aria-pressed="false" onclick="switchTab('miniboss')">
+      <button type="button" class="stat-card" id="card-tab-miniboss" aria-pressed="false" onclick="chooseTab('miniboss')">
         <div>
           <div class="stat-card-title">Mini-boss</div>
           <div class="stat-card-val" id="stat-miniboss">0 / 0</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-miniboss"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-pierres" aria-pressed="false" onclick="switchTab('pierres')">
+      <button type="button" class="stat-card" id="card-tab-pierres" aria-pressed="false" onclick="chooseTab('pierres')">
         <div>
           <div class="stat-card-title">Pierres &amp; Médaillons</div>
           <div class="stat-card-val" id="stat-pierres">0 / 0</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-pierres"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-cles" aria-pressed="false" onclick="switchTab('cles')">
+      <button type="button" class="stat-card" id="card-tab-cles" aria-pressed="false" onclick="chooseTab('cles')">
         <div>
           <div class="stat-card-title">Clés &amp; Cartes</div>
           <div class="stat-card-val" id="stat-cles">0 / 0</div>
@@ -1549,37 +1556,37 @@
       </div>
     </div>
     <div class="stat-group" role="group" aria-labelledby="sg3">
-      <h3 class="stat-group-title" id="sg3">Quêtes</h3>
-      <div class="stat-cards">
-      <button type="button" class="stat-card" id="card-tab-biggoron" aria-pressed="false" onclick="switchTab('biggoron')">
+      <h3 class="stat-group-title" id="sg3"><button type="button" class="group-toggle" id="sgb3" aria-expanded="false" aria-controls="sgc3" onclick="toggleGroup(3)"><span class="group-name">Quêtes</span><span class="group-line" aria-hidden="true"></span><span class="group-sum" id="sgs3"></span><svg class="icon group-chev" aria-hidden="true"><use href="#ic-expand"/></svg></button></h3>
+      <div class="stat-cards" id="sgc3" hidden>
+      <button type="button" class="stat-card" id="card-tab-biggoron" aria-pressed="false" onclick="chooseTab('biggoron')">
         <div>
           <div class="stat-card-title">Épée de Biggoron</div>
           <div class="stat-card-val" id="statBiggoron">0 / 12</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-biggoron"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-masks" aria-pressed="false" onclick="switchTab('masks')">
+      <button type="button" class="stat-card" id="card-tab-masks" aria-pressed="false" onclick="chooseTab('masks')">
         <div>
           <div class="stat-card-title">Quête des Masques</div>
           <div class="stat-card-val" id="statMasks">0 / 14</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-masks"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-quetes" aria-pressed="false" onclick="switchTab('quetes')">
+      <button type="button" class="stat-card" id="card-tab-quetes" aria-pressed="false" onclick="chooseTab('quetes')">
         <div>
           <div class="stat-card-title">Quêtes secondaires</div>
           <div class="stat-card-val" id="stat-quetes">0 / 0</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-quetes"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-foes" aria-pressed="false" onclick="switchTab('foes')">
+      <button type="button" class="stat-card" id="card-tab-foes" aria-pressed="false" onclick="chooseTab('foes')">
         <div>
           <div class="stat-card-title">Hall des ennemis vaincus</div>
           <div class="stat-card-val" id="statFoes">0 / 3</div>
         </div>
         <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-c-foes"/></svg></div>
       </button>
-      <button type="button" class="stat-card" id="card-tab-chrono" aria-pressed="false" onclick="switchTab('chrono')">
+      <button type="button" class="stat-card" id="card-tab-chrono" aria-pressed="false" onclick="chooseTab('chrono')">
         <div>
           <div class="stat-card-title">Épreuves chrono</div>
           <div class="stat-card-val" id="statChrono">0 / 0</div>
@@ -2807,6 +2814,7 @@ function updateDashboard() {
   });
   updateHearts();
   updateSkullHouse();
+  updateGroupSums();
   refreshReqs();
   updateActiveStatCard();
 }
@@ -2869,6 +2877,29 @@ function updateActiveStatCard() {
   });
   if (typeof updateNav === "function") updateNav();
 }
+
+/* ---------- Groupes du tableau de bord : réduits à chaque ouverture (rien n'est mémorisé), compteur fait / total ---------- */
+function toggleGroup(i, ouvert) {
+  const btn = document.getElementById("sgb" + i), box = document.getElementById("sgc" + i);
+  if (!btn || !box) return;
+  const open = typeof ouvert === "boolean" ? ouvert : box.hidden;
+  box.hidden = !open;
+  btn.setAttribute("aria-expanded", String(open));
+}
+function deplierGroupes(ouvert) { document.querySelectorAll(".group-toggle").forEach((b, i) => toggleGroup(i, ouvert)); }
+let GROUPES_ONGLETS = null;
+function updateGroupSums() {
+  // Les onglets d'un groupe sont ceux de ses cartes (id « card-tab-<onglet> ») : une seule source, la page.
+  if (!GROUPES_ONGLETS) GROUPES_ONGLETS = [...document.querySelectorAll(".stat-cards")].map(box => [...box.querySelectorAll(".stat-card[id^=card-tab-]")].map(c => c.id.slice(9)));
+  GROUPES_ONGLETS.forEach((onglets, i) => {
+    let fait = 0, total = 0;
+    onglets.forEach(t => { if (DATA[t]) { total += DATA[t].length; fait += DATA[t].filter(x => completed[x.id]).length; } });
+    const el = document.getElementById("sgs" + i);
+    if (el) el.textContent = fait + " / " + total;
+  });
+}
+// Carte de catégorie ou pastille de la bande : même geste, on change d'onglet et on arrive à la liste.
+function chooseTab(tabId) { switchTab(tabId); scrollToContent(); }
 
 function switchTab(tabId) {
   activeTab = tabId;
@@ -3752,7 +3783,7 @@ function buildNav() {
     c.className = "nav-chip-count";
     c.id = "navc-" + id;
     b.append(l, c);
-    b.addEventListener("click", () => { switchTab(id); scrollToContent(); });
+    b.addEventListener("click", () => chooseTab(id));
     el.appendChild(b);
   });
 }
@@ -3782,7 +3813,8 @@ function scrollToContent() {
   if (!nav || !anchor) return;
   const y = anchor.getBoundingClientRect().top + window.scrollY - nav.offsetHeight - 8;
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (window.scrollY > y) window.scrollTo({ top: Math.max(0, y), behavior: reduce ? "auto" : "smooth" });
+  // Dans les deux sens : depuis le tableau de bord (au-dessus de la liste) comme depuis le bas de la page.
+  window.scrollTo({ top: Math.max(0, y), behavior: reduce ? "auto" : "smooth" });
 }
 
 /* Chaque touche interne (A, bas, droite, gauche, haut de la N64, gardées dans les données) donne sa hauteur sur la portée,
