@@ -53,5 +53,5 @@ serveur tiers). Il est publié par GitHub Pages (Settings › Pages › Source �
 - La numérotation des Skulltulas suit Puissance Zelda. Les autres guides numérotent autrement : ne pas mélanger les sources sans
   marquer la fiche « À vérifier » (champ `verify`).
 - Aucun texte copié d'un guide : toujours reformuler. Pas d'emoji, pas de spoiler.
-- Le contraste n'est pas mesuré sur la bande de navigation qui défile à droite (hors de l'écran, absente de la photo) : à regarder à la main.
+- Le contraste de la bande de navigation est mesuré en la faisant défiler par pas (`test_contraste_aa_bande_navigation`) ; la bande est en bas de la page, d'où la photo de la page entière.
 - Rien n'a été testé sur appareil réel (S26, PC) : ne pas écrire « ça marche ».

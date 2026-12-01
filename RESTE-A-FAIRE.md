@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 01/12/2026 (Skulltulas #18, #99, #100 tranchées). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
+Mis à jour le 01/12/2026 (contraste de la bande de navigation mesuré). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
 
 ## À tester sur le S26 et le PC
 
@@ -31,7 +31,6 @@ Mis à jour le 01/12/2026 (Skulltulas #18, #99, #100 tranchées). Les chiffres v
 
 ## Conformité aux règles communes
 
-- Contraste de la bande de navigation (chips qui défilent) : hors de l'écran sur la photo, non mesuré par les tests ; à regarder à la main.
 - Une PR qui touche l'interface finit par la liste « à vérifier sur le S26 ou le PC » : la section ci-dessus la tient à jour.
 
 ## En attente d'un « ok » d'Antoni

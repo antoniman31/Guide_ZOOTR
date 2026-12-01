@@ -57,6 +57,10 @@ def rgb_of(s):
     return tuple(float(x) for x in re.findall(r"[\d.]+", s)[:3])
 
 
+# Même relevé que JS_RECTS, limité à la bande (elle est en bas de la page : photo de la page entière).
+JS_RECTS_NAV = JS_RECTS.replace("document.querySelectorAll('body *')", "document.querySelectorAll('#navChips *')")
+
+
 class Navigateur(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -113,6 +117,39 @@ class Navigateur(unittest.TestCase):
                 if c < (3.0 if grand else 4.5):
                     bas.append(f'{r["n"]} {c:.2f}')
             self.assertEqual(sorted(set(bas)), [], f"contraste sous AA en thème {scheme}")
+
+    def test_contraste_aa_bande_navigation(self):
+        # La bande défile : ses pastilles lointaines sont hors de l'écran, donc absentes de la photo de test_contraste_aa.
+        # On la fait défiler par pas d'une largeur visible et on mesure ce qui entre à l'écran à chaque pas.
+        for scheme in ("light", "dark"):
+            pg = self.page(scheme)
+            larg = pg.evaluate("document.querySelector('#navChips').clientWidth")
+            total = pg.evaluate("document.querySelector('#navChips').scrollWidth")
+            self.assertGreater(total, larg, "la bande ne défile pas : le test ne mesurerait rien")
+            mesures, bas = 0, []
+            pos = 0
+            while True:
+                pg.evaluate("p => { document.querySelector('#navChips').scrollLeft = p; }", pos)
+                pg.wait_for_timeout(100)
+                # Couleurs lues texte visible, puis texte masqué le temps de la photo : sinon la couleur lue serait « transparent ».
+                rects = pg.evaluate(JS_RECTS_NAV)
+                pg.add_style_tag(content="*{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important}")
+                png = pg.screenshot(full_page=True)
+                pg.evaluate("document.head.lastElementChild.remove()")
+                fonds = pg.evaluate(JS_FOND, [base64.b64encode(png).decode(), rects])
+                for r, f in zip(rects, fonds):
+                    if f is None:
+                        continue
+                    mesures += 1
+                    grand = r["size"] >= 24 or (r["bold"] and r["size"] >= 18.66)
+                    c = ratio(rgb_of(r["color"]), rgb_of(f))
+                    if c < (3.0 if grand else 4.5):
+                        bas.append(f'{r["n"]} {c:.2f}')
+                if pos + larg >= total:
+                    break
+                pos += int(larg * 0.8)
+            self.assertGreater(mesures, 20, "trop peu de textes mesurés dans la bande")
+            self.assertEqual(sorted(set(bas)), [], f"contraste sous AA dans la bande de navigation en thème {scheme}")
 
     def test_zones_tactiles_48px(self):
         for scheme in ("light",):
