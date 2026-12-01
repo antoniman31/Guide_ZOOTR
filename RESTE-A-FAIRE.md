@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 01/12/2026 (fiches en liste compacte). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
+Mis à jour le 01/12/2026 (Skulltulas #18, #99, #100 tranchées). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
 
 ## À tester sur le S26 et le PC
 
@@ -21,7 +21,7 @@ Mis à jour le 01/12/2026 (fiches en liste compacte). Les chiffres viennent de m
 
 - Améliorations Mojo : Zeldacentral en compte 4 (Bâtons et Noix, deux paliers chacun) absentes de l'onglet Améliorations ; deux sont peut-être déjà couvertes par les étapes « Scène de la Forêt » de l'onglet Masques. À vérifier sur Puissance Zelda avant d'ajouter 2 à 4 fiches. Le reste des écarts relevés le 01/12/2026 tient à un découpage différent, pas à des fiches manquantes.
 - Vache #8 (`cl91`, Forteresse Gerudo) : aucune source lue ne la confirme ; la garder « À vérifier » ou la retirer (la case cochée disparaîtrait, exporter avant).
-- Skulltula #18 (texte du guide identique à la #17), #99 et #100 (le guide dit « Enfant », la #100 demande des objets d'adulte).
+- Skulltulas #18, #99 et #100 : tranché le 01/12/2026, les fiches sont déjà telles que choisies (#18 lieu et Grappin du guide avec texte à nous, #99 Enfant, #100 Adulte d'après les objets requis, déduction non confirmée par le guide). Elles gardent « À vérifier » : à confirmer en jeu, puis retirer la mention.
 - 13 anciennes Skulltulas sans équivalent sûr après la renumérotation de la v5.0 : leur progression n'a pas été reportée (anciens ids sk13, sk20, sk21, sk40, sk43, sk51, sk57, sk68, sk69, sk72, sk77, sk83, sk97). À recocher à la main si besoin.
 - Pêche (`eq35`) : seuil en livres sur la fiche, 50 cm enfant et 60 cm adulte chez Puissance Zelda.
 - Ère de `eq10` (Adulte alors que la description parle aussi d'enfant).
