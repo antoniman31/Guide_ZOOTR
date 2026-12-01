@@ -1,0 +1,2372 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="system">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zelda: Ocarina of Time (Remake Switch 2) — Compagnon Ultime 100%</title>
+    <style>
+  /* Thème unique : light-dark() choisit la valeur selon color-scheme.
+     Sombre par défaut (Hyrule Nocturne) ; clair = Parchemin Royal d'Hyrule (contraste >= 4,5:1). */
+  :root {
+    color-scheme: dark;
+
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-display: Georgia, "Times New Roman", serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-pill: 999px;
+
+    --touch-min: 48px;
+    --focus-ring: 3px solid light-dark(#0b4f7d, #f3d266);
+
+    --bg-canvas-1: light-dark(#f5efe0, #102a24);
+    --bg-canvas-2: light-dark(#ebe2cd, #0a1b17);
+    --bg-canvas-3: light-dark(#e0d4b8, #061013);
+    --surface-1: light-dark(#fcf9f2, #0d211f);
+    --surface-2: light-dark(#f3ecdc, #132e2b);
+    --surface-3: light-dark(#e7dec8, #081517);
+    --border-subtle: light-dark(rgba(122, 91, 16, 0.32), rgba(212, 175, 55, 0.32));
+    --border-strong: light-dark(#7a5b10, #d4af37);
+
+    --text-primary: light-dark(#1a2421, #f4f7f6);
+    --text-secondary: light-dark(#3f524c, #b8cbc5);
+    --text-on-accent: light-dark(#ffffff, #071318);
+
+    --accent-gold: light-dark(#7a5b10, #e5c158);
+    --accent-gold-strong: light-dark(#5c4308, #f3d266);
+    --accent-emerald: light-dark(#136f3a, #2ecc71);
+    --accent-danger: light-dark(#a61c1c, #ff7675);
+    --danger-bg: light-dark(rgba(166, 28, 28, 0.1), rgba(231, 76, 60, 0.18));
+    --danger-border: light-dark(#a61c1c, #ff7675);
+
+    --badge-child-bg: light-dark(rgba(13, 92, 145, 0.14), rgba(52, 152, 219, 0.22));
+    --badge-child-fg: light-dark(#0b4f7d, #8ecae6);
+    --badge-adult-bg: light-dark(rgba(154, 72, 9, 0.14), rgba(230, 126, 34, 0.22));
+    --badge-adult-fg: light-dark(#853d06, #ffb703);
+    --badge-both-bg: light-dark(rgba(107, 45, 138, 0.14), rgba(155, 89, 182, 0.24));
+    --badge-both-fg: light-dark(#5c2478, #e0aaff);
+    --badge-night-bg: light-dark(rgba(30, 41, 59, 0.12), rgba(255, 255, 255, 0.12));
+    --badge-night-fg: light-dark(#1e293b, #e2e8f0);
+
+    --shadow-color: light-dark(rgba(45, 35, 15, 0.12), rgba(0, 0, 0, 0.45));
+    --shadow-card: 0 8px 24px var(--shadow-color);
+    --glow-gold: light-dark(rgba(122, 91, 16, 0.22), rgba(243, 210, 102, 0.32));
+  }
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="system"] { color-scheme: light dark; }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: radial-gradient(circle at top center, var(--bg-canvas-1) 0%, var(--bg-canvas-2) 50%, var(--bg-canvas-3) 100%);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  /* Focus toujours visible */
+  :focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Icônes Material Symbols Rounded embarquées */
+  .icon {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+  .icon-lg {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* Lueurs de fées */
+  .fairies {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .fairy {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-gold-strong);
+    box-shadow: 0 0 12px 4px var(--glow-gold);
+    opacity: 0.55;
+    animation: floatFairy linear infinite;
+  }
+  @keyframes floatFairy {
+    0% { transform: translateY(105vh) translateX(0); opacity: 0; }
+    15% { opacity: 0.7; }
+    85% { opacity: 0.6; }
+    100% { transform: translateY(-10vh) translateX(24px); opacity: 0; }
+  }
+
+  /* Respect de prefers-reduced-motion */
+  @media (prefers-reduced-motion: reduce) {
+    .fairies { display: none; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: var(--space-5) var(--space-4) 72px;
+  }
+
+  /* Sélecteur de thèmes (en-tête, cycle en une icône) */
+  .theme-cycle {
+    position: static;
+    margin-top: var(--space-3);
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px var(--space-3);
+    font-size: 0.74rem;
+    font-weight: 600;
+    min-height: 56px;
+    min-width: 72px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-2);
+    color: var(--text-primary);
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .theme-cycle .icon { width: 22px; height: 22px; }
+  .theme-cycle:hover { border-color: var(--border-strong); box-shadow: 0 0 12px var(--glow-gold); }
+  .theme-cycle:active { transform: scale(0.94); }
+  footer.page-footer {
+    margin-top: var(--space-6);
+    padding: var(--space-4) 0 0;
+    border-top: 1px solid var(--border-subtle);
+    text-align: center;
+  }
+
+  header {
+    position: relative;
+    text-align: center;
+    padding: var(--space-3) var(--space-4) var(--space-6);
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: var(--space-6);
+  }
+  .triforce-wrap {
+    display: inline-block;
+    margin-bottom: var(--space-2);
+    color: var(--accent-gold-strong);
+    filter: drop-shadow(0 0 12px var(--glow-gold));
+  }
+  @font-face {
+    font-family: "Hylia Serif";
+    src: url(data:font/otf;base64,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ABv/9gAEAAP/9gAH//YAD//2ABH/9gABAB0AFAADABQACgAk/9gALgAAAAEAGf/sAAMAFP/2ACv/7AAu//YABAAb/+wAI//sAC//7AA0/+IAAgAs/+IANP/iAAIALf/iADT/7AABAC4AAAADAC4AAAAv/+wAM//EAAEAM//EAAIAI//EAC4AAAACACkAFAAv/+wAAwAl//YASP/EAFb/iAAQAAMACgAHAAoADwAKABEACgAU/+wAFv+6ABf/ugAZ/7oAHQAKACEACgApAAoAKwAKAC7/9gAw/+wAMf/sADP/7AABACIAAAACACT/9gAuAAAAAQBIABQAAgBIABQAVgAUAAEALf/2AAEASAAUAAEALf/sAAMAG//sACn/4gBIABQAAwAeAAAASP/EAFb/iAABAEgAFAACAB3/9gBIABQAAwAk//YALgAAADL/2AAUAAH/xAADABQABwAUAAr/xAAPABQAEQAUABQAAAAW/8QAF//EABn/xAAb/84AHQAUACEAFAAk/84AKQAUACsAFAAu/+wAMP/sADH/7AAz/+wAAgAk//YALgAAAA0AFP/2ABb/zgAX/84AGf/OAB0AAAAhAAAAKQAAACsAAAAu/+wAL//2ADD/7AAx/+wAM//sAAEAMP/2AAMARf/EAEgAFABWABQAAQAb/9gAAgBIABQAVgAUAAMALf/sAEgAFABWABQAAwAp/9gAL//sADP/5AAIAAH/xAAK/8QAHf/sACH/7AAp/+wAK//sAEgAFABWABQAAwAWAB4AFwAeABkAHgAWABv/xAAcABQAHf/2AB4AFAAfABQAIAAUACH/9gAiABQAJP/EACUAFAAmABQAJwAUACgAFAAp//YAKgAUACv/9gAsABQALf/iAC4AHgAwAB4AMQAeADMAHgANABMAFAAb/7oAHf/OACH/zgAk/7oAKf/OACv/zgAt/84ALgAoADAAKAAxACgAMwAoADT/2AASABv/nAAc/+wAHv/sAB//7AAg/+wAIv/sACT/nAAl/+wAJv/sACf/7AAo/+wAKv/sACz/7AAt/6YALv/2ADD/9gAx//YAM//2AAIEQAAEAAAEzAUCAAgAEAAAABT/xP+w/4gACv/2/5z/xAAAAAAAAAAAAAAAAAAAAAD/4v/Y/87/sP/sABT/uv/sABT/9v/OAAAAAAAAAAAAAAAAAAAAAAAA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) format("opentype");
+    font-weight: 400;
+    font-display: swap;
+  }
+  h1 {
+    font-family: "Hylia Serif", var(--font-display);
+    font-size: clamp(1.5rem, 3.4vw, 2.4rem);
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    color: var(--accent-gold-strong);
+    text-transform: uppercase;
+  }
+  .subtitle {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-top: var(--space-1);
+  }
+
+  /* Boutons accessibles >= 48px */
+  .btn {
+    min-height: var(--touch-min);
+    min-width: var(--touch-min);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+  .btn:hover {
+    background: var(--accent-gold);
+    color: var(--text-on-accent);
+  }
+  .btn-primary {
+    background: var(--accent-gold);
+    color: var(--text-on-accent);
+    border-color: var(--accent-gold-strong);
+  }
+  .btn-primary:hover {
+    background: var(--accent-gold-strong);
+  }
+  .btn-danger {
+    border-color: var(--danger-border);
+    background: var(--danger-bg);
+    color: var(--accent-danger);
+  }
+  .btn-danger:hover {
+    background: var(--accent-danger);
+    color: #ffffff;
+  }
+
+  /* Bandeau d'alerte / erreur robuste */
+  .alert-banner {
+    display: none;
+    background: var(--danger-bg);
+    border: 2px solid var(--danger-border);
+    color: var(--text-primary);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .alert-banner.show { display: flex; }
+  .alert-msg {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+
+  /* Tableau de bord */
+  .dashboard {
+    position: relative;
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    box-shadow: var(--shadow-card);
+    margin-bottom: var(--space-5);
+  }
+  .dashboard::before, .dashboard::after,
+  .region-group::before, .region-group::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: var(--border-strong);
+    border-style: solid;
+    pointer-events: none;
+    opacity: 0.75;
+  }
+  .dashboard::before, .region-group::before {
+    top: 6px;
+    left: 6px;
+    border-width: 2px 0 0 2px;
+    border-top-left-radius: 6px;
+  }
+  .dashboard::after, .region-group::after {
+    bottom: 6px;
+    right: 6px;
+    border-width: 0 2px 2px 0;
+    border-bottom-right-radius: 6px;
+  }
+  .dash-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-3);
+  }
+  .progress-stats {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+  .pct-big {
+    font-family: "Hylia Serif", var(--font-display);
+    font-size: 2rem;
+    font-weight: 400;
+    color: var(--accent-gold-strong);
+  }
+  .count-text {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+  .dash-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .progress-bar-bg {
+    position: relative;
+    width: 100%;
+    height: 14px;
+    background: var(--surface-3);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    margin-bottom: var(--space-5);
+  }
+  .progress-bar-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent calc(10% - 1px),
+      rgba(0, 0, 0, 0.28) calc(10% - 1px),
+      rgba(0, 0, 0, 0.28) 10%
+    );
+    pointer-events: none;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-emerald), var(--accent-gold));
+    border-radius: var(--radius-pill);
+    transition: width 0.35s ease;
+  }
+
+  /* 5 Cartes stats — vrais boutons */
+  .stat-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-2);
+  }
+  .stat-card {
+    min-height: 68px;
+    width: 100%;
+    text-align: left;
+    background: var(--surface-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    color: var(--text-primary);
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .stat-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+  }
+  .stat-card[aria-pressed="true"] {
+    border: 2px solid var(--border-strong);
+    background: var(--surface-3);
+    box-shadow: 0 0 16px var(--glow-gold);
+  }
+  .stat-card-title {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+  }
+  .stat-card-val {
+    font-family: "Hylia Serif", var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 400;
+    color: var(--accent-gold-strong);
+    margin-top: 2px;
+  }
+  .stat-card-icon {
+    color: var(--accent-gold-strong);
+  }
+
+  /* Filtres (recherche + masquer cochés) */
+  .filters-bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+    align-items: center;
+  }
+  @media (max-width: 540px) {
+    .filters-bar { grid-template-columns: 1fr; }
+  }
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-wrap .icon {
+    position: absolute;
+    left: 14px;
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+  .input-ctrl {
+    width: 100%;
+    min-height: var(--touch-min);
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    padding: 0 var(--space-4);
+    padding-left: 44px;
+    border-radius: var(--radius-md);
+    font-size: 0.92rem;
+    font-family: inherit;
+  }
+  .toggle-hide {
+    min-height: var(--touch-min);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .toggle-hide input {
+    accent-color: var(--accent-gold);
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Sélecteur de lieux (liste déroulante + filtre actif) */
+  .region-selector-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+  }
+  .region-select-label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    white-space: nowrap;
+  }
+  .region-select {
+    flex: 1 1 240px;
+    min-height: var(--touch-min);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-sm);
+    font-size: 0.92rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  /* Groupes & Cartes */
+  .region-group {
+    position: relative;
+    margin-bottom: var(--space-6);
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+    box-shadow: var(--shadow-card);
+  }
+  .region-mini-bar {
+    width: 72px;
+    height: 8px;
+    background: var(--surface-3);
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    overflow: hidden;
+  }
+  .region-mini-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-emerald), var(--accent-gold));
+    border-radius: var(--radius-pill);
+    transition: width 0.25s ease;
+  }
+  .region-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    padding-bottom: var(--space-3);
+    margin-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .region-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--accent-gold-strong);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .region-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+  .region-count {
+    font-family: "Hylia Serif", var(--font-display);
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+    font-weight: 400;
+    margin-right: var(--space-1);
+  }
+  .mini-btn {
+    min-height: var(--touch-min);
+    background: var(--surface-2);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-sm);
+    font-size: 0.84rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .mini-btn:hover {
+    border-color: var(--border-strong);
+  }
+
+  .items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: var(--space-3);
+  }
+  @media (max-width: 420px) {
+    .items-grid { grid-template-columns: 1fr; }
+  }
+
+  .item-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border-subtle);
+    border-left: 4px solid transparent;
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .item-card.checked {
+    border-color: rgba(46, 204, 113, 0.35);
+    border-left: 4px solid var(--accent-emerald);
+    background: var(--surface-3);
+  }
+  .item-card.checked .item-title {
+    text-decoration: line-through;
+    color: var(--text-secondary);
+  }
+  .badge-done {
+    background: rgba(46, 204, 113, 0.18);
+    color: var(--accent-emerald);
+    border: 1px solid rgba(46, 204, 113, 0.45);
+  }
+  .item-card.highlight {
+    border: 2px solid var(--border-strong);
+    box-shadow: 0 0 20px var(--glow-gold);
+  }
+
+  /* Zone tactile 48x48 autour de la case à cocher */
+  .check-touch {
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+  }
+  .item-check {
+    width: 24px;
+    height: 24px;
+    accent-color: var(--accent-gold);
+    cursor: pointer;
+  }
+
+  .item-body { flex: 1; padding-top: 2px; }
+  .item-title {
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: var(--space-2);
+  }
+  .badge {
+    font-size: 0.76rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .badge .icon { width: 15px; height: 15px; }
+  .badge-child { background: var(--badge-child-bg); color: var(--badge-child-fg); }
+  .badge-adult { background: var(--badge-adult-bg); color: var(--badge-adult-fg); }
+  .badge-both { background: var(--badge-both-bg); color: var(--badge-both-fg); }
+  .badge-night { background: var(--badge-night-bg); color: var(--badge-night-fg); }
+  .badge-timed { background: var(--danger-bg); color: var(--accent-danger); border: 1px solid var(--danger-border); }
+  .badge-req { background: var(--surface-3); color: var(--accent-gold-strong); border: 1px solid var(--border-subtle); }
+
+  .item-desc {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+
+  /* Minuteur intégré */
+  .timer-box {
+    margin-top: var(--space-3);
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-2) var(--space-3);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .timer-display {
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--accent-danger);
+  }
+  .timer-btns { display: flex; gap: var(--space-2); }
+  .timer-btn {
+    min-height: var(--touch-min);
+    min-width: var(--touch-min);
+    background: var(--surface-1);
+    border: 1px solid var(--danger-border);
+    color: var(--accent-danger);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-sm);
+    font-size: 0.84rem;
+    font-family: inherit;
+    cursor: pointer;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .timer-btn:hover {
+    background: var(--accent-danger);
+    color: #ffffff;
+  }
+
+  /* Modales */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 10, 12, 0.82);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: var(--space-4);
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-card {
+    background: var(--surface-1);
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    max-width: 480px;
+    width: 100%;
+    padding: var(--space-6);
+    box-shadow: var(--shadow-card);
+  }
+  .modal-center { text-align: center; }
+  .modal-card h2 {
+    font-family: var(--font-display);
+    color: var(--accent-gold-strong);
+    font-size: 1.35rem;
+    margin-bottom: var(--space-2);
+  }
+  .modal-card p {
+    color: var(--text-secondary);
+    margin-bottom: var(--space-4);
+    font-size: 0.94rem;
+  }
+  .settings-section {
+    border-top: 1px solid var(--border-subtle);
+    padding-top: var(--space-4);
+    margin-top: var(--space-4);
+  }
+  .settings-section h3 {
+    font-size: 0.95rem;
+    color: var(--accent-gold-strong);
+    margin-bottom: var(--space-2);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .about-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: var(--space-3);
+    font-size: 0.88rem;
+    color: var(--text-primary);
+  }
+  .about-box div + div {
+    margin-top: 4px;
+    color: var(--text-secondary);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: var(--space-8) var(--space-4);
+    color: var(--text-secondary);
+    background: var(--surface-1);
+    border-radius: var(--radius-lg);
+    border: 1px dashed var(--border-subtle);
+  }
+
+  /* Ajouts v3 : badge lieu, « À vérifier », description repliable, notes d'onglet */
+  .badge-region { background: var(--surface-3); color: var(--text-secondary); border: 1px solid var(--border-subtle); }
+  .badge-verify { background: transparent; color: var(--accent-gold-strong); border: 1px dashed var(--border-strong); }
+
+  .desc-toggle {
+    min-height: var(--touch-min);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--accent-gold-strong);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .desc-toggle .icon { width: 20px; height: 20px; transition: transform 0.15s ease; }
+  .desc-toggle[aria-expanded="true"] .icon { transform: rotate(180deg); }
+  .item-desc[hidden] { display: none; }
+  .verify-note {
+    margin-top: var(--space-2);
+    color: var(--accent-gold-strong);
+    font-weight: 600;
+  }
+
+  .tab-note {
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-left: 4px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-4);
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+  .tab-note[hidden] { display: none; }
+
+  .region-batch {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* v3.1 : cadres, bouton de thème, ère, notes, annuler, pied de page */
+  .icon-stroke { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  .dashboard, .region-group {
+    border-color: var(--border-strong);
+    outline: 1px solid light-dark(var(--border-strong), transparent);
+    outline-offset: -5px;
+  }
+
+  .era-bar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin-bottom: var(--space-4); }
+  .era-chips { display: inline-flex; gap: var(--space-2); }
+  .chip {
+    min-height: var(--touch-min);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-1);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .chip[aria-pressed="true"] { background: var(--accent-gold); color: var(--text-on-accent); border-color: var(--border-strong); }
+
+  .next-panel {
+    background: var(--surface-1);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+  .next-panel[hidden] { display: none; }
+  .next-panel p { color: var(--text-secondary); font-size: 0.9rem; }
+  .next-title { font-family: var(--font-display); color: var(--accent-gold-strong); font-weight: 700; margin-bottom: var(--space-1); }
+  .next-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    min-height: var(--touch-min);
+    padding: var(--space-2) var(--space-3);
+    margin-top: var(--space-2);
+    background: var(--surface-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .next-item:hover { border-color: var(--border-strong); }
+  .next-item-title { font-weight: 700; font-size: 0.92rem; }
+  .next-item-meta { font-size: 0.8rem; color: var(--text-secondary); }
+
+  .badge-note { background: var(--surface-3); color: var(--accent-gold-strong); border: 1px solid var(--border-subtle); }
+  .note-label { display: block; margin-top: var(--space-3); font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); }
+  .note-field {
+    width: 100%;
+    min-height: 72px;
+    margin-top: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.88rem;
+    resize: vertical;
+  }
+
+  .undo-bar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 16px;
+    justify-content: space-between;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    background: var(--surface-1);
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+    box-shadow: var(--shadow-card);
+    max-width: 520px;
+    margin-inline: auto;
+    font-size: 0.9rem;
+  }
+  .undo-bar[hidden] { display: none; }
+  .modal-card .verify-note { margin: var(--space-2) 0 0; color: var(--accent-gold-strong); }
+  .modal-card .note-field { min-height: 120px; font-family: var(--font-mono); }
+
+  footer.page-footer { border-top: none; }
+  .footer-ornament { display: flex; align-items: center; gap: var(--space-3); color: var(--accent-gold-strong); margin-bottom: var(--space-3); }
+  .footer-ornament span { flex: 1; border-top: 1px solid var(--border-strong); }
+  .page-footer p { color: var(--text-secondary); font-size: 0.82rem; margin: 2px 0; }
+
+  /* v3.2 : rangée du haut + réglages */
+  .top-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+  .top-row .triforce-wrap { margin-bottom: 0; display: flex; }
+  .top-row .theme-cycle { margin-top: 0; }
+  .top-row .theme-cycle:first-child { justify-self: start; }
+  .top-row .theme-cycle:last-child { justify-self: end; }
+  .settings-card { text-align: left; max-width: 460px; width: calc(100vw - 32px); max-height: 90vh; overflow-y: auto; }
+  .settings-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+  .settings-sub { font-family: var(--font-display); font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-gold-strong); margin: var(--space-4) 0 var(--space-2); }
+  .settings-danger { color: var(--accent-danger); border-top: 1px solid var(--border-subtle); padding-top: var(--space-3); }
+  .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+  .settings-grid .btn { width: 100%; justify-content: center; text-align: center; padding-inline: var(--space-2); }
+
+  .h1-kicker, .h1-line { display: block; }
+  .h1-kicker { font-size: 0.55em; letter-spacing: 0.3em; margin-bottom: 0.2em; opacity: 0.9; }
+
+  .pct-big { letter-spacing: 0.03em; font-size: 1.85rem; }
+  .stat-card-val, .region-count { letter-spacing: 0.04em; }
+</style>
+</head>
+<body>
+
+<!-- Sprite SVG Material Symbols Rounded embarqué (zéro requête réseau) -->
+<svg style="display:none" aria-hidden="true">
+  <symbol id="ic-triforce" viewBox="0 0 100 88">
+    <polygon points="50,4 73,44 27,44" fill="currentColor"/>
+    <polygon points="27,44 50,84 4,84" fill="currentColor"/>
+    <polygon points="73,44 96,84 50,84" fill="currentColor"/>
+  </symbol>
+  <symbol id="ic-explore" viewBox="0 -960 960 960">
+    <path d="M300-300l280-100 100-280-280 100-100 280Zm180-150q-12.75 0-21.37-8.63Q450-467.25 450-480t8.63-21.38Q467.25-510 480-510t21.38 8.62Q510-492.75 510-480t-8.62 21.37Q492.75-450 480-450Zm0 370q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/>
+  </symbol>
+  <symbol id="ic-sword" viewBox="0 -960 960 960">
+    <path d="M762-96 645-212l-88 88-28-28q-23-23-23-57t23-57l169-169q23-23 57-23t57 23l28 28-88 88 116 117q12 12 12 28t-12 28l-50 50q-12 12-28 12t-28-12Zm118-628L426-270l5 4q23 23 23 57t-23 57l-28 28-88-88L198-96q-12 12-28 12t-28-12l-50-50q-12-12-12-28t12-28l116-117-88-88 28-28q23-23 57-23t57 23l4 5 454-454h160v160Z"/>
+  </symbol>
+  <symbol id="ic-theater" viewBox="0 0 24 24">
+    <path fill-rule="evenodd" d="M5 4.5H19V13C19 17.2 15.6 20.2 12 21.2C8.4 20.2 5 17.2 5 13ZM9 9.5A1.6 1.6 0 1 0 9 12.7A1.6 1.6 0 1 0 9 9.5ZM15 9.5A1.6 1.6 0 1 0 15 12.7A1.6 1.6 0 1 0 15 9.5ZM9.5 15.4H14.5V16.9H9.5Z"/>
+  </symbol>
+  <symbol id="ic-bug" viewBox="0 -960 960 960">
+    <path d="M480-200q66 0 113-47t47-113v-160q0-66-47-113t-113-47q-66 0-113 47t-47 113v160q0 66 47 113t113 47Zm-80-120h160v-80H400v80Zm0-160h160v-80H400v80Zm80 40Zm0 320q-65 0-120.5-32T272-240H160v-80h84q-3-20-3.5-40t-.5-40h-80v-80h80q0-20 .5-40t3.5-40h-84v-80h112q14-23 31.5-43t40.5-35l-64-66 56-56 86 86q28-9 57-9t57 9l88-86 56 56-66 66q23 15 41.5 34.5T688-640h112v80h-84q3 20 3.5 40t.5 40h80v80h-80q0 20-.5 40t-3.5 40h84v80H688q-32 56-87.5 88T480-120Z"/>
+  </symbol>
+  <symbol id="ic-heart" viewBox="0 -960 960 960">
+    <path d="m480-120-58-52q-101-91-167-157T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Z"/>
+  </symbol>
+  <symbol id="ic-music" viewBox="0 -960 960 960">
+    <path d="M400-120q-66 0-113-47t-47-113q0-66 47-113t113-47q23 0 42.5 5.5T480-418v-422h240v160H560v400q0 66-47 113t-113 47Z"/>
+  </symbol>
+  <symbol id="ic-download" viewBox="0 -960 960 960">
+    <path d="M480-320 280-520l56-58 104 104v-326h80v326l104-104 56 58-200 200ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z"/>
+  </symbol>
+  <symbol id="ic-upload" viewBox="0 -960 960 960">
+    <path d="M440-320v-326L336-542l-56-58 200-200 200 200-56 58-104-104v326h-80ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z"/>
+  </symbol>
+  <symbol id="ic-refresh" viewBox="0 -960 960 960">
+    <path d="M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z"/>
+  </symbol>
+  <symbol id="ic-settings" viewBox="0 -960 960 960">    <path d="m370-80-16-128q-13-5-24.5-12T307-235l-119 50L78-375l103-78q-1-7-1-13.5v-27q0-6.5 1-13.5L78-585l110-190 119 50q11-8 23-15t24-12l16-128h220l16 128q13 5 24.5 12t22.5 15l119-50 110 190-103 78q1 7 1 13.5v27q0 6.5-2 13.5l103 78-110 190-118-50q-11 8-23 15t-24 12L590-80H370Zm112-260q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Z"/>
+  </symbol>
+  <symbol id="ic-palette" viewBox="0 -960 960 960">
+    <path d="M480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 32.5-156T198-762q53-53 127-85t158-31q80 0 150 27.5T750-773q53 43 81.5 103.5T860-544q0 99-61 151.5T640-340h-74q-11 0-17.5 8.5T542-312q0 14 15 32t15 42q0 32-22.5 45T480-80ZM260-440q20 0 34-14t14-34q0-20-14-34t-34-14q-20 0-34 14t-14 34q0 20 14 34t34 14Zm120-160q20 0 34-14t14-34q0-20-14-34t-34-14q-20 0-34 14t-14 34q0 20 14 34t34 14Zm200 0q20 0 34-14t14-34q0-20-14-34t-34-14q-20 0-34 14t-14 34q0 20 14 34t34 14Zm120 160q20 0 34-14t14-34q0-20-14-34t-34-14q-20 0-34 14t-14 34q0 20 14 34t34 14ZM480-480Z"/>
+  </symbol>
+  <symbol id="ic-search" viewBox="0 -960 960 960">
+    <path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/>
+  </symbol>
+  <symbol id="ic-pin" viewBox="0 -960 960 960">
+    <path d="M480-480q33 0 56.5-23.5T560-560q0-33-23.5-56.5T480-640q-33 0-56.5 23.5T400-560q0 33 23.5 56.5T480-480Zm0 400Q319-217 239.5-334.5T160-552q0-150 96.5-239T480-880q127 0 223.5 89T800-552q0 100-79.5 217.5T480-80Z"/>
+  </symbol>
+  <symbol id="ic-check" viewBox="0 -960 960 960">
+    <path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z"/>
+  </symbol>
+  <symbol id="ic-timer" viewBox="0 -960 960 960">
+    <path d="M360-840v-80h240v80H360Zm80 440h80v-240h-80v240Zm40 320q-74 0-139.5-28.5T226-186q-49-49-77.5-114.5T120-440q0-74 28.5-139.5T226-694q49-49 114.5-77.5T480-800q62 0 119 20t107 58l56-56 56 56-56 56q38 50 58 107t20 119q0 74-28.5 139.5T734-186q-49 49-114.5 77.5T480-80Z"/>
+  </symbol>
+  <symbol id="ic-sun" viewBox="0 -960 960 960">
+    <path d="M480-360q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35Zm0 80q-83 0-141.5-58.5T280-480q0-83 58.5-141.5T480-680q83 0 141.5 58.5T680-480q0 83-58.5 141.5T480-280ZM200-440H40v-80h160v80Zm720 0H760v-80h160v80ZM440-760v-160h80v160h-80Zm0 720v-160h80v160h-80ZM256-650l-101-97 57-59 96 99-52 57Zm492 494-97-101 53-55 101 96-57 60Zm-98-596 97-101 59 57-96 98-60-54ZM154-212l101-97 55 53-96 101-60-57Z"/>
+  </symbol>
+  <symbol id="ic-monitor" viewBox="0 -960 960 960">
+    <path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Z"/>
+  </symbol>
+  <symbol id="ic-night" viewBox="0 -960 960 960">
+    <path d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q14 0 27.5 1t26.5 3q-41 29-65.5 75.5T444-660q0 90 63 153t153 63q55 0 101-24.5t75-65.5q2 13 3 26.5t1 27.5q0 150-105 255T480-120Z"/>
+  </symbol>
+  <symbol id="ic-key" viewBox="0 -960 960 960">
+    <path d="M280-400q-33 0-56.5-23.5T200-480q0-33 23.5-56.5T280-560q33 0 56.5 23.5T360-480q0 33-23.5 56.5T280-400Zm0 160q-100 0-170-70T40-480q0-100 70-170t170-70q67 0 121.5 33t86.5 87h352l120 120-180 180-80-60-80 60-85-60h-47q-32 54-86.5 87T280-240Z"/>
+  </symbol>
+  <symbol id="ic-play" viewBox="0 -960 960 960">
+    <path d="M320-200v-560l440 280-440 280Z"/>
+  </symbol>
+  <symbol id="ic-trophy" viewBox="0 -960 960 960">
+    <path d="M280-120v-80h160v-124q-49-11-87.5-41.5T296-442q-75-9-125.5-65.5T120-640v-40q0-33 23.5-56.5T200-760h80v-80h400v80h80q33 0 56.5 23.5T840-680v40q0 76-50.5 132.5T664-442q-18 46-56.5 76.5T520-324v124h160v80H280Z"/>
+  </symbol>
+  <symbol id="ic-theme-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5A8.5 8.5 0 0 0 12 20.5Z" fill="currentColor"/><path d="M12 3.5V20.5"/></symbol>
+  <symbol id="ic-theme-moon" viewBox="0 0 24 24"><path d="M19.5 14.2A8 8 0 1 1 9.8 4.5A6.4 6.4 0 0 0 19.5 14.2Z"/><path d="M17 3.5V7.5M15 5.5H19"/></symbol>
+  <symbol id="ic-theme-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5V5.5M12 18.5V21.5M2.5 12H5.5M18.5 12H21.5M5.3 5.3L7.2 7.2M16.8 16.8L18.7 18.7M18.7 5.3L16.8 7.2M7.2 16.8L5.3 18.7"/></symbol>
+  <symbol id="ic-gear" viewBox="0 0 24 24"><path d="M9.87 5.12L10.38 2.54L13.62 2.54L14.13 5.12L15.36 5.63L17.54 4.16L19.84 6.46L18.37 8.64L18.88 9.87L21.46 10.38L21.46 13.62L18.88 14.13L18.37 15.36L19.84 17.54L17.54 19.84L15.36 18.37L14.13 18.88L13.62 21.46L10.38 21.46L9.87 18.88L8.64 18.37L6.46 19.84L4.16 17.54L5.63 15.36L5.12 14.13L2.54 13.62L2.54 10.38L5.12 9.87L5.63 8.64L4.16 6.46L6.46 4.16L8.64 5.63Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="ic-expand" viewBox="0 -960 960 960">
+    <path d="M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z"/>
+  </symbol>
+  <symbol id="ic-error" viewBox="0 -960 960 960">
+    <path d="M480-280q17 0 28.5-11.5T520-320q0-17-11.5-28.5T480-360q-17 0-28.5 11.5T440-320q0 17 11.5 28.5T480-280Zm-40-160h80v-240h-80v240Zm40 360q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/>
+  </symbol>
+</svg>
+
+<div class="fairies" id="fairies" aria-hidden="true"></div>
+
+<div class="container">
+
+  <header>
+    <div class="top-row">
+      <button type="button" class="theme-cycle" id="themeCycleBtn" onclick="cycleTheme()" aria-label="Changer de thème" title="Changer de thème (Système → Sombre → Clair)">
+        <svg class="icon icon-stroke"><use id="themeCycleIcon" href="#ic-theme-auto"/></svg>
+        <span id="themeCycleLabel">Système</span>
+      </button>
+      <div class="triforce-wrap" aria-hidden="true">
+        <svg width="72" height="62"><use href="#ic-triforce"/></svg>
+      </div>
+      <button type="button" class="theme-cycle" id="settingsBtn" onclick="openSettings()" aria-label="Ouvrir les réglages" aria-haspopup="dialog">
+        <svg class="icon icon-stroke"><use href="#ic-gear"/></svg>
+        <span>Réglages</span>
+      </button>
+    </div>
+    <h1><span class="h1-kicker">Guide 100 %</span><span class="h1-line">Ocarina of Time</span><span class="h1-line">Remake Switch 2</span></h1>
+    <p class="subtitle">Compagnon Ultime de Complétion à 100&nbsp;% • Sauvegarde Locale</p>
+  </header>
+
+  <!-- Bandeau d'erreur robuste (visible en cas d'échec stockage ou fichier invalide) -->
+  <div class="alert-banner" id="errorBanner" role="alert">
+    <div class="alert-msg">
+      <svg class="icon"><use href="#ic-error"/></svg>
+      <span id="errorText"></span>
+    </div>
+    <button type="button" class="btn" onclick="hideError()">Fermer</button>
+  </div>
+
+  <!-- Tableau de bord -->
+  <section class="dashboard" aria-label="Progression globale">
+    <div class="dash-top">
+      <div class="progress-stats">
+        <span class="pct-big" id="globalPct">0%</span>
+        <span class="count-text" id="globalCount">0 / 0 éléments complétés</span>
+      </div>
+    </div>
+
+    <div class="progress-bar-bg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="globalBarWrap">
+      <div class="progress-bar-fill" id="globalBar"></div>
+    </div>
+
+    <div class="stat-cards">
+      <button type="button" class="stat-card" id="card-tab-skulltulas" aria-pressed="true" onclick="switchTab('skulltulas')">
+        <div>
+          <div class="stat-card-title">Skulltulas d'Or</div>
+          <div class="stat-card-val" id="statSkulls">0 / 100</div>
+        </div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-bug"/></svg></div>
+      </button>
+      <button type="button" class="stat-card" id="card-tab-hearts" aria-pressed="false" onclick="switchTab('hearts')">
+        <div>
+          <div class="stat-card-title">Quarts de Cœur</div>
+          <div class="stat-card-val" id="statHearts">0 / 36</div>
+        </div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-heart"/></svg></div>
+      </button>
+      <button type="button" class="stat-card" id="card-tab-equipment" aria-pressed="false" onclick="switchTab('equipment')">
+        <div>
+          <div class="stat-card-title">Équipement &amp; Chants</div>
+          <div class="stat-card-val" id="statEquip">0 / 47</div>
+        </div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-music"/></svg></div>
+      </button>
+      <button type="button" class="stat-card" id="card-tab-biggoron" aria-pressed="false" onclick="switchTab('biggoron')">
+        <div>
+          <div class="stat-card-title">Épée de Biggoron</div>
+          <div class="stat-card-val" id="statBiggoron">0 / 12</div>
+        </div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-sword"/></svg></div>
+      </button>
+      <button type="button" class="stat-card" id="card-tab-foes" aria-pressed="false" onclick="switchTab('foes')">
+        <div>
+          <div class="stat-card-title">Hall of Fallen Foes</div>
+          <div class="stat-card-val" id="statFoes">0 / 3</div>
+        </div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-trophy"/></svg></div>
+      </button>
+      <button type="button" class="stat-card" id="card-tab-masks" aria-pressed="false" onclick="switchTab('masks')">
+        <div>
+          <div class="stat-card-title">Quête des Masques</div>
+          <div class="stat-card-val" id="statMasks">0 / 14</div>
+        </div>
+        <div class="stat-card-icon"><svg class="icon icon-lg"><use href="#ic-theater"/></svg></div>
+      </button>
+    </div>
+
+  </section>
+
+  <!-- Filtres -->
+  <section class="filters-bar" aria-label="Filtres de recherche">
+    <div class="search-wrap">
+      <svg class="icon"><use href="#ic-search"/></svg>
+      <input type="text" id="searchInput" class="input-ctrl" placeholder="Rechercher un objet, un lieu, un PNJ... (touche /)">
+    </div>
+    <label class="toggle-hide">
+      <input type="checkbox" id="hideCompleted" onchange="renderContent()">
+      <span>Masquer cochés</span>
+    </label>
+  </section>
+
+  <!-- Ère + prochains objets -->
+  <section class="era-bar" aria-label="Filtre par ère et prochains objets">
+    <div class="era-chips" role="group" aria-label="Ère de Link">
+      <button type="button" class="chip" data-era="Enfant" aria-pressed="false" onclick="setEra('Enfant')">Enfant</button>
+      <button type="button" class="chip" data-era="Adulte" aria-pressed="false" onclick="setEra('Adulte')">Adulte</button>
+      <button type="button" class="chip" data-era="all" aria-pressed="true" onclick="setEra('all')">Tous</button>
+    </div>
+    <button type="button" class="btn btn-primary" id="nextBtn" aria-expanded="false" aria-controls="nextPanel" onclick="toggleNext()">
+      <svg class="icon"><use href="#ic-play"/></svg>
+      <span>Que faire maintenant ?</span>
+    </button>
+  </section>
+  <div class="next-panel" id="nextPanel" hidden></div>
+
+  <!-- Sélecteur de lieux -->
+  <div class="region-selector-bar" id="regionSelectorBar">
+    <label for="regionSelect" class="region-select-label">
+      <svg class="icon"><use href="#ic-pin"/></svg>
+      <span>Lieu</span>
+    </label>
+    <select id="regionSelect" class="region-select" onchange="onRegionSelectChange(this.value)">
+      <option value="">Tous les lieux</option>
+    </select>
+    <button type="button" class="btn" id="clearRegionBtn" onclick="clearRegionFilter()" style="display:none;">
+      <span>Tous les lieux</span>
+    </button>
+    <div class="region-batch" id="regionBatch" style="display:none;">
+      <span class="region-count" id="regionBatchCount"></span>
+      <button type="button" class="mini-btn" onclick="batchSelectedRegion(true)">Tout cocher</button>
+      <button type="button" class="mini-btn" onclick="batchSelectedRegion(false)">Décocher</button>
+    </div>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="tab-note" id="tabNote" hidden></div>
+  <main id="mainContent"></main>
+
+  <footer class="page-footer">
+    <div class="footer-ornament" aria-hidden="true">
+      <span></span>
+      <svg width="26" height="23"><use href="#ic-triforce"/></svg>
+      <span></span>
+    </div>
+    <p>Projet de fan non officiel, non affilié à Nintendo.</p>
+    <p>Données du remake : synthèses de sites de fans, non officielles. Vérifiez les entrées « À vérifier ».</p>
+    <p><span id="buildVersion">v3.6</span> · par AntoniMan31</p>
+    <p>Heure de Paris : <span id="parisClock">--</span></p>
+  </footer>
+</div>
+
+<div class="undo-bar" id="undoBar" role="status" aria-live="polite" hidden>
+  <span id="undoText"></span>
+  <button type="button" class="btn" onclick="undoLast()">Annuler</button>
+</div>
+
+<div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" onclick="if(event.target===this)closeSettings()">
+  <div class="modal-card settings-card">
+    <div class="settings-head">
+      <h2 id="settingsTitle">Réglages</h2>
+      <button type="button" class="btn" onclick="closeSettings()" aria-label="Fermer les réglages">Fermer</button>
+    </div>
+    <h3 class="settings-sub">Sauvegarde</h3>
+    <div class="settings-grid">
+      <button type="button" class="btn" onclick="exportSave()"><svg class="icon"><use href="#ic-download"/></svg><span>Exporter JSON</span></button>
+      <button type="button" class="btn" onclick="document.getElementById('importFile').click()"><svg class="icon"><use href="#ic-upload"/></svg><span>Importer JSON</span></button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importSave(event)">
+      <button type="button" class="btn" onclick="openCodeModal('export')"><svg class="icon"><use href="#ic-key"/></svg><span>Copier le code</span></button>
+      <button type="button" class="btn" onclick="openCodeModal('import')"><svg class="icon"><use href="#ic-key"/></svg><span>Coller un code</span></button>
+    </div>
+    <h3 class="settings-sub">Affichage</h3>
+    <label class="toggle-hide">
+      <input type="checkbox" id="wakeToggle" onchange="setWake(this.checked)">
+      <span>Écran toujours allumé</span>
+    </label>
+    <h3 class="settings-sub settings-danger">Zone sensible</h3>
+    <button type="button" class="btn btn-danger" onclick="resetSave()"><svg class="icon"><use href="#ic-refresh"/></svg><span>Réinitialiser</span></button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="codeModal" role="dialog" aria-modal="true" aria-labelledby="codeTitle">
+  <div class="modal-card">
+    <h2 id="codeTitle"></h2>
+    <p id="codeDesc"></p>
+    <textarea id="codeArea" class="note-field" rows="5" spellcheck="false" autocomplete="off" aria-label="Code de sauvegarde"></textarea>
+    <p class="verify-note" id="codeMsg" role="status"></p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+      <button type="button" class="btn btn-primary" id="codeAction" onclick="runCodeAction()"></button>
+      <button type="button" class="btn" onclick="closeCodeModal()">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Célébration -->
+<div class="modal-overlay" id="celebrationModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card modal-center">
+    <div style="color:var(--accent-gold-strong)"><svg width="56" height="56"><use href="#ic-trophy"/></svg></div>
+    <h2 id="modalTitle">Catégorie Complétée !</h2>
+    <p id="modalDesc">Vous avez obtenu 100 % des éléments de cette section.</p>
+    <button type="button" class="btn btn-primary" onclick="closeModal()">Continuer l'aventure</button>
+  </div>
+</div>
+
+
+<script>
+const BUILD_INFO = "v3.6.0";
+
+const DATA = {
+  biggoron: [
+    { id: "bg1", n: 1, region: "Village Cocorico", era: "Adulte", title: "1. Œuf de Poche", desc: "Parlez à Anju (la dame aux cocottes) près de l'enclos à Cocorico pour recevoir l'Œuf de Poche." },
+    { id: "bg2", n: 2, region: "Village Cocorico", era: "Adulte", title: "2. Cocotte de Poche", desc: "Attendez le lever du jour (ou jouez deux fois le Chant du Soleil) pour que l'œuf éclose en Cocotte de Poche." },
+    { id: "bg3", n: 3, region: "Village Cocorico", era: "Adulte", title: "3. Réveiller Talon", desc: "Entrez dans la maison à gauche de l'entrée de Cocorico et utilisez la Cocotte de Poche devant Talon endormi, puis rendez la cocotte à Anju." },
+    { id: "bg4", n: 4, region: "Village Cocorico", era: "Adulte", title: "4. Cojiro (Cocotte bleue)", desc: "Anju vous confie Cojiro, la cocotte bleue de son frère." },
+    { id: "bg5", n: 5, region: "Bois Perdus", era: "Adulte", title: "5. Champignon Suspect", desc: "Depuis l'entrée des Bois Perdus, allez à gauche : montrez Cojiro au jeune homme adossé à l'arbre pour recevoir le Champignon Suspect.", timed: 180 },
+    { id: "bg6", n: 6, region: "Village Cocorico", era: "Adulte", title: "6. Potion Suspecte", desc: "Apportez le Champignon Suspect à la vieille sorcière dans l'arrière-boutique de l'apothicaire (accessible via l'escalier extérieur ou la boutique de potions) avant la fin du chrono." },
+    { id: "bg7", n: 7, region: "Bois Perdus", era: "Adulte", title: "7. Scie du Chasseur", desc: "Retournez voir le jeune homme dans les Bois Perdus : il est parti, donnez la Potion Suspecte à la fille Kokiri à sa place pour obtenir la Scie du Chasseur." },
+    { id: "bg8", n: 8, region: "Vallée Gerudo", era: "Adulte", title: "8. Épée Brisée de Goron", desc: "Traversez le pont de la Vallée Gerudo (avec Épona ou le Super Grappin) et remettez la Scie du Chasseur au chef des charpentiers." },
+    { id: "bg9", n: 9, region: "Mont du Péril", era: "Adulte", title: "9. Ordonnance", desc: "Au sommet du Mont du Péril (devant l'entrée du Cratère), montrez l'Épée Brisée à Biggoron pour recevoir l'Ordonnance." },
+    { id: "bg10", n: 10, region: "Domaine Zora", era: "Adulte", title: "10. Grenouille de l'Étang", desc: "Dégelez le Roi Zora avec une Flamme Bleue (Caverne Polaire) et montrez-lui l'Ordonnance pour obtenir la Grenouille de l'Étang.", timed: 180 },
+    { id: "bg11", n: 11, region: "Lac Hylia", era: "Adulte", title: "11. Gouttes Oculaires", desc: "Apportez la Grenouille de l'Étang au Professeur du laboratoire du Lac Hylia avant la fin du chrono pour obtenir les Gouttes Oculaires.", timed: 240 },
+    { id: "bg12", n: 12, region: "Mont du Péril", era: "Adulte", title: "12. Certificat & Épée de Biggoron", desc: "Apportez les Gouttes Oculaires à Biggoron au sommet du Mont du Péril, recevez le Certificat, jouez le Chant du Soleil 6 fois (3 jours) et récupérez l'Épée de Biggoron !" }
+  ],
+  masks: [
+    { id: "mk1", n: 1, region: "Place du Marché", era: "Enfant", title: "1. Emprunter le Masque de Keaton", desc: "Après avoir montré la Lettre de Zelda au garde de la porte du Mont du Péril à Cocorico, entrez dans la Foire aux Masques à la Place du Marché." },
+    { id: "mk2", n: 2, region: "Village Cocorico", era: "Enfant", title: "2. Vendre le Masque de Keaton", desc: "Vendez le Masque de Keaton au garde de la porte du Mont du Péril au Village Cocorico (15 Rubis), puis remboursez le marchand." },
+    { id: "mk3", n: 3, region: "Place du Marché", era: "Enfant", title: "3. Emprunter le Masque de Mort", desc: "Retournez à la Foire aux Masques et empruntez le Masque de Mort (Skull Mask)." },
+    { id: "mk4", n: 4, region: "Bois Perdus", era: "Enfant", title: "4. Vendre le Masque de Mort", desc: "Dans les Bois Perdus (à gauche depuis l'entrée), montez sur la souche et vendez le Masque de Mort à Skull Kid (10 Rubis), puis remboursez le marchand." },
+    { id: "mk5", n: 5, region: "Place du Marché", era: "Enfant", title: "5. Emprunter le Masque du Effroi", desc: "Empruntez le Masque du Effroi (Spooky Mask) à la Foire aux Masques." },
+    { id: "mk6", n: 6, region: "Cimetière Cocorico", era: "Enfant", title: "6. Vendre le Masque du Effroi", desc: "De jour au Cimetière de Cocorico, vendez le Masque du Effroi au petit garçon qui se promène avec un bâton (30 Rubis), puis remboursez le marchand." },
+    { id: "mk7", n: 7, region: "Place du Marché", era: "Enfant", title: "7. Emprunter le Masque de Lapin", desc: "Empruntez le Masque de Lapin (Bunny Hood) à la Foire aux Masques (nécessite d'avoir libéré les 3 Pierres Ancestrales)." },
+    { id: "mk8", n: 8, region: "Plaine d'Hyrule", era: "Enfant", title: "8. Vendre le Masque de Lapin", desc: "Trouvez le coureur qui fait le tour du Ranch Lon Lon dans la Plaine d'Hyrule : attendez qu'il s'assoie à la tombée de la nuit et vendez-lui le Masque de Lapin (remplit toute la bourse)." },
+    { id: "mk9", n: 9, region: "Place du Marché", era: "Enfant", title: "9. Débloquer le Masque de Vérité", desc: "Remboursez le marchand de masques pour débloquer le Masque de Vérité (permet de parler aux Pierres à Potins) ainsi que les masques Goron, Zora et Gerudo." },
+    { id: "mk10", n: 10, region: "Bosquet Sacré", era: "Enfant", title: "10. Scène de la Forêt — Masque de Mort", desc: "Dans les Bois Perdus (2x à droite, gauche, droite, gauche), tombez dans le trou près des papillons et portez le Masque de Mort sur la scène pour obtenir l'amélioration de Bâtons Mojo." },
+    { id: "mk11", n: 11, region: "Bosquet Sacré", era: "Enfant", title: "11. Scène de la Forêt — Masque de Vérité", desc: "Revenez dans le même trou secret des Bois Perdus en portant le Masque de Vérité pour obtenir l'amélioration de Noix Mojo." },
+    { id: "mk12", n: 12, region: "Place du Marché", era: "Enfant", title: "12. Masque de Goron", desc: "Une fois les 4 masques vendus, empruntez le Masque de Goron au marchand de masques : il sert à gagner le jeu du Coffre au Trésor (prize Goron) ; rendez-le ensuite au marchand.", req: "4 masques vendus" },
+    { id: "mk13", n: 13, region: "Place du Marché", era: "Enfant", title: "13. Masque Zora", desc: "Empruntez le Masque Zora au marchand de masques (utile pour le jeu du Coffre au Trésor et pour fisher) ; rendez-le ensuite au marchand.", req: "Masque de Goron rendu" },
+    { id: "mk14", n: 14, region: "Place du Marché", era: "Enfant", title: "14. Masque Gerudo", desc: "Empruntez le Masque Gerudo au marchand de masques : aucun usage obligatoire dans la quête, il compte pour la collection complète des 8 masques ; rendez-le ensuite au marchand.", req: "Masque Zora rendu" }
+  ],
+  skulltulas: [
+    { id: "sk1", n: 1, region: "Forêt Kokiri", era: "Enfant", title: "Skulltula #01 — Maison des Sœurs", desc: "Derrière la maison des Sœurs Je-Sais-Tout (au sud-ouest du village).", night: true },
+    { id: "sk2", n: 2, region: "Forêt Kokiri", era: "Enfant", title: "Skulltula #02 — Boutures de Haricot", desc: "Plantez un Haricot Magique dans la parcelle de terre meuble près du magasin et lâchez des insectes en bouteille." },
+    { id: "sk3", n: 3, region: "Forêt Kokiri", era: "Adulte", title: "Skulltula #03 — Toit de la maison des Sœurs", desc: "Sur le toit de la maison des Sœurs Je-Sais-Tout (utilisez le Grappin).", night: true },
+    { id: "sk4", n: 4, region: "Arbre Mojo", era: "Enfant", title: "Skulltula #04 — Salle centrale", desc: "Sur la grille murale dans la salle circulaire principale (niveau central)." },
+    { id: "sk5", n: 5, region: "Arbre Mojo", era: "Enfant", title: "Skulltula #05 — Liane du sous-sol", desc: "Sur la paroi de lianes au premier sous-sol (salle avec l'interrupteur et l'eau)." },
+    { id: "sk6", n: 6, region: "Arbre Mojo", era: "Enfant", title: "Skulltula #06 — Grille du sous-sol", desc: "Sur la grille au-dessus du bassin au premier sous-sol." },
+    { id: "sk7", n: 7, region: "Arbre Mojo", era: "Enfant", title: "Skulltula #07 — Salle cachée au mur fissuré", desc: "Au premier sous-sol, faites exploser le mur fissuré avec une Bombe (nécessite le Sac de Bombes ou le Boomerang).", req: "Bombes + Boomerang" },
+    { id: "sk8", n: 8, region: "Bois Perdus", era: "Enfant", title: "Skulltula #08 — Terre meuble (Gauche)", desc: "Depuis l'entrée, allez à gauche, puis à gauche : lâchez des insectes dans la terre meuble." },
+    { id: "sk9", n: 9, region: "Bois Perdus", era: "Enfant", title: "Skulltula #09 — Terre meuble (Pont)", desc: "Vers le pont menant à la Plaine d'Hyrule (droite, gauche, droite, gauche, gauche) : lâchez des insectes dans la terre meuble." },
+    { id: "sk10", n: 10, region: "Bois Perdus", era: "Adulte", title: "Skulltula #10 — Haricot adulte", desc: "Au même endroit que la #09, montez sur le Haricot Magique adulte pour atteindre la plateforme haute.", night: true, req: "Haricot Magique" },
+    { id: "sk11", n: 11, region: "Bosquet Sacré", era: "Adulte", title: "Skulltula #11 — Mur est du labyrinthe", desc: "Dans le labyrinthe du Bosquet Sacré, sur le mur est en hauteur (Grappin).", night: true, req: "Grappin" },
+    { id: "sk12", n: 12, region: "Plaine d'Hyrule", era: "Les deux", title: "Skulltula #12 — Grotte près de Cocorico", desc: "Faites exploser le rocher près du virage vers Cocorico, brûlez les toiles au fond de la grotte et tuez la Skulltula.", req: "Bombes + Feu" },
+    { id: "sk13", n: 13, region: "Plaine d'Hyrule", era: "Les deux", title: "Skulltula #13 — Grotte près de Gerudo", desc: "Faites exploser le cercle de pierres près de l'entrée de la Vallée Gerudo ; utilisez le Boomerang ou le Grappin dans l'arbre souterrain.", req: "Bombes + Boomerang/Grappin" },
+    { id: "sk14", n: 14, region: "Place du Marché", era: "Enfant", title: "Skulltula #14 — Salle des gardes", desc: "Dans la maison des gardes juste après le pont-levis, cassez la caisse." },
+    { id: "sk15", n: 15, region: "Château d'Hyrule", era: "Enfant", title: "Skulltula #15 — Arbre de l'entrée", desc: "Faites une roulade contre le premier arbre sur le chemin du Château d'Hyrule." },
+    { id: "sk16", n: 16, region: "Château d'Hyrule", era: "Enfant", title: "Skulltula #16 — Grotte secrète Chant des Tempêtes", desc: "Jouez le Chant des Tempêtes près de l'arbre isolé avant les douves (à côté du panneau), explosez le mur au fond de la grotte.", req: "Chant des Tempêtes + Bombes" },
+    { id: "sk17", n: 17, region: "Château de Ganon", era: "Adulte", title: "Skulltula #17 — Arche de pierre extérieure", desc: "À l'extérieur des ruines du Château de Ganon, derrière l'arche de pierre sur le chemin.", night: true },
+    { id: "sk18", n: 18, region: "Ranch Lon Lon", era: "Enfant", title: "Skulltula #18 — Arbre près de la maison", desc: "Faites une roulade contre l'arbre à droite de la maison de Talon." },
+    { id: "sk19", n: 19, region: "Ranch Lon Lon", era: "Enfant", title: "Skulltula #19 — Fenêtre de la maison", desc: "Sur le mur de la maison de Talon à droite (Boomerang).", night: true, req: "Boomerang" },
+    { id: "sk20", n: 20, region: "Ranch Lon Lon", era: "Enfant", title: "Skulltula #20 — Enclos des chevaux", desc: "Sur la palissade en bois de l'enclos central.", night: true },
+    { id: "sk21", n: 21, region: "Ranch Lon Lon", era: "Enfant", title: "Skulltula #21 — Mur de l'écurie", desc: "En hauteur sur le mur extérieur de l'écurie (Boomerang).", night: true, req: "Boomerang" },
+    { id: "sk22", n: 22, region: "Village Cocorico", era: "Enfant", title: "Skulltula #22 — Arbre de l'entrée", desc: "Faites une roulade contre l'arbre dès l'entrée du village." },
+    { id: "sk23", n: 23, region: "Village Cocorico", era: "Enfant", title: "Skulltula #23 — Maison des Skulltulas", desc: "Sur le mur extérieur de la Maison des Skulltulas.", night: true },
+    { id: "sk24", n: 24, region: "Village Cocorico", era: "Enfant", title: "Skulltula #24 — Chantier de construction", desc: "Sur les briques du bâtiment en construction.", night: true },
+    { id: "sk25", n: 25, region: "Village Cocorico", era: "Enfant", title: "Skulltula #25 — Échelle de la tour de guet", desc: "Sur l'échelle de la grande tour d'observation (utilisez le Lance-Pierre).", night: true },
+    { id: "sk26", n: 26, region: "Village Cocorico", era: "Enfant", title: "Skulltula #26 — Maison près de la porte du Mont", desc: "Sur le mur de la maison juste à côté du garde de la porte du Mont du Péril.", night: true },
+    { id: "sk27", n: 27, region: "Village Cocorico", era: "Adulte", title: "Skulltula #27 — Toit de la maison d'Impa", desc: "Montez sur les toits avec le Grappin jusqu'à celui de la maison d'Impa.", night: true, req: "Grappin" },
+    { id: "sk28", n: 28, region: "Cimetière Cocorico", era: "Enfant", title: "Skulltula #28 — Terre meuble du cimetière", desc: "Lâchez des insectes dans la parcelle de terre meuble à gauche du cimetière." },
+    { id: "sk29", n: 29, region: "Cimetière Cocorico", era: "Enfant", title: "Skulltula #29 — Mur sud du cimetière", desc: "Sur le mur de droite (sud) du cimetière (Boomerang).", night: true, req: "Boomerang" },
+    { id: "sk30", n: 30, region: "Mont du Péril", era: "Les deux", title: "Skulltula #30 — Mur fissuré près de l'entrée", desc: "Sur le Chemin du Péril, faites exploser le mur fissuré à droite juste avant la montée.", req: "Bombes" },
+    { id: "sk31", n: 31, region: "Mont du Péril", era: "Enfant", title: "Skulltula #31 — Terre meuble devant Dodongo", desc: "Lâchez des insectes dans la terre meuble devant l'entrée de la Caverne Dodongo." },
+    { id: "sk32", n: 32, region: "Mont du Péril", era: "Adulte", title: "Skulltula #32 — Rocher rouge en hauteur", desc: "Sur le Chemin du Péril (côté gauche en montant), brisez le rocher rouge avec la Masse des Titans.", night: true, req: "Masse des Titans" },
+    { id: "sk33", n: 33, region: "Mont du Péril", era: "Adulte", title: "Skulltula #33 — Rocher rouge avant le sommet", desc: "Juste avant le sommet du Mont du Péril, brisez le rocher rouge avec la Masse des Titans.", night: true, req: "Masse des Titans" },
+    { id: "sk34", n: 34, region: "Village Goron", era: "Enfant", title: "Skulltula #34 — Labyrinthe de rochers", desc: "Au dernier étage (nord-ouest), traversez le labyrinthe de rochers avec des Bombes et cassez la caisse au fond.", req: "Bombes" },
+    { id: "sk35", n: 35, region: "Village Goron", era: "Adulte", title: "Skulltula #35 — Derrière la statue centrale", desc: "À l'étage intermédiaire, derrière la grande plateforme suspendue au centre (Grappin).", night: true, req: "Grappin" },
+    { id: "sk36", n: 36, region: "Cratère du Péril", era: "Enfant", title: "Skulltula #36 — Caisse à l'entrée", desc: "En entrant depuis le sommet du Mont du Péril, cassez la caisse sur la droite." },
+    { id: "sk37", n: 37, region: "Cratère du Péril", era: "Enfant", title: "Skulltula #37 — Terre meuble du Cratère", desc: "Jouez le Boléro du Feu enfant, puis lâchez des insectes dans la parcelle de terre meuble.", req: "Boléro du Feu" },
+    { id: "sk38", n: 38, region: "Caverne Dodongo", era: "Enfant", title: "Skulltula #38 — Couloir est (mur fissuré)", desc: "Dans le couloir est au rez-de-chaussée, faites exploser le mur fissuré.", req: "Bombes" },
+    { id: "sk39", n: 39, region: "Caverne Dodongo", era: "Enfant", title: "Skulltula #39 — Liane de la salle des escaliers", desc: "Dans la salle aux grands escaliers menant à l'étage, grimpez aux lianes à mi-hauteur." },
+    { id: "sk40", n: 40, region: "Caverne Dodongo", era: "Adulte", title: "Skulltula #40 — Salle des escaliers (Hauteur)", desc: "Dans la même salle des escaliers, utilisez l'Épouvantail ou le Super Grappin en haut à droite.", req: "Super Grappin / Épouvantail" },
+    { id: "sk41", n: 41, region: "Caverne Dodongo", era: "Adulte", title: "Skulltula #41 — Couloir est (Renfoncement haut)", desc: "Dans le couloir est du rez-de-chaussée, utilisez le Grappin pour atteindre le renfoncement en hauteur.", req: "Grappin" },
+    { id: "sk42", n: 42, region: "Caverne Dodongo", era: "Enfant", title: "Skulltula #42 — Salle avant le boss", desc: "Dans la dernière salle avant le boss (avec les blocs), faites exploser le mur fissuré.", req: "Bombes" },
+    { id: "sk43", n: 43, region: "Rivière Zora", era: "Enfant", title: "Skulltula #43 — Arbre à l'entrée", desc: "Faites une roulade contre l'arbre à l'entrée de la Rivière Zora (près du vendeur de haricots)." },
+    { id: "sk44", n: 44, region: "Rivière Zora", era: "Enfant", title: "Skulltula #44 — Échelle vers le Domaine", desc: "Sur l'échelle en bois tout en haut près de la cascade du Domaine Zora.", night: true },
+    { id: "sk45", n: 45, region: "Rivière Zora", era: "Adulte", title: "Skulltula #45 — Paroi en hauteur (Pont)", desc: "Sur la falaise au-dessus du petit pont en bois près du milieu de la rivière (Grappin).", night: true, req: "Grappin" },
+    { id: "sk46", n: 46, region: "Rivière Zora", era: "Adulte", title: "Skulltula #46 — Paroi près de la cascade", desc: "Sur le mur rocheux près de la plateforme avant la cascade du Domaine Zora (Grappin).", night: true, req: "Grappin" },
+    { id: "sk47", n: 47, region: "Domaine Zora", era: "Adulte", title: "Skulltula #47 — Cascade gelée", desc: "En haut de l'échelle à gauche de la cascade gelée (Grappin).", night: true, req: "Grappin" },
+    { id: "sk48", n: 48, region: "Fontaine Zora", era: "Enfant", title: "Skulltula #48 — Arbre de l'îlot sud-est", desc: "Faites une roulade contre l'arbre sur le petit îlot au sud-est (près du mur fissuré)." },
+    { id: "sk49", n: 49, region: "Fontaine Zora", era: "Enfant", title: "Skulltula #49 — Troncs d'arbres", desc: "Sur le mur au-dessus du tronc d'arbre couché au sud-est (Boomerang).", night: true, req: "Boomerang" },
+    { id: "sk50", n: 50, region: "Fontaine Zora", era: "Adulte", title: "Skulltula #50 — Chemin secret rocher", desc: "Soulevez le rocher d'argent au sud-est avec les Gantelets d'Argent et longez le chemin jusqu'à la Skulltula.", night: true, req: "Gantelets d'Argent" },
+    { id: "sk51", n: 51, region: "Ventre de Jabu-Jabu", era: "Enfant", title: "Skulltula #51 — Liane salle centrale", desc: "Dans la salle aux trous menant au sous-sol, sur la paroi de lianes." },
+    { id: "sk52", n: 52, region: "Ventre de Jabu-Jabu", era: "Enfant", title: "Skulltula #52 — Sous-sol (Mur 1)", desc: "Au sous-sol (après être tombé dans un trou), sur le mur près de l'eau (Boomerang).", req: "Boomerang" },
+    { id: "sk53", n: 53, region: "Ventre de Jabu-Jabu", era: "Enfant", title: "Skulltula #53 — Sous-sol (Mur 2)", desc: "Juste à côté de la #52 au sous-sol (Boomerang).", req: "Boomerang" },
+    { id: "sk54", n: 54, region: "Ventre de Jabu-Jabu", era: "Enfant", title: "Skulltula #54 — Salle avant le boss", desc: "Dans la salle avec la liane menant au boss, grimpez tout en haut sur le mur." },
+    { id: "sk55", n: 55, region: "Lac Hylia", era: "Enfant", title: "Skulltula #55 — Terre meuble du laboratoire", desc: "Lâchez des insectes dans la parcelle de terre meuble à côté du laboratoire." },
+    { id: "sk56", n: 56, region: "Lac Hylia", era: "Enfant", title: "Skulltula #56 — Mur du laboratoire", desc: "Sur le mur arrière du laboratoire (Boomerang).", night: true, req: "Boomerang" },
+    { id: "sk57", n: 57, region: "Lac Hylia", era: "Enfant", title: "Skulltula #57 — Îlot des colonnes", desc: "Sur l'un des deux grands piliers de l'îlot de l'entrée du Temple de l'Eau.", night: true },
+    { id: "sk58", n: 58, region: "Lac Hylia", era: "Adulte", title: "Skulltula #58 — Caisse au fond du labo", desc: "Mettez les Bottes de Plomb et plongez dans le bassin du laboratoire, faites une roulade contre la caisse au fond.", req: "Bottes de Plomb" },
+    { id: "sk59", n: 59, region: "Lac Hylia", era: "Adulte", title: "Skulltula #59 — Sommet de l'arbre mort", desc: "Sur la branche haute du grand arbre mort au-dessus du Temple de l'Eau (Super Grappin).", night: true, req: "Super Grappin" },
+    { id: "sk60", n: 60, region: "Temple de la Forêt", era: "Adulte", title: "Skulltula #60 — Liane d'entrée", desc: "Dès l'entrée du temple, grimpez sur la paroi de lianes à droite." },
+    { id: "sk61", n: 61, region: "Temple de la Forêt", era: "Adulte", title: "Skulltula #61 — Hall principal", desc: "Dans le hall central (ascenseur), sur le mur à droite près du coffre (Grappin)." },
+    { id: "sk62", n: 62, region: "Temple de la Forêt", era: "Adulte", title: "Skulltula #62 — Cour est (Arc)", desc: "Dans la cour extérieure est, tirez une flèche pour la faire tomber puis utilisez le Grappin.", req: "Arc des Fées + Grappin" },
+    { id: "sk63", n: 63, region: "Temple de la Forêt", era: "Adulte", title: "Skulltula #63 — Cour ouest (Arche)", desc: "Dans la cour extérieure ouest, sur le mur au-dessus de l'arche menant aux balcons (Grappin)." },
+    { id: "sk64", n: 64, region: "Temple de la Forêt", era: "Adulte", title: "Skulltula #64 — Sous-sol rotatif", desc: "Dans le sous-sol aux murs rotatifs menant au boss, dans l'une des alcôves fermées." },
+    { id: "sk65", n: 65, region: "Temple du Feu", era: "Adulte", title: "Skulltula #65 — Salle du Chant du Temps", desc: "Dans la salle de lave au rez-de-chaussée, jouez le Chant du Temps pour faire apparaître un bloc et atteindre la grille.", req: "Chant du Temps" },
+    { id: "sk66", n: 66, region: "Temple du Feu", era: "Adulte", title: "Skulltula #66 — Labyrinthe de rochers (Sol)", desc: "Dans le grand labyrinthe aux rochers roulants (2e étage), faites exploser le mur fissuré.", req: "Bombes" },
+    { id: "sk67", n: 67, region: "Temple du Feu", era: "Adulte", title: "Skulltula #67 — Labyrinthe de rochers (Épouvantail)", desc: "Dans le même labyrinthe, jouez le Chant de l'Épouvantail près du mur est, grimpez au Grappin et montez tout en haut.", req: "Chant de l'Épouvantail + Grappin" },
+    { id: "sk68", n: 68, region: "Temple du Feu", era: "Adulte", title: "Skulltula #68 — Salle au-dessus de l'Épouvantail", desc: "Juste après la #67, passez la porte et éliminez la Skulltula sur le mur." },
+    { id: "sk69", n: 69, region: "Temple du Feu", era: "Adulte", title: "Skulltula #69 — Salle du marteau (Mur)", desc: "Dans la salle circulaire avec les ennemis de feu (étage de la Masse des Titans), sur le mur.", req: "Grappin" },
+    { id: "sk70", n: 70, region: "Caverne Polaire", era: "Adulte", title: "Skulltula #70 — Salle de la faux de glace", desc: "Dans la salle avec la faux tournante et les rubis d'argent, sur le mur." },
+    { id: "sk71", n: 71, region: "Caverne Polaire", era: "Adulte", title: "Skulltula #71 — Salle de l'iceberg", desc: "Dans la grande salle avec les blocs de glace poussables, en hauteur sur le mur." },
+    { id: "sk72", n: 72, region: "Caverne Polaire", era: "Adulte", title: "Skulltula #72 — Salle des loups blancs", desc: "Dans la salle menant à la Flamme Bleue (avec le loup blanc), sur le mur." },
+    { id: "sk73", n: 73, region: "Temple de l'Eau", era: "Adulte", title: "Skulltula #73 — Salle sud-est (Pics)", desc: "Au sous-sol sud-est, faites exploser le mur fissuré au fond de l'eau et utilisez le Grappin.", req: "Bombes + Grappin" },
+    { id: "sk74", n: 74, region: "Temple de l'Eau", era: "Adulte", title: "Skulltula #74 — Salle de la tour centrale", desc: "À l'intérieur de la tour centrale, grimpez tout en haut sur le mur (Super Grappin).", req: "Super Grappin" },
+    { id: "sk75", n: 75, region: "Temple de l'Eau", era: "Adulte", title: "Skulltula #75 — Salle des rochers roulants", desc: "Dans la salle souterraine aux rochers qui tombent dans la cascade, sur le mur est.", req: "Super Grappin" },
+    { id: "sk76", n: 76, region: "Temple de l'Eau", era: "Adulte", title: "Skulltula #76 — Rivière souterraine", desc: "Dans le courant souterrain après Link Noir, sur le mur derrière la grille (jouez le Chant du Temps).", req: "Chant du Temps + Super Grappin" },
+    { id: "sk77", n: 77, region: "Temple de l'Eau", era: "Adulte", title: "Skulltula #77 — Salle des plateformes mobiles", desc: "Dans la grande salle ouest aux cascades mobiles, sur le mur nord en hauteur.", req: "Super Grappin" },
+    { id: "sk78", n: 78, region: "Puits de Cocorico", era: "Enfant", title: "Skulltula #78 — Salle centrale (Droite)", desc: "Dans la salle principale, passez la porte verrouillée à droite (Boomerang).", req: "Boomerang" },
+    { id: "sk79", n: 79, region: "Puits de Cocorico", era: "Enfant", title: "Skulltula #79 — Salle centrale (Gauche)", desc: "Dans la salle principale, passez la porte verrouillée à gauche (Boomerang).", req: "Boomerang" },
+    { id: "sk80", n: 80, region: "Puits de Cocorico", era: "Enfant", title: "Skulltula #80 — Salle de la Like-Like", desc: "Dans le sous-sol central, passez la porte avec une Like-Like et éliminez la Skulltula." },
+    { id: "sk81", n: 81, region: "Temple de l'Ombre", era: "Adulte", title: "Skulltula #81 — Salle des faux invisibles", desc: "Dans la salle avec la faux invisible et les ennemis (Monocle de Vérité), derrière une grille.", req: "Monocle de Vérité" },
+    { id: "sk82", n: 82, region: "Temple de l'Ombre", era: "Adulte", title: "Skulltula #82 — Salle des pics tombants", desc: "Dans la grande salle aux plafonds à pics tombants, dans une cellule ouverte.", req: "Super Grappin" },
+    { id: "sk83", n: 83, region: "Temple de l'Ombre", era: "Adulte", title: "Skulltula #83 — Salle du crâne géant", desc: "Derrière le crâne géant enflammé dans la grande salle.", req: "Super Grappin" },
+    { id: "sk84", n: 84, region: "Temple de l'Ombre", era: "Adulte", title: "Skulltula #84 — Embarcadère du navire", desc: "Sur le mur de gauche juste avant de monter sur le navire fantôme (Épouvantail + Super Grappin).", req: "Chant de l'Épouvantail" },
+    { id: "sk85", n: 85, region: "Temple de l'Ombre", era: "Adulte", title: "Skulltula #85 — Salle des trois crânes", desc: "Dans la salle aux trois crânes géants (après le navire), derrière les crânes.", req: "Super Grappin" },
+    { id: "sk86", n: 86, region: "Vallée Gerudo", era: "Enfant", title: "Skulltula #86 — Pont en bois", desc: "Sur la paroi rocheuse à droite du petit pont en bois avant le grand pont.", night: true, req: "Boomerang" },
+    { id: "sk87", n: 87, region: "Vallée Gerudo", era: "Enfant", title: "Skulltula #87 — Terre meuble au fond du canyon", desc: "Sautez avec une poule tout en bas du canyon jusqu'à la parcelle de terre meuble et lâchez des insectes." },
+    { id: "sk88", n: 88, region: "Vallée Gerudo", era: "Adulte", title: "Skulltula #88 — Derrière la tente des charpentiers", desc: "Sur le mur rocheux derrière la tente des charpentiers (Super Grappin).", night: true, req: "Super Grappin" },
+    { id: "sk89", n: 89, region: "Vallée Gerudo", era: "Adulte", title: "Skulltula #89 — Arche de pierre du canyon", desc: "Sur la grande arche rocheuse à gauche du pont (Super Grappin).", night: true, req: "Super Grappin" },
+    { id: "sk90", n: 90, region: "Forteresse Gerudo", era: "Adulte", title: "Skulltula #90 — Mur extérieur du fort", desc: "Sur le mur en hauteur tout au nord de la forteresse (Super Grappin).", night: true, req: "Super Grappin" },
+    { id: "sk91", n: 91, region: "Forteresse Gerudo", era: "Adulte", title: "Skulltula #91 — Cible d'archerie à cheval", desc: "Tout au fond du terrain d'archerie à cheval, sur la cible la plus éloignée (Super Grappin).", night: true, req: "Super Grappin" },
+    { id: "sk92", n: 92, region: "Désert Hanté", era: "Adulte", title: "Skulltula #92 — Abri en pierre", desc: "À l'intérieur de l'abri en pierre à mi-chemin dans la tempête de sable.", req: "Super Grappin" },
+    { id: "sk93", n: 93, region: "Colosse du Désert", era: "Enfant", title: "Skulltula #93 — Terre meuble du temple", desc: "Jouez le Requiem des Esprits enfant, puis lâchez des insectes dans la terre meuble à droite de l'entrée.", req: "Requiem des Esprits" },
+    { id: "sk94", n: 94, region: "Colosse du Désert", era: "Adulte", title: "Skulltula #94 — Palmier de l'oasis", desc: "Sur l'un des palmiers de l'oasis asséchée (Super Grappin).", night: true, req: "Super Grappin" },
+    { id: "sk95", n: 95, region: "Colosse du Désert", era: "Adulte", title: "Skulltula #95 — Rocher du Haricot Magique", desc: "Montez sur le Haricot Magique planté enfant pour atteindre la plateforme rocheuse à l'est.", night: true, req: "Haricot Magique" },
+    { id: "sk96", n: 96, region: "Temple de l'Esprit", era: "Enfant", title: "Skulltula #96 — Grille salle centrale enfant", desc: "Côté enfant, sur la grille au fond de la salle aux interrupteurs (Boomerang).", req: "Boomerang" },
+    { id: "sk97", n: 97, region: "Temple de l'Esprit", era: "Enfant", title: "Skulltula #97 — Mur d'escalade enfant", desc: "Côté enfant, sur le mur d'escalade menant à l'étage (Boomerang).", req: "Boomerang" },
+    { id: "sk98", n: 98, region: "Temple de l'Esprit", era: "Enfant", title: "Skulltula #98 — Salle des Hache-Viande (Bouclier)", desc: "Juste avant de sortir sur la main extérieure pour le Bouclier Miroir, sur le mur derrière la porte.", req: "Boomerang" },
+    { id: "sk99", n: 99, region: "Temple de l'Esprit", era: "Adulte", title: "Skulltula #99 — Salle des rochers roulants", desc: "Côté adulte, dans la salle aux rochers roulants, jouez le Chant du Temps pour atteindre la Skulltula.", req: "Chant du Temps" },
+    { id: "sk100", n: 100, region: "Temple de l'Esprit", era: "Adulte", title: "Skulltula #100 — Salle de la statue géante", desc: "Dans la grande salle de la statue centrale, utilisez le Chant de l'Épouvantail sur la main gauche.", req: "Chant de l'Épouvantail + Super Grappin" }
+  ],
+  hearts: [
+    { id: "hc1", n: 1, region: "Bois Perdus", era: "Enfant", title: "Quart de Cœur #01 — Skull Kid (Chant de Saria)", desc: "Depuis l'entrée, allez à gauche et jouez le Chant de Saria à Skull Kid sur sa souche." },
+    { id: "hc2", n: 2, region: "Bois Perdus", era: "Enfant", title: "Quart de Cœur #02 — Concours d'Ocarina", desc: "Allez à droite, puis à gauche : gagnez le mini-jeu de mémoire à l'Ocarina avec les deux Skull Kids." },
+    { id: "hc3", n: 3, region: "Plaine d'Hyrule", era: "Les deux", title: "Quart de Cœur #03 — Grotte près de l'entrée du Lac", desc: "Faites exploser le rocher isolé au nord-ouest de l'entrée du Lac Hylia (près des barrières), descendez et payez 10 Rubis à la Peste Mojo.", req: "Bombes", verify: "Des sites de fans indiquent qu'un quart de cœur vendu par un vendeur Mojo a été déplacé (près des murs de la Place du Marché, avec un mot de passe appris sur un arbre). Pas rattaché avec certitude à cette entrée." },
+    { id: "hc4", n: 4, region: "Plaine d'Hyrule", era: "Les deux", title: "Quart de Cœur #04 — Grotte aquatique nord-ouest", desc: "Faites exploser l'arbre isolé près de l'angle nord-ouest (proche du chemin vers Gerudo/Ranch), mettez les Bottes de Plomb ou l'Écaille d'Or au fond du bassin.", req: "Bombes + Bottes de Plomb / Écaille d'Or", verify: "Un site de fans indique que le quart de cœur du trou d'eau de la Plaine d'Hyrule a été retiré du remake." },
+    { id: "hc5", n: 5, region: "Place du Marché", era: "Enfant", title: "Quart de Cœur #05 — Chien de Madame Richard", desc: "De nuit, ramenez le petit chien blanc (près du bazar) à Madame Richard dans sa maison de la ruelle arrière." },
+    { id: "hc6", n: 6, region: "Place du Marché", era: "Enfant", title: "Quart de Cœur #06 — Jeu du Coffre au Trésor", desc: "De nuit, entrez dans le Jeu du Coffre au Trésor et utilisez le Monocle de Vérité pour choisir les bons coffres jusqu'au bout.", req: "Monocle de Vérité" },
+    { id: "hc7", n: 7, region: "Place du Marché", era: "Enfant", title: "Quart de Cœur #07 — Bowling Teigneux (1er prix)", desc: "Gagnez une partie au Bowling Teigneux (le Quart de Cœur fait partie des 3 grands prix aléatoires)." },
+    { id: "hc8", n: 8, region: "Ranch Lon Lon", era: "Enfant", title: "Quart de Cœur #08 — Réserve de caisses", desc: "Entrez dans l'abri au fond à gauche du ranch (enclos arrière), poussez les caisses et rampez dans le trou." },
+    { id: "hc9", n: 9, region: "Village Cocorico", era: "Les deux", title: "Quart de Cœur #09 — Enclos de la vache d'Impa", desc: "Enfant : sautez depuis le toit de la tour de guet avec une poule jusqu'au balcon de la maison d'Impa. Adulte : utilisez le Super Grappin sur le toit et laissez-vous tomber." },
+    { id: "hc10", n: 10, region: "Village Cocorico", era: "Adulte", title: "Quart de Cœur #10 — Toit de la Maison des Potions", desc: "Parlez à l'homme assis sur le toit de la boutique de potions (accessible avec le Super Grappin)." },
+    { id: "hc11", n: 11, region: "Cimetière Cocorico", era: "Enfant", title: "Quart de Cœur #11 — Excursion nocturne de Igor", desc: "Entre 18h et 21h, payez 10 Rubis à Igor (Dampe) pour qu'il creuse sur les parcelles de terre meuble jusqu'à déterrer le Quart de Cœur." },
+    { id: "hc12", n: 12, region: "Cimetière Cocorico", era: "Enfant", title: "Quart de Cœur #12 — Tombe du Effroi (Chant du Soleil)", desc: "Tirez une tombe avec une rangée de fleurs devant elle, descendez, tuez le Effroi et jouez le Chant du Soleil pour faire apparaître le coffre.", verify: "Un site de fans indique que le Chant du Soleil n'est plus requis pour le quart de cœur du Cimetière." },
+    { id: "hc13", n: 13, region: "Cimetière Cocorico", era: "Adulte", title: "Quart de Cœur #13 — Course contre Igor (< 1 min)", desc: "Battez le fantôme d'Igor dans sa tombe en moins de 1 minute lors de la 2e course (utilisez les roulades).", req: "Super Grappin" },
+    { id: "hc14", n: 14, region: "Cimetière Cocorico", era: "Adulte", title: "Quart de Cœur #14 — Haricot Magique du Cimetière", desc: "Plantez un Haricot Magique enfant dans la terre meuble à gauche, puis revenez adulte monter sur la feuille jusqu'au sommet.", req: "Haricot Magique" },
+    { id: "hc15", n: 15, region: "Mont du Péril", era: "Les deux", title: "Quart de Cœur #15 — Au-dessus de la Caverne Dodongo", desc: "Enfant : plantez un Haricot Magique devant Dodongo et montez adulte. Ou sautez depuis le Chemin du Péril au-dessus de l'entrée." },
+    { id: "hc16", n: 16, region: "Village Goron", era: "Enfant", title: "Quart de Cœur #16 — Urne géante en rotation", desc: "Allumez toutes les torches de l'étage inférieur pour faire tourner l'urne géante, puis lancez une Bombe dedans depuis l'étage du dessus (attendez le visage heureux).", req: "Bombes" },
+    { id: "hc17", n: 17, region: "Cratère du Péril", era: "Adulte", title: "Quart de Cœur #17 — Alcôve dans la falaise", desc: "Depuis l'entrée haute du Cratère (Mont du Péril), descendez l'échelle sur le mur de la falaise jusqu'à l'alcôve." },
+    { id: "hc18", n: 18, region: "Cratère du Péril", era: "Adulte", title: "Quart de Cœur #18 — Volcan du Haricot Magique", desc: "Plantez un Haricot Magique enfant dans le Cratère (Boléro du Feu), puis montez adulte sur la feuille jusqu'au piton rocheux central.", req: "Boléro du Feu + Haricot Magique" },
+    { id: "hc19", n: 19, region: "Rivière Zora", era: "Les deux", title: "Quart de Cœur #19 — Pilier au milieu de la rivière", desc: "Enfant : prenez la poule à l'entrée et volez vers le pilier plat au milieu de la rivière. Adulte : utilisez le Super Grappin ou les Bottes des Airs." },
+    { id: "hc20", n: 20, region: "Rivière Zora", era: "Les deux", title: "Quart de Cœur #20 — Corniche près du Domaine", desc: "Enfant : sautez avec la poule depuis le haut de la rivière vers la corniche à gauche avant la cascade. Adulte : Bottes des Airs." },
+    { id: "hc21", n: 21, region: "Rivière Zora", era: "Enfant", title: "Quart de Cœur #21 — Grenouilles (Chant des Tempêtes)", desc: "Jouez le Chant des Tempêtes devant les 5 grenouilles sur le tronc d'arbre.", req: "Chant des Tempêtes" },
+    { id: "hc22", n: 22, region: "Rivière Zora", era: "Enfant", title: "Quart de Cœur #22 — Grenouilles (Chœur des mouches)", desc: "Jouez les 5 autres chants non-téléportation aux grenouilles (Berceuse, Épona, Saria, Soleil, Temps) puis réussissez le mini-jeu des mouches." },
+    { id: "hc23", n: 23, region: "Domaine Zora", era: "Enfant", title: "Quart de Cœur #23 — Torches derrière la cascade", desc: "Allumez la torche près du Roi Zora avec un Bâton Mojo, descendez vite allumer les 2 torches au bas de la cascade puis les 2 derrière la cascade." },
+    { id: "hc24", n: 24, region: "Fontaine Zora", era: "Adulte", title: "Quart de Cœur #24 — Icebergs flottants", desc: "Sautez sur les icebergs flottants dans la Fontaine Zora jusqu'au Quart de Cœur." },
+    { id: "hc25", n: 25, region: "Fontaine Zora", era: "Adulte", title: "Quart de Cœur #25 — Fond du lac gelé", desc: "Mettez la Tunique Zora et les Bottes de Plomb, puis plongez tout au fond du bassin sous les icebergs.", req: "Tunique Zora + Bottes de Plomb" },
+    { id: "hc26", n: 26, region: "Caverne Polaire", era: "Adulte", title: "Quart de Cœur #26 — Cristal de glace rouge", desc: "Dans la salle de la faux de glace, récupérez de la Flamme Bleue en bouteille et faites fondre la glace rouge protégeant le Quart de Cœur.", req: "Flamme Bleue", verify: "Un site de fans indique que le quart de cœur de la Caverne Polaire a été retiré du remake." },
+    { id: "hc27", n: 27, region: "Lac Hylia", era: "Enfant", title: "Quart de Cœur #27 — Record de Pêche Enfant", desc: "Attrapez un poisson d'au moins 10 livres à l'étang de pêche et parlez au propriétaire." },
+    { id: "hc28", n: 28, region: "Lac Hylia", era: "Adulte", title: "Quart de Cœur #28 — Toit du Laboratoire", desc: "Plantez un Haricot Magique enfant près du labo, montez adulte sur la feuille jusqu'au toit puis grimpez à l'échelle (ou Épouvantail).", req: "Haricot Magique" },
+    { id: "hc29", n: 29, region: "Lac Hylia", era: "Adulte", title: "Quart de Cœur #29 — Fond du bassin du labo (Écaille d'Or)", desc: "Après avoir obtenu l'Écaille d'Or à la pêche adulte, plongez tout au fond du bassin du laboratoire et parlez au Professeur.", req: "Écaille d'Or" },
+    { id: "hc30", n: 30, region: "Vallée Gerudo", era: "Les deux", title: "Quart de Cœur #30 — Caisse sur le rebord de falaise", desc: "Enfant : volez avec la poule vers la corniche à gauche de la cascade et cassez la caisse. Adulte : utilisez le Super Grappin." },
+    { id: "hc31", n: 31, region: "Vallée Gerudo", era: "Les deux", title: "Quart de Cœur #31 — Derrière la cascade", desc: "Plongez tout en bas du canyon, nagez derrière la cascade et grimpez à l'échelle." },
+    { id: "hc32", n: 32, region: "Forteresse Gerudo", era: "Adulte", title: "Quart de Cœur #32 — Coffre sur le toit du fort", desc: "Montez sur le toit supérieur de la forteresse (via la sortie haute ou l'Épouvantail) pour ouvrir le coffre.", req: "Super Grappin" },
+    { id: "hc33", n: 33, region: "Forteresse Gerudo", era: "Adulte", title: "Quart de Cœur #33 — Archerie à cheval (1000 pts)", desc: "Sur Épona, réussissez au moins 1000 points au stand d'archerie à cheval de la Forteresse Gerudo.", req: "Épona + Arc des Fées" },
+    { id: "hc34", n: 34, region: "Colosse du Désert", era: "Adulte", title: "Quart de Cœur #34 — Arche de pierre (Haricot)", desc: "Plantez un Haricot Magique enfant près de l'entrée du Temple de l'Esprit, montez adulte sur la feuille jusqu'au sommet de l'arche.", req: "Haricot Magique" },
+    { id: "hc35", n: 35, region: "Village Cocorico", era: "Adulte", title: "Quart de Cœur #35 — Moulin de Cocorico", desc: "Adulte, montez au-dessus du Moulin de Cocorico et atteignez la corniche de la plateforme tournante (Grappin depuis le toit voisin).", req: "Grappin" },
+    { id: "hc36", n: 36, region: "Village Cocorico", era: "Les deux", title: "Quart de Cœur #36 — 50 Skulltulas d'Or", desc: "Apportez 50 symboles de Skulltulas d'Or à la Maison des Skulltulas de Cocorico." }
+  ],
+  equipment: [
+    { id: "eq1", n: 1, sec: "Flacons", region: "Village Cocorico", era: "Enfant", title: "Flacon #1 — Poules d'Anju", desc: "Rassemblez les 7 cocottes dispersées dans le Village Cocorico et jetez-les dans l'enclos d'Anju." },
+    { id: "eq2", n: 2, sec: "Flacons", region: "Ranch Lon Lon", era: "Enfant", title: "Flacon #2 — Super Cocottes de Talon", desc: "Dans la maison de Talon, réussissez le mini-jeu consistant à retrouver les 3 Super Cocottes en 30 secondes." },
+    { id: "eq3", n: 3, sec: "Flacons", region: "Lac Hylia", era: "Enfant", title: "Flacon #3 — Message dans une bouteille", desc: "Plongez au fond du Lac Hylia (avec l'Écaille d'Argent) et ramassez la bouteille contenant le message de la Princesse Ruto." },
+    { id: "eq4", n: 4, sec: "Flacons", region: "Plaine d'Hyrule", era: "Adulte", title: "Flacon #4 — 5 Âmes de Big Poe", desc: "Capturez 5 Big Poes à cheval dans la Plaine d'Hyrule (100 points chacun) et vendez-les au chasseur d'âmes dans l'ancienne salle des gardes : dans le remake, le flacon arrive à 500 points." },
+    { id: "eq47", n: 5, sec: "Flacons", region: "Place du Marché", era: "Les deux", title: "Flacon #5 — Insecte de la Boutique de Potions (nouveau)", desc: "À la Boutique de Potions de la Place du Marché, acceptez d'attraper l'insecte échappé et rapportez-le au vendeur : il vous donne un flacon contenant une Potion Rouge.", verify: "L'époque (enfant ou adulte) n'est pas précisée par les sources." },
+    { id: "eq5", n: 1, sec: "Chants", region: "Château d'Hyrule", era: "Enfant", title: "Chant #1 — Berceuse de Zelda", desc: "Apprise par Impa dans la cour du Château d'Hyrule après avoir rencontré la Princesse Zelda." },
+    { id: "eq6", n: 2, sec: "Chants", region: "Ranch Lon Lon", era: "Enfant", title: "Chant #2 — Chant d'Épona", desc: "Parlez à Malon au centre de l'enclos du Ranch Lon Lon en sortant l'Ocarina." },
+    { id: "eq7", n: 3, sec: "Chants", region: "Bosquet Sacré", era: "Enfant", title: "Chant #3 — Chant de Saria", desc: "Appris par Saria au fond du Bosquet Sacré (après avoir montré la Lettre de Zelda à Cocorico)." },
+    { id: "eq8", n: 4, sec: "Chants", region: "Cimetière Cocorico", era: "Enfant", title: "Chant #4 — Chant du Soleil", desc: "Dans la Tombe Royale au fond du cimetière (jouez la Berceuse de Zelda devant la porte), lisez l'inscription au fond." },
+    { id: "eq9", n: 5, sec: "Chants", region: "Place du Marché", era: "Enfant", title: "Chant #5 — Chant du Temps", desc: "Obtenu automatiquement en ramassant l'Ocarina du Temps dans les douves après avoir réuni les 3 Pierres Ancestrales." },
+    { id: "eq10", n: 6, sec: "Chants", region: "Village Cocorico", era: "Adulte", title: "Chant #6 — Chant des Tempêtes", desc: "Dans le moulin de Cocorico, sortez l'Ocarina devant l'homme à la boîte à musique (permet ensuite d'entrer dans le Puits enfant)." },
+    { id: "eq11", n: 7, sec: "Chants", region: "Bosquet Sacré", era: "Adulte", title: "Chant #7 — Menuet de la Forêt", desc: "Appris par Sheik devant l'entrée du Temple de la Forêt." },
+    { id: "eq12", n: 8, sec: "Chants", region: "Cratère du Péril", era: "Adulte", title: "Chant #8 — Boléro du Feu", desc: "Appris par Sheik devant l'entrée du Temple du Feu (avec la Tunique Goron)." },
+    { id: "eq13", n: 9, sec: "Chants", region: "Caverne Polaire", era: "Adulte", title: "Chant #9 — Sérénade de l'Eau", desc: "Apprise par Sheik après avoir obtenu les Bottes de Plomb au fond de la Caverne Polaire." },
+    { id: "eq14", n: 10, sec: "Chants", region: "Colosse du Désert", era: "Adulte", title: "Chant #10 — Requiem des Esprits", desc: "Appris par Sheik en sortant du Temple de l'Esprit la première fois." },
+    { id: "eq15", n: 11, sec: "Chants", region: "Village Cocorico", era: "Adulte", title: "Chant #11 — Nocturne de l'Ombre", desc: "Appris par Sheik à Cocorico après avoir terminé les Temples de la Forêt, du Feu et de l'Eau." },
+    { id: "eq16", n: 12, sec: "Chants", region: "Temple du Temps", era: "Adulte", title: "Chant #12 — Prélude de la Lumière", desc: "Appris par Sheik au Temple du Temps après avoir terminé le Temple de la Forêt." },
+    { id: "eq48", n: 13, sec: "Chants", region: "Lac Hylia", era: "Les deux", title: "Chant #13 — Chant de l'Épouvantail", desc: "Composez une mélodie de 8 notes de votre choix pour l'épouvantail Pierre (Bonooru).", verify: "Treizième mélodie signalée par un site de fans ; le lieu et les étapes exacts du remake ne sont pas confirmés." },
+    { id: "eq17", n: 1, sec: "Grandes Fées", region: "Mont du Péril", era: "Enfant", title: "Grande Fée #1 — Feu de Din", desc: "Au sommet du Mont du Péril, faites exploser le mur fissuré et jouez la Berceuse de Zelda.", verify: "Dans le remake, le Feu de Din et l'Attaque Tourbillon améliorée ont changé de fontaine (Zelda Wiki, relayé par un site de fans). La fontaine qui donne maintenant la Jauge de Magie n'est pas confirmée." },
+    { id: "eq18", n: 2, sec: "Grandes Fées", region: "Château d'Hyrule", era: "Enfant", title: "Grande Fée #2 — Attaque Tourbillon améliorée", desc: "Sur le chemin du Château d'Hyrule (après la grille), faites exploser le rocher au bout du cul-de-sac.", verify: "Échangée avec le Feu de Din dans le remake (voir Grande Fée #1)." },
+    { id: "eq19", n: 3, sec: "Grandes Fées", region: "Fontaine Zora", era: "Enfant", title: "Grande Fée #3 — Vent de Farore", desc: "Au sud-est de la Fontaine Zora, faites exploser le mur fissuré." },
+    { id: "eq20", n: 4, sec: "Grandes Fées", region: "Cratère du Péril", era: "Adulte", title: "Grande Fée #4 — Double Jauge de Magie", desc: "Dans le Cratère du Péril, brisez les rochers rouges près de l'entrée avec la Masse des Titans." },
+    { id: "eq21", n: 5, sec: "Grandes Fées", region: "Colosse du Désert", era: "Adulte", title: "Grande Fée #5 — Amour de Nayru", desc: "Faites exploser le mur fissuré entre les deux palmiers de l'oasis asséchée." },
+    { id: "eq22", n: 6, sec: "Grandes Fées", region: "Château de Ganon", era: "Adulte", title: "Grande Fée #6 — Défense Doublée (Cœurs dorés)", desc: "À l'extérieur du Château de Ganon, soulevez le pilier noir avec les Gantelets d'Or." },
+    { id: "eq23", n: 1, sec: "Améliorations", region: "Village Cocorico", era: "Les deux", title: "Amélioration #1 — Bourse d'Adulte (500 Rubis)", desc: "Apportez 10 symboles de Skulltulas d'Or à la Maison des Skulltulas de Cocorico." },
+    { id: "eq24", n: 2, sec: "Améliorations", region: "Village Cocorico", era: "Les deux", title: "Amélioration #2 — Écho-Gemme", desc: "Apportez 20 symboles de Skulltulas d'Or à la Maison des Skulltulas de Cocorico. L'Écho-Gemme remplace la Pierre de Souffrance : équipée, elle réagit par la lumière et le son quand une Skulltula d'Or est proche." },
+    { id: "eq25", n: 3, sec: "Améliorations", region: "Village Cocorico", era: "Les deux", title: "Amélioration #3 — Bourse de Géant (1 000 Rubis)", desc: "Apportez 30 symboles de Skulltulas d'Or à la Maison des Skulltulas de Cocorico." },
+    { id: "eq26", n: 4, sec: "Améliorations", region: "Village Cocorico", era: "Les deux", title: "Amélioration #4 — Missiles Teigneux (x20)", desc: "Apportez 40 symboles de Skulltulas d'Or à la Maison des Skulltulas de Cocorico.", verify: "Une seule source consultée donne 20 missiles (10 dans le jeu d'origine)." },
+    { id: "eq28", n: 5, sec: "Améliorations", region: "Bois Perdus", era: "Enfant", title: "Amélioration #5 — Sac de Graines Mojo (40)", desc: "Dans les Bois Perdus (à droite depuis l'entrée), tirez 3 fois 100 points sur la cible suspendue." },
+    { id: "eq29", n: 6, sec: "Améliorations", region: "Place du Marché", era: "Enfant", title: "Amélioration #6 — Sac de Graines Mojo (50)", desc: "Réussissez un sans-faute au Jeu d'Adresse (tir sur rubis) de la Place du Marché." },
+    { id: "eq30", n: 7, sec: "Améliorations", region: "Village Goron", era: "Enfant", title: "Amélioration #7 — Gros Sac de Bombes (30)", desc: "Arrêtez le Goron qui roule à toute vitesse à l'étage intermédiaire avec une Bombe." },
+    { id: "eq31", n: 8, sec: "Améliorations", region: "Place du Marché", era: "Enfant", title: "Amélioration #8 — Gros Sac de Bombes (40)", desc: "Gagnez le grand prix au Bowling Teigneux (le sac fait partie des 3 prix aléatoires)." },
+    { id: "eq32", n: 9, sec: "Améliorations", region: "Village Cocorico", era: "Adulte", title: "Amélioration #9 — Grand Carquois (40 Flèches)", desc: "Réussissez un sans-faute au Jeu d'Adresse du Village Cocorico." },
+    { id: "eq33", n: 10, sec: "Améliorations", region: "Forteresse Gerudo", era: "Adulte", title: "Amélioration #10 — Très Grand Carquois (50 Flèches)", desc: "Obtenez au moins 1500 points au stand d'archerie à cheval de la Forteresse Gerudo." },
+    { id: "eq34", n: 1, sec: "Équipement", region: "Domaine Zora", era: "Enfant", title: "Équipement #1 — Écaille d'Argent", desc: "Réussissez le mini-jeu de plongée en haut de la cascade du Domaine Zora." },
+    { id: "eq35", n: 2, sec: "Équipement", region: "Lac Hylia", era: "Adulte", title: "Équipement #2 — Écaille d'Or", desc: "Attrapez un poisson d'au moins 15 livres (ou le Loche d'Hyrule) à l'étang de pêche adulte." },
+    { id: "eq36", n: 3, sec: "Équipement", region: "Village Goron", era: "Adulte", title: "Équipement #3 — Tunique Goron", desc: "Arrêtez le petit Goron qui roule (Link) avec une Bombe dans le Village Goron." },
+    { id: "eq37", n: 4, sec: "Équipement", region: "Domaine Zora", era: "Adulte", title: "Équipement #4 — Tunique Zora", desc: "Dégelez le Roi Zora avec une Flamme Bleue (Caverne Polaire)." },
+    { id: "eq38", n: 5, sec: "Équipement", region: "Caverne Polaire", era: "Adulte", title: "Équipement #5 — Bottes de Plomb", desc: "Dans le grand coffre au fond de la Caverne Polaire." },
+    { id: "eq39", n: 6, sec: "Équipement", region: "Temple de l'Ombre", era: "Adulte", title: "Équipement #6 — Bottes des Airs", desc: "Dans le grand coffre après avoir battu le mini-boss (Dead Hand) du Temple de l'Ombre." },
+    { id: "eq40", n: 7, sec: "Équipement", region: "Puits de Cocorico", era: "Enfant", title: "Équipement #7 — Monocle de Vérité", desc: "Au fond du Puits de Cocorico après avoir battu Dead Hand." },
+    { id: "eq41", n: 8, sec: "Équipement", region: "Temple de l'Esprit", era: "Adulte", title: "Équipement #8 — Bouclier Miroir", desc: "Dans le grand coffre sur la main extérieure gauche du Colosse (via le Temple de l'Esprit)." },
+    { id: "eq42", n: 9, sec: "Équipement", region: "Temple de l'Esprit", era: "Adulte", title: "Équipement #9 — Gantelets d'Argent", desc: "Dans le grand coffre sur la main extérieure droite du Colosse (via la partie enfant du Temple de l'Esprit)." },
+    { id: "eq43", n: 10, sec: "Équipement", region: "Château de Ganon", era: "Adulte", title: "Équipement #10 — Gantelets d'Or", desc: "Dans le grand coffre de la salle de l'Ombre à l'intérieur du Château de Ganon." },
+    { id: "eq44", n: 1, sec: "Flèches", region: "Lac Hylia", era: "Adulte", title: "Flèches magiques #1 — Feu", desc: "Après le Temple de l'Eau, montez sur l'îlot des deux piliers au lever du jour et tirez une flèche directement dans le soleil." },
+    { id: "eq45", n: 2, sec: "Flèches", region: "Forteresse Gerudo", era: "Adulte", title: "Flèches magiques #2 — Glace", desc: "Terminez le Gymnase Gerudo (récupérez toutes les clés et ouvrez la porte centrale)." },
+    { id: "eq46", n: 3, sec: "Flèches", region: "Temple du Temps", era: "Adulte", title: "Flèches magiques #3 — Lumière", desc: "Offertes par Zelda au Temple du Temps après avoir éveillé les 6 Sages." }
+  ],
+  foes: [
+    { id: "fo1", n: 1, region: "Lac Hylia", era: "Adulte", title: "Épreuve #1 — Pierres Ancestrales", desc: "Accès au Hall : adulte, allongez-vous sur le lit vert lumineux dans la maison en ruine à côté du laboratoire du Lac Hylia. Statue de pierre : enchaînez Gohma, le Roi Dodongo et Barinade.", verify: "Noms français non officiels (traduits de l'anglais). Les sources ne détaillent pas de récompense par épreuve." },
+    { id: "fo2", n: 2, region: "Lac Hylia", era: "Adulte", title: "Épreuve #2 — Cinq Sages", desc: "Statue d'argent : enchaînez le Fantôme de Ganon, Volvagia, Morpha, Bongo Bongo et Twinrova.", verify: "Noms français non officiels (traduits de l'anglais). Les sources ne détaillent pas de récompense par épreuve." },
+    { id: "fo3", n: 3, region: "Lac Hylia", era: "Adulte", title: "Épreuve #3 — Héros du Temps", desc: "Statue d'or : les huit boss précédents à la suite, puis Ganondorf et Ganon.", verify: "Noms français non officiels (traduits de l'anglais). Les sources ne détaillent pas de récompense par épreuve." }
+  ]
+};
+
+const TABS = [
+  { id: "biggoron", label: "Épée de Biggoron", icon: "ic-sword" },
+  { id: "masks", label: "Quête des Masques", icon: "ic-theater" },
+  { id: "skulltulas", label: "Skulltulas d'Or (100)", icon: "ic-bug" },
+  { id: "hearts", label: "Quarts de Cœur (36)", icon: "ic-heart" },
+  { id: "equipment", label: "Équipement & Chants", icon: "ic-music" },
+  { id: "foes", label: "Hall of Fallen Foes", icon: "ic-trophy" }
+];
+
+const SECTION_ORDER = ["Flacons","Chants","Grandes Fées","Améliorations","Équipement","Flèches"];
+
+const TAB_NOTES = {
+  skulltulas: "Les 100 Skulltulas viennent du jeu d'origine : le remake en déplace certaines et aucune liste complète du remake n'existe dans les sources consultées. Exemple signalé par un guide : à Cocorico, derrière la maison la plus au sud (de nuit, grappin sur les lianes), une Skulltula d'Or est apparue.",
+  hearts: "Total inchangé (36), mais d'après des sites de fans le remake en retire 2 (trou d'eau de la Plaine d'Hyrule, Caverne Polaire) et en ajoute 2 (coffre déverrouillé en Plaine d'Hyrule, vendeur Mojo au Cratère du Péril). Les entrées concernées sont marquées « À vérifier ».",
+  equipment: "Mis à jour pour le remake d'après des sites de fans (pas Nintendo) : bourses 200 / 500 / 1 000, Écho-Gemme, 5e flacon, Big Poes à 5, Feu de Din et Attaque Tourbillon échangés. Les entrées « À vérifier » sont incertaines.",
+  foes: "Nouveauté du remake. Terminer les trois épreuves décore la salle (tapis et bannières verts) ; aucune récompense précise n'est confirmée par les sources consultées."
+};
+
+let activeTab = "skulltulas";
+let selectedRegion = "";
+let completed = {};
+let celebratedTabs = {};
+let timers = {};
+let expanded = {};
+let notes = {};
+let eraFilter = "all";
+let undoSnap = null;
+let undoTimer = null;
+let wakeLock = null;
+
+function showError(msg) {
+  document.getElementById("errorText").textContent = msg;
+  document.getElementById("errorBanner").classList.add("show");
+}
+function hideError() {
+  document.getElementById("errorBanner").classList.remove("show");
+}
+
+function loadState() {
+  try {
+    const rawSave = localStorage.getItem("oot_sw2_save");
+    const rawCel = localStorage.getItem("oot_sw2_celebrated");
+    const parsedSave = rawSave ? JSON.parse(rawSave) : {};
+    const parsedCel = rawCel ? JSON.parse(rawCel) : {};
+    if (typeof parsedSave !== "object" || parsedSave === null || Array.isArray(parsedSave)) {
+      throw new Error("Format de sauvegarde invalide");
+    }
+    completed = parsedSave;
+    celebratedTabs = (typeof parsedCel === "object" && parsedCel !== null) ? parsedCel : {};
+    const rawNotes = localStorage.getItem("oot_sw2_notes");
+    notes = rawNotes ? cleanNotes(JSON.parse(rawNotes)) : {};
+  } catch (e) {
+    completed = {};
+    celebratedTabs = {};
+    notes = {};
+    showError("La sauvegarde locale était illisible et a été réinitialisée ; importez un fichier JSON si vous en avez un.");
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem("oot_sw2_save", JSON.stringify(completed));
+    localStorage.setItem("oot_sw2_celebrated", JSON.stringify(celebratedTabs));
+    localStorage.setItem("oot_sw2_notes", JSON.stringify(cleanNotes(notes)));
+  } catch (e) {
+    showError("Impossible d'enregistrer dans le navigateur (stockage plein ou bloqué) ; exportez votre sauvegarde JSON pour ne rien perdre.");
+  }
+}
+
+function setTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  try {
+    localStorage.setItem("oot_100_theme", theme);
+  } catch (e) {}
+  const THEME_ICONS = { system: "#ic-theme-auto", dark: "#ic-theme-moon", light: "#ic-theme-sun" };
+  const THEME_NAMES = { system: "Système", dark: "Sombre", light: "Clair" };
+  const THEME_LABELS = { system: "Thème : Système (suivant → Sombre)", dark: "Thème : Sombre (suivant → Clair)", light: "Thème : Clair (suivant → Système)" };
+  const useEl = document.getElementById("themeCycleIcon");
+  if (useEl) useEl.setAttribute("href", THEME_ICONS[theme] || "#ic-theme-auto");
+  const lblEl = document.getElementById("themeCycleLabel");
+  if (lblEl) lblEl.textContent = THEME_NAMES[theme] || "Système";
+  const btn = document.getElementById("themeCycleBtn");
+  if (btn) btn.setAttribute("aria-label", THEME_LABELS[theme] || "Changer de thème");
+}
+
+const THEME_CYCLE = ["system", "dark", "light"];
+function cycleTheme() {
+  const current = document.documentElement.getAttribute("data-theme") || "system";
+  const normalized = THEME_CYCLE.includes(current) ? current : "system";
+  setTheme(THEME_CYCLE[(THEME_CYCLE.indexOf(normalized) + 1) % THEME_CYCLE.length]);
+}
+
+function initTheme() {
+  let saved = "system";
+  try {
+    saved = localStorage.getItem("oot_100_theme") || "system";
+  } catch (e) {}
+  setTheme(saved);
+}
+
+function updateParisClock() {
+  const el = document.getElementById("parisClock");
+  if (!el) return;
+  try {
+    const fmt = new Intl.DateTimeFormat("fr-FR", {
+      timeZone: "Europe/Paris",
+      dateStyle: "short",
+      timeStyle: "medium"
+    });
+    el.textContent = fmt.format(new Date());
+  } catch (e) {
+    el.textContent = new Date().toLocaleString("fr-FR");
+  }
+}
+
+
+function initFairies() {
+  const container = document.getElementById("fairies");
+  for (let i = 0; i < 14; i++) {
+    const f = document.createElement("div");
+    f.className = "fairy";
+    f.style.left = Math.random() * 100 + "vw";
+    f.style.animationDuration = (15 + Math.random() * 16) + "s";
+    f.style.animationDelay = (-Math.random() * 20) + "s";
+    container.appendChild(f);
+  }
+}
+
+function playFanfare() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const notes = [523.25, 554.37, 587.33, 622.25];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      const start = ctx.currentTime + idx * 0.14;
+      const dur = idx === 3 ? 0.55 : 0.13;
+      gain.gain.setValueAtTime(0.16, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur);
+    });
+  } catch (e) {}
+}
+
+function toggleItem(id, tabId) {
+  if (completed[id]) {
+    delete completed[id];
+  } else {
+    completed[id] = true;
+  }
+  saveState();
+  checkTabCompletion(tabId);
+  updateDashboard();
+
+  // Mise à jour incrémentale : pas de rebuild complet du DOM à chaque clic.
+  const hideDoneEl = document.getElementById("hideCompleted");
+  const item = DATA[tabId] && DATA[tabId].find(i => i.id === id);
+  if (hideDoneEl && hideDoneEl.checked) {
+    renderContent(); // filtre "cacher les terminés" actif : liste à rafraîchir
+  } else if (item) {
+    updateItemCard(item);
+  } else {
+    renderContent();
+  }
+}
+
+function updateItemCard(item) {
+  const card = document.getElementById("card-" + item.id);
+  if (!card) return;
+  const isChecked = !!completed[item.id];
+  card.className = "item-card" + (isChecked ? " checked" : "");
+  const cb = card.querySelector(".item-check");
+  if (cb) cb.checked = isChecked;
+  const badges = card.querySelector(".badges");
+  if (badges) badges.innerHTML = getBadgesHtml(item);
+  updateRegionStats();
+}
+
+function checkTabCompletion(tabId) {
+  if (!DATA[tabId]) return;
+  const list = DATA[tabId];
+  const doneCount = list.filter(i => completed[i.id]).length;
+  if (doneCount === list.length && !celebratedTabs[tabId]) {
+    celebratedTabs[tabId] = true;
+    saveState();
+    const tabObj = TABS.find(t => t.id === tabId);
+    document.getElementById("modalTitle").textContent = tabObj.label + " — 100 % !";
+    document.getElementById("modalDesc").textContent = `Vous avez complété les ${list.length} éléments de cette catégorie.`;
+    document.getElementById("celebrationModal").classList.add("show");
+    playFanfare();
+  } else if (doneCount < list.length && celebratedTabs[tabId]) {
+    delete celebratedTabs[tabId];
+    saveState();
+  }
+}
+
+function closeModal() {
+  document.getElementById("celebrationModal").classList.remove("show");
+}
+
+function getAllItems() {
+  const all = [];
+  for (const [tabId, list] of Object.entries(DATA)) {
+    list.forEach(item => all.push({ ...item, tabId }));
+  }
+  return all;
+}
+
+function updateDashboard() {
+  const all = getAllItems();
+  const total = all.length;
+  const done = all.filter(i => completed[i.id]).length;
+  const pct = total ? Math.round((done / total) * 1000) / 10 : 0;
+
+  document.getElementById("globalPct").textContent = pct + "%";
+  document.getElementById("globalCount").textContent = `${done} / ${total} éléments complétés`;
+  document.getElementById("globalBar").style.width = pct + "%";
+  document.getElementById("globalBarWrap").setAttribute("aria-valuenow", Math.round(pct));
+
+  const countTab = id => DATA[id].filter(i => completed[i.id]).length;
+  document.getElementById("statSkulls").textContent = `${countTab("skulltulas")} / ${DATA.skulltulas.length}`;
+  document.getElementById("statHearts").textContent = `${countTab("hearts")} / ${DATA.hearts.length}`;
+  document.getElementById("statEquip").textContent = `${countTab("equipment")} / ${DATA.equipment.length}`;
+  document.getElementById("statBiggoron").textContent = `${countTab("biggoron")} / ${DATA.biggoron.length}`;
+  document.getElementById("statMasks").textContent = `${countTab("masks")} / ${DATA.masks.length}`;
+  document.getElementById("statFoes").textContent = `${countTab("foes")} / ${DATA.foes.length}`;
+  updateActiveStatCard();
+}
+
+function updateActiveStatCard() {
+  ["skulltulas", "hearts", "equipment", "biggoron", "masks", "foes"].forEach(id => {
+    const el = document.getElementById("card-tab-" + id);
+    if (el) el.setAttribute("aria-pressed", String(activeTab === id));
+  });
+}
+
+function switchTab(tabId) {
+  activeTab = tabId;
+  selectedRegion = "";
+  updateActiveStatCard();
+  renderContent();
+}
+
+function onRegionSelectChange(reg) {
+  selectedRegion = reg || "";
+  renderContent();
+}
+
+function clearRegionFilter() {
+  selectedRegion = "";
+  const sel = document.getElementById("regionSelect");
+  if (sel) sel.value = "";
+  renderContent();
+}
+
+function normalize(str) {
+  return (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function formatSec(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function startTimer(id, duration) {
+  stopTimer(id);
+  timers[id] = { remaining: duration, interval: null };
+  updateTimerUI(id);
+  timers[id].interval = setInterval(() => {
+    timers[id].remaining--;
+    updateTimerUI(id);
+    if (timers[id].remaining <= 0) {
+      stopTimer(id);
+      playFanfare();
+      showError("Temps écoulé pour cette étape chronométrée ; relancez le chrono pour réessayer.");
+    }
+  }, 1000);
+}
+
+function stopTimer(id) {
+  if (timers[id] && timers[id].interval) {
+    clearInterval(timers[id].interval);
+  }
+  delete timers[id];
+}
+
+function resetTimer(id, duration) {
+  stopTimer(id);
+  const el = document.getElementById("timer-" + id);
+  if (el) el.textContent = formatSec(duration);
+}
+
+function updateTimerUI(id) {
+  const el = document.getElementById("timer-" + id);
+  if (el && timers[id]) {
+    el.textContent = formatSec(Math.max(0, timers[id].remaining));
+  }
+}
+
+function getBadgesHtml(item) {
+  const isChecked = !!completed[item.id];
+  const eraClass = item.era === "Enfant" ? "badge-child" : (item.era === "Adulte" ? "badge-adult" : "badge-both");
+  let html = isChecked ? `<span class="badge badge-done"><svg class="icon"><use href="#ic-check"/></svg> Obtenu</span>` : "";
+  html += `<span class="badge ${eraClass}">Link ${item.era}</span>`;
+  html += `<span class="badge badge-region"><svg class="icon"><use href="#ic-pin"/></svg> ${item.region}</span>`;
+  if (item.night) html += `<span class="badge badge-night"><svg class="icon"><use href="#ic-night"/></svg> Nuit</span>`;
+  if (item.timed) html += `<span class="badge badge-timed"><svg class="icon"><use href="#ic-timer"/></svg> Chrono ${item.timed / 60} min</span>`;
+  if (item.req) html += `<span class="badge badge-req"><svg class="icon"><use href="#ic-key"/></svg> ${item.req}</span>`;
+  if (item.verify) html += `<span class="badge badge-verify">À vérifier</span>`;
+  if (notes[item.id]) html += `<span class="badge badge-note">Note</span>`;
+  return html;
+}
+
+function sortData() {
+  const secIdx = it => (it.sec ? Math.max(0, SECTION_ORDER.indexOf(it.sec)) : 0);
+  for (const list of Object.values(DATA)) {
+    list.sort((a, b) => secIdx(a) - secIdx(b) || a.n - b.n);
+  }
+}
+
+function toggleDesc(id) {
+  expanded[id] = !expanded[id];
+  const card = document.getElementById("card-" + id);
+  if (!card) return;
+  const btn = card.querySelector(".desc-toggle");
+  const desc = card.querySelector(".item-desc");
+  if (btn) {
+    btn.setAttribute("aria-expanded", String(!!expanded[id]));
+    const lbl = btn.querySelector(".desc-toggle-label");
+    if (lbl) lbl.textContent = expanded[id] ? "Masquer la description" : "Afficher la description";
+  }
+  if (desc) desc.hidden = !expanded[id];
+}
+
+function refreshRegionBatch() {
+  const batchEl = document.getElementById("regionBatch");
+  if (!batchEl) return;
+  if (!selectedRegion) {
+    batchEl.style.display = "none";
+    return;
+  }
+  const all = DATA[activeTab].filter(i => i.region === selectedRegion);
+  const done = all.filter(i => completed[i.id]).length;
+  document.getElementById("regionBatchCount").textContent = `${done} / ${all.length}`;
+  batchEl.style.display = "inline-flex";
+}
+
+function updateRegionStats() {
+  const selectEl = document.getElementById("regionSelect");
+  if (selectEl) {
+    selectEl.querySelectorAll("option").forEach(opt => {
+      if (!opt.value) return;
+      const regList = DATA[activeTab].filter(i => i.region === opt.value);
+      if (!regList.length) return;
+      const doneCnt = regList.filter(i => completed[i.id]).length;
+      opt.textContent = `${opt.value} (${doneCnt}/${regList.length})`;
+    });
+  }
+  refreshRegionBatch();
+  refreshNext();
+  SECTION_ORDER.forEach((sec, idx) => {
+    const section = document.getElementById("sec-" + idx);
+    if (!section) return;
+    const all = DATA[activeTab].filter(i => i.sec === sec);
+    const done = all.filter(i => completed[i.id]).length;
+    const pct = all.length ? Math.round((done / all.length) * 100) : 0;
+    const fill = section.querySelector(".region-mini-fill");
+    if (fill) fill.style.width = pct + "%";
+    const cnt = section.querySelector(".region-count");
+    if (cnt) cnt.textContent = `${done} / ${all.length}`;
+  });
+}
+
+function batchSelectedRegion(state) {
+  if (selectedRegion) toggleRegionBatch(activeTab, selectedRegion, state);
+}
+
+function buildCard(item) {
+  const isChecked = !!completed[item.id];
+  const isOpen = !!expanded[item.id];
+  const card = document.createElement("article");
+  card.className = "item-card" + (isChecked ? " checked" : "");
+  card.id = "card-" + item.id;
+
+  let timerHtml = "";
+  if (item.timed) {
+    const cur = timers[item.id] ? timers[item.id].remaining : item.timed;
+    timerHtml = `
+      <div class="timer-box">
+        <span class="timer-display" id="timer-${item.id}">${formatSec(cur)}</span>
+        <div class="timer-btns">
+          <button type="button" class="timer-btn" onclick="startTimer('${item.id}', ${item.timed})"><svg class="icon"><use href="#ic-play"/></svg> Lancer</button>
+          <button type="button" class="timer-btn" onclick="resetTimer('${item.id}', ${item.timed})"><svg class="icon"><use href="#ic-refresh"/></svg> Reset</button>
+        </div>
+      </div>
+    `;
+  }
+  const verifyHtml = item.verify ? `<p class="verify-note">À vérifier : ${item.verify}</p>` : "";
+
+  card.innerHTML = `
+    <label class="check-touch" aria-label="Valider ${item.title}">
+      <input type="checkbox" class="item-check" ${isChecked ? "checked" : ""} onchange="toggleItem('${item.id}', '${activeTab}')">
+    </label>
+    <div class="item-body">
+      <div class="item-title">${item.title}</div>
+      <div class="badges">${getBadgesHtml(item)}</div>
+      <button type="button" class="desc-toggle" aria-expanded="${isOpen}" aria-controls="desc-${item.id}" onclick="toggleDesc('${item.id}')">
+        <svg class="icon"><use href="#ic-expand"/></svg>
+        <span class="desc-toggle-label">${isOpen ? "Masquer la description" : "Afficher la description"}</span>
+      </button>
+      <div class="item-desc" id="desc-${item.id}"${isOpen ? "" : " hidden"}>
+        <div>${item.desc}${verifyHtml}</div>
+        <label class="note-label" for="note-${item.id}">Ma note</label>
+        <textarea class="note-field" id="note-${item.id}" rows="2" maxlength="1000" placeholder="Une astuce, un rappel…"></textarea>
+      </div>
+      ${timerHtml}
+    </div>
+  `;
+  const ta = card.querySelector(".note-field");
+  if (ta) {
+    ta.value = notes[item.id] || "";
+    ta.addEventListener("input", () => setNote(item.id, ta.value));
+  }
+  return card;
+}
+
+function renderContent() {
+  const main = document.getElementById("mainContent");
+  const selectEl = document.getElementById("regionSelect");
+  const clearBtn = document.getElementById("clearRegionBtn");
+  const noteEl = document.getElementById("tabNote");
+
+  const tabItems = DATA[activeTab];
+  const regionsInTab = [];
+  const seenReg = new Set();
+  tabItems.forEach(i => {
+    if (!seenReg.has(i.region)) {
+      seenReg.add(i.region);
+      regionsInTab.push(i.region);
+    }
+  });
+  if (selectedRegion && !seenReg.has(selectedRegion)) {
+    selectedRegion = "";
+  }
+
+  if (selectEl) {
+    selectEl.innerHTML = `<option value="">Tous les lieux (${tabItems.length})</option>`;
+    regionsInTab.forEach(reg => {
+      const regList = tabItems.filter(i => i.region === reg);
+      const doneCnt = regList.filter(i => completed[i.id]).length;
+      const opt = document.createElement("option");
+      opt.value = reg;
+      opt.textContent = `${reg} (${doneCnt}/${regList.length})`;
+      opt.selected = (reg === selectedRegion);
+      selectEl.appendChild(opt);
+    });
+  }
+  if (clearBtn) {
+    clearBtn.style.display = selectedRegion ? "inline-flex" : "none";
+  }
+  refreshRegionBatch();
+  refreshNext();
+
+  if (noteEl) {
+    const note = TAB_NOTES[activeTab];
+    noteEl.textContent = note || "";
+    noteEl.hidden = !note;
+  }
+
+  const query = normalize(document.getElementById("searchInput").value.trim());
+  const hideDone = document.getElementById("hideCompleted").checked;
+
+  const items = tabItems.filter(item => {
+    if (selectedRegion && item.region !== selectedRegion) return false;
+    if (!eraAllows(item)) return false;
+    if (hideDone && completed[item.id]) return false;
+    if (query) {
+      const hay = normalize(item.title + " " + item.desc + " " + item.region + " " + (item.sec || "") + " " + (item.req || "") + " " + (notes[item.id] || ""));
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+
+  if (items.length === 0) {
+    main.innerHTML = `<div class="empty-state">Aucun élément ne correspond aux filtres actuels.</div>`;
+    return;
+  }
+
+  // Ordre = numérotation de chaque objet. Seul l'onglet Équipement est découpé en sections numérotées.
+  const sectioned = tabItems.some(i => i.sec);
+  const groups = [];
+  if (sectioned) {
+    SECTION_ORDER.forEach((sec, idx) => {
+      const list = items.filter(i => i.sec === sec);
+      if (list.length) groups.push({ sec, idx, list });
+    });
+  } else {
+    groups.push({ sec: "", idx: -1, list: items });
+  }
+
+  main.innerHTML = "";
+  groups.forEach(g => {
+    const section = document.createElement("section");
+    section.className = "region-group";
+
+    if (g.sec) {
+      section.id = "sec-" + g.idx;
+      const allInSec = tabItems.filter(i => i.sec === g.sec);
+      const doneInSec = allInSec.filter(i => completed[i.id]).length;
+      const secPct = allInSec.length ? Math.round((doneInSec / allInSec.length) * 100) : 0;
+      const header = document.createElement("div");
+      header.className = "region-header";
+      header.innerHTML = `
+        <div class="region-title"><span>${g.sec}</span></div>
+        <div class="region-actions">
+          <div class="region-mini-bar" aria-hidden="true"><div class="region-mini-fill" style="width:${secPct}%"></div></div>
+          <span class="region-count">${doneInSec} / ${allInSec.length}</span>
+          <button type="button" class="mini-btn" onclick="toggleSectionBatch('${activeTab}', ${g.idx}, true)">Tout cocher</button>
+          <button type="button" class="mini-btn" onclick="toggleSectionBatch('${activeTab}', ${g.idx}, false)">Décocher</button>
+        </div>
+      `;
+      section.appendChild(header);
+    }
+
+    const grid = document.createElement("div");
+    grid.className = "items-grid";
+    g.list.forEach(item => grid.appendChild(buildCard(item)));
+    section.appendChild(grid);
+    main.appendChild(section);
+  });
+}
+
+function cleanNotes(obj) {
+  const out = {};
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return out;
+  const valid = new Set(getAllItems().map(i => i.id));
+  for (const [k, v] of Object.entries(obj)) {
+    if (valid.has(k) && typeof v === "string" && v.trim()) out[k] = v.slice(0, 1000);
+  }
+  return out;
+}
+
+let _noteTimer = null;
+function setNote(id, value) {
+  if (value.trim()) notes[id] = value.slice(0, 1000);
+  else delete notes[id];
+  clearTimeout(_noteTimer);
+  _noteTimer = setTimeout(() => {
+    saveState();
+    const item = getAllItems().find(i => i.id === id);
+    if (item) updateItemCard(item);
+  }, 400);
+}
+
+function syncCelebrated() {
+  celebratedTabs = {};
+  Object.entries(DATA).forEach(([tabId, list]) => {
+    if (list.length && list.every(i => completed[i.id])) celebratedTabs[tabId] = true;
+  });
+  saveState();
+}
+
+/* ---------- Annuler ---------- */
+function pushUndo(label) {
+  undoSnap = { completed: { ...completed }, notes: { ...notes } };
+  document.getElementById("undoText").textContent = label;
+  document.getElementById("undoBar").hidden = false;
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(hideUndo, 8000);
+}
+function hideUndo() {
+  clearTimeout(undoTimer);
+  undoSnap = null;
+  const bar = document.getElementById("undoBar");
+  if (bar) bar.hidden = true;
+}
+function undoLast() {
+  if (!undoSnap) return;
+  const snap = undoSnap;
+  hideUndo();
+  completed = snap.completed;
+  notes = snap.notes;
+  syncCelebrated();
+  updateDashboard();
+  renderContent();
+}
+
+/* ---------- Filtre par ère + Que faire maintenant ? ---------- */
+function eraAllows(item) {
+  return eraFilter === "all" || item.era === eraFilter || item.era === "Les deux";
+}
+function setEra(e) {
+  eraFilter = e;
+  document.querySelectorAll(".era-chips .chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.era === e)));
+  renderContent();
+}
+function toggleNext() {
+  const panel = document.getElementById("nextPanel");
+  const btn = document.getElementById("nextBtn");
+  const open = panel.hidden;
+  panel.hidden = !open;
+  btn.setAttribute("aria-expanded", String(open));
+  if (open) renderNext();
+}
+function refreshNext() {
+  const panel = document.getElementById("nextPanel");
+  if (panel && !panel.hidden) renderNext();
+}
+function renderNext() {
+  const panel = document.getElementById("nextPanel");
+  panel.textContent = "";
+  const tab = TABS.find(t => t.id === activeTab);
+  const list = DATA[activeTab].filter(i => !completed[i.id] && eraAllows(i)).slice(0, 5);
+  const h = document.createElement("div");
+  h.className = "next-title";
+  h.textContent = list.length ? `Prochains objets : ${tab ? tab.label : ""}` : "Rien à faire ici";
+  panel.appendChild(h);
+  if (!list.length) {
+    const p = document.createElement("p");
+    p.textContent = "Tout est coché dans cet onglet pour l'ère choisie.";
+    panel.appendChild(p);
+    return;
+  }
+  list.forEach(item => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "next-item";
+    const t = document.createElement("span");
+    t.className = "next-item-title";
+    t.textContent = item.title;
+    const r = document.createElement("span");
+    r.className = "next-item-meta";
+    r.textContent = `${item.region} · ${item.era === "Les deux" ? "Les deux ères" : "Link " + item.era}`;
+    b.append(t, r);
+    b.addEventListener("click", () => goToItem(item.id));
+    panel.appendChild(b);
+  });
+}
+function goToItem(id) {
+  selectedRegion = "";
+  document.getElementById("searchInput").value = "";
+  renderContent();
+  const card = document.getElementById("card-" + id);
+  if (!card) return;
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+  card.classList.add("highlight");
+  setTimeout(() => card.classList.remove("highlight"), 2500);
+}
+
+/* ---------- Code de sauvegarde ---------- */
+const CODE_PREFIX = "OOTSW2:";
+function toB64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  bytes.forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+function fromB64(b64) {
+  const bin = atob(b64);
+  return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+}
+function encodeSave() {
+  const payload = { v: 1, completed: Object.keys(completed).filter(k => completed[k]), notes: cleanNotes(notes) };
+  return CODE_PREFIX + toB64(JSON.stringify(payload));
+}
+let codeMode = "";
+function openCodeModal(mode) {
+  codeMode = mode;
+  const area = document.getElementById("codeArea");
+  document.getElementById("codeMsg").textContent = "";
+  if (mode === "export") {
+    document.getElementById("codeTitle").textContent = "Copier le code de sauvegarde";
+    document.getElementById("codeDesc").textContent = "Colle ce code sur l'autre appareil avec « Coller un code ». Il contient ta progression et tes notes.";
+    area.value = encodeSave();
+    area.readOnly = true;
+    document.getElementById("codeAction").textContent = "Copier le code";
+  } else {
+    document.getElementById("codeTitle").textContent = "Coller un code de sauvegarde";
+    document.getElementById("codeDesc").textContent = "Ça remplace ta progression actuelle. Tu pourras annuler pendant 8 secondes.";
+    area.value = "";
+    area.readOnly = false;
+    document.getElementById("codeAction").textContent = "Restaurer";
+  }
+  document.getElementById("codeModal").classList.add("show");
+  area.focus();
+  if (mode === "export") area.select();
+}
+function closeCodeModal() {
+  document.getElementById("codeModal").classList.remove("show");
+}
+function runCodeAction() {
+  if (codeMode === "export") copyCode();
+  else applyCode();
+}
+async function copyCode() {
+  const area = document.getElementById("codeArea");
+  const msg = document.getElementById("codeMsg");
+  try {
+    await navigator.clipboard.writeText(area.value);
+    msg.textContent = "Code copié.";
+  } catch (e) {
+    area.focus();
+    area.select();
+    msg.textContent = "Copie automatique impossible : le texte est sélectionné, copie-le à la main.";
+  }
+}
+function applyCode() {
+  const msg = document.getElementById("codeMsg");
+  const raw = document.getElementById("codeArea").value.replace(/\s+/g, "");
+  try {
+    if (!raw.startsWith(CODE_PREFIX)) throw new Error("préfixe");
+    const obj = JSON.parse(fromB64(raw.slice(CODE_PREFIX.length)));
+    if (!obj || typeof obj !== "object" || Array.isArray(obj) || !Array.isArray(obj.completed)) throw new Error("format");
+    const valid = new Set(getAllItems().map(i => i.id));
+    const clean = {};
+    obj.completed.forEach(id => { if (typeof id === "string" && valid.has(id)) clean[id] = true; });
+    const n = cleanNotes(obj.notes);
+    closeCodeModal();
+    pushUndo(`Code restauré : ${Object.keys(clean).length} cases`);
+    completed = clean;
+    notes = n;
+    syncCelebrated();
+    updateDashboard();
+    renderContent();
+    hideError();
+  } catch (e) {
+    msg.textContent = "Code invalide ou incomplet. Copie-le en entier, sans rien ajouter.";
+  }
+}
+
+/* ---------- Écran toujours allumé ---------- */
+async function acquireWake() {
+  try {
+    if (!("wakeLock" in navigator)) return false;
+    wakeLock = await navigator.wakeLock.request("screen");
+    wakeLock.addEventListener("release", () => { wakeLock = null; });
+    return true;
+  } catch (e) {
+    wakeLock = null;
+    return false;
+  }
+}
+async function setWake(on) {
+  const cb = document.getElementById("wakeToggle");
+  if (on) {
+    const ok = await acquireWake();
+    if (!ok) {
+      if (cb) cb.checked = false;
+      on = false;
+      showError("Impossible de garder l'écran allumé : fonction non prise en charge ou refusée par le navigateur.");
+    }
+  } else if (wakeLock) {
+    try { await wakeLock.release(); } catch (e) {}
+    wakeLock = null;
+  }
+  try { localStorage.setItem("oot_sw2_wake", on ? "1" : "0"); } catch (e) {}
+}
+function initWake() {
+  let saved = false;
+  try { saved = localStorage.getItem("oot_sw2_wake") === "1"; } catch (e) {}
+  const cb = document.getElementById("wakeToggle");
+  if (cb) cb.checked = saved;
+  if (saved) acquireWake().then(ok => { if (!ok && cb) cb.checked = false; });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && cb && cb.checked && !wakeLock) acquireWake();
+  });
+}
+
+function toggleRegionBatch(tabId, region, state) {
+  const list = DATA[tabId].filter(i => i.region === region);
+  pushUndo(`${state ? "Tout coché" : "Décoché"} : ${list.length} cartes`);
+  list.forEach(i => {
+    if (state) completed[i.id] = true;
+    else delete completed[i.id];
+  });
+  saveState();
+  checkTabCompletion(tabId);
+  updateDashboard();
+  renderContent();
+}
+
+function toggleSectionBatch(tabId, idx, state) {
+  const sec = SECTION_ORDER[idx];
+  const list = DATA[tabId].filter(i => i.sec === sec);
+  pushUndo(`${state ? "Tout coché" : "Décoché"} : ${list.length} cartes`);
+  list.forEach(i => {
+    if (state) completed[i.id] = true;
+    else delete completed[i.id];
+  });
+  saveState();
+  checkTabCompletion(tabId);
+  updateDashboard();
+  renderContent();
+}
+
+function exportSave() {
+  try {
+    const payload = {
+      app: "zelda_oot_sw2_100",
+      exportedAtParis: new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "medium" }).format(new Date()),
+      completed,
+      notes: cleanNotes(notes)
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "zelda_oot_sw2_sauvegarde.json";
+    a.click();
+  } catch (e) {
+    showError("L'exportation du fichier JSON a échoué ; réessayez ou vérifiez les autorisations de téléchargement.");
+  }
+}
+
+function importSave(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const raw = JSON.parse(ev.target.result);
+      if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+        throw new Error("Structure invalide");
+      }
+      const sourceObj = (raw.completed && typeof raw.completed === "object" && !Array.isArray(raw.completed)) ? raw.completed : raw;
+      const validIds = new Set(getAllItems().map(i => i.id));
+      const clean = {};
+      for (const [k, v] of Object.entries(sourceObj)) {
+        if (validIds.has(k) && v === true) {
+          clean[k] = true;
+        }
+      }
+      pushUndo(`Import JSON : ${Object.keys(clean).length} cases`);
+      completed = clean;
+      if (raw.notes && typeof raw.notes === "object") notes = cleanNotes(raw.notes);
+      syncCelebrated();
+      updateDashboard();
+      renderContent();
+      hideError();
+    } catch (err) {
+      showError("Le fichier JSON importé est invalide ou corrompu ; sélectionnez une sauvegarde valide.");
+    } finally {
+      e.target.value = "";
+    }
+  };
+  reader.readAsText(file);
+}
+
+function openSettings() { document.getElementById("settingsModal").classList.add("show"); }
+function closeSettings() { document.getElementById("settingsModal").classList.remove("show"); }
+
+function resetSave() {
+  if (Object.keys(completed).length > 0) {
+    exportSave();
+  }
+  if (confirm("Une sauvegarde JSON vient d'être téléchargée par sécurité. Confirmer la réinitialisation de la progression ? Tes notes sont conservées.")) {
+    completed = {};
+    celebratedTabs = {};
+    saveState();
+    updateDashboard();
+    
+    renderContent();
+  }
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+    e.preventDefault();
+    document.getElementById("searchInput").focus();
+  } else if (e.key === "Escape") {
+    closeModal();
+    if (document.getElementById("codeModal").classList.contains("show")) closeCodeModal();
+    else closeSettings();
+  }
+});
+
+// Recherche debouncée : évite de reconstruire le DOM à chaque frappe.
+let _searchTimer = null;
+document.getElementById("searchInput").addEventListener("input", () => {
+  clearTimeout(_searchTimer);
+  _searchTimer = setTimeout(renderContent, 120);
+});
+
+setInterval(updateParisClock, 1000);
+
+sortData();
+initTheme();
+loadState();
+initFairies();
+updateDashboard();
+
+const buildVersionEl = document.getElementById("buildVersion");
+if (buildVersionEl) buildVersionEl.textContent = BUILD_INFO;
+updateParisClock();
+initWake();
+
+renderContent();
+</script>
+</body>
+</html>
