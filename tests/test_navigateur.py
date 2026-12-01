@@ -151,6 +151,40 @@ class Navigateur(unittest.TestCase):
             self.assertGreater(mesures, 20, "trop peu de textes mesurés dans la bande")
             self.assertEqual(sorted(set(bas)), [], f"contraste sous AA dans la bande de navigation en thème {scheme}")
 
+    def test_page_s_ouvre_hors_ligne(self):
+        # Un service worker ne tourne pas en file:// : la page est servie par un petit serveur local (localhost compte comme sûr).
+        import functools, http.server, shutil, tempfile, threading
+        racine = Path(__file__).resolve().parent.parent
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, True)
+        shutil.copy(INDEX, d / "index.html")  # INDEX permet de viser une copie sabotée
+        for f in ("sw.js", "manifest.webmanifest"):
+            shutil.copy(racine / f, d / f)
+        shutil.copytree(racine / "icones", d / "icones")
+
+        class Muet(http.server.SimpleHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Muet, directory=str(d)))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.shutdown)
+        ctx = self.browser.new_context(viewport={"width": 412, "height": 900}, has_touch=True, is_mobile=True, service_workers="allow")
+        self.addCleanup(ctx.close)
+        pg = ctx.new_page()
+        pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html")
+        pg.wait_for_function("(document.getElementById('horsLigne')||{}).textContent && document.getElementById('horsLigne').textContent.includes('prêt')", timeout=10000)
+        ctx.set_offline(True)
+        pg.reload()
+        self.assertIn("Compagnon", pg.title(), "page non servie hors ligne")
+        self.assertGreater(pg.evaluate("document.querySelectorAll('[id^=card-]').length"), 10, "fiches absentes hors ligne")
+
+    def test_hors_ligne_indique_son_echec_en_file(self):
+        # Ouverte en file:// la page ne peut pas enregistrer de service worker : elle doit le dire, pas rester muette.
+        pg = self.page("light")
+        pg.evaluate("openSettings()")
+        self.assertIn("indisponible", pg.evaluate("document.getElementById('horsLigne').textContent"))
+
     def test_zones_tactiles_48px(self):
         for scheme in ("light",):
             pg = self.page(scheme)

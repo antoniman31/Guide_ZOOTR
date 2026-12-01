@@ -29,7 +29,7 @@ Décidées par Antoni le 16/11/2026, mises à jour le 25/11/2026. Les règles pr
 ## Règles propres à ce dépôt
 
 Checklist 100 % de Zelda: Ocarina of Time (remake Switch 2) : un seul fichier `index.html` (HTML, CSS et JS, sans dépendance ni
-serveur tiers). Il est publié par GitHub Pages (Settings › Pages › Source « GitHub Actions ») ; `versions/` garde les anciennes pages, pour mémoire.
+serveur tiers), plus de quoi l'installer : `manifest.webmanifest`, `sw.js` (service worker, réseau d'abord, cache hors ligne) et `icones/`. Il est publié par GitHub Pages (Settings › Pages › Source « GitHub Actions ») ; `versions/` garde les anciennes pages, pour mémoire.
 
 ## Commandes
 
@@ -38,6 +38,7 @@ serveur tiers). Il est publié par GitHub Pages (Settings › Pages › Source �
 - `INDEX=/chemin/copie.html` vise une autre copie de la page, pour vérifier qu'un test échoue sur une copie sabotée.
 - Pas de lint séparé : `node --check` du script est dans `test_donnees`.
 - `python3 scripts/injecter_version.py --sortie site` : fabrique le dossier publié (page avec commit court et date du build, plus `versions/`) ; le workflow `pages.yml` le fait au déploiement, après une CI verte sur `main`.
+- `CHROME_PATH=… python3 scripts/faire_icones.py` : refabrique les trois PNG de `icones/` (monogramme « 100 % ») ; à relancer seulement si le dessin change.
 - Contrôle à la main : ouvrir `index.html` dans un navigateur, à 360 et 412 px, en clair et en sombre.
 
 ## Pièges
@@ -54,4 +55,5 @@ serveur tiers). Il est publié par GitHub Pages (Settings › Pages › Source �
   marquer la fiche « À vérifier » (champ `verify`).
 - Aucun texte copié d'un guide : toujours reformuler. Pas d'emoji, pas de spoiler.
 - Le contraste de la bande de navigation est mesuré en la faisant défiler par pas (`test_contraste_aa_bande_navigation`) ; la bande est en bas de la page, d'où la photo de la page entière.
+- `sw.js` contient le marqueur `"oot-__COMMIT__"` (nom du cache), remplacé au déploiement par `injecter_version.py` : ne jamais y écrire un commit à la main. Tout fichier ajouté au précache (`FICHIERS`) doit exister, sinon l'installation du service worker échoue en bloc ; `test_sw_precache_des_fichiers_existants` le vérifie. La progression est dans `localStorage`, jamais dans le cache.
 - Rien n'a été testé sur appareil réel (S26, PC) : ne pas écrire « ça marche ».

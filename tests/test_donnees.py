@@ -43,6 +43,35 @@ class Peche(unittest.TestCase):
         self.assertIn("plus de 50 cm", self.fiche("hc27").split("verify:")[0])
 
 
+class Pwa(unittest.TestCase):
+    RACINE = Path(__file__).resolve().parent.parent
+
+    def test_manifeste_et_icones(self):
+        import struct
+        m = json.loads((self.RACINE / "manifest.webmanifest").read_text(encoding="utf-8"))
+        self.assertEqual(m["display"], "standalone")
+        self.assertEqual(m["start_url"], "./")  # relatif : la page est servie sous /Guide_ZOOTR/
+        self.assertTrue(any(i.get("purpose") == "maskable" for i in m["icons"]), "pas d'icône maskable")
+        for i in m["icons"]:
+            png = (self.RACINE / i["src"]).read_bytes()
+            self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n", i["src"])
+            largeur, hauteur = struct.unpack(">II", png[16:24])
+            self.assertEqual(f"{largeur}x{hauteur}", i["sizes"], i["src"])
+
+    def test_page_relie_le_manifeste_et_enregistre_le_sw(self):
+        self.assertIn('<link rel="manifest" href="manifest.webmanifest">', HTML)
+        self.assertIn('register("sw.js")', HTML)
+        self.assertIn('id="horsLigne"', HTML)
+
+    def test_sw_precache_des_fichiers_existants(self):
+        sw = (self.RACINE / "sw.js").read_text(encoding="utf-8")
+        self.assertEqual(sw.count('"oot-__COMMIT__"'), 1)
+        liste = re.search(r"const FICHIERS = \[(.*?)\];", sw, re.S).group(1)
+        for f in re.findall(r'"\./([^"]*)"', liste):
+            if f and f != "index.html":
+                self.assertTrue((self.RACINE / f).is_file(), f"précache d'un fichier absent : {f}")
+
+
 class Signature(unittest.TestCase):
     def test_texte_exact(self):
         # Même texte dans toutes les langues (règle commune « Interface »).
@@ -98,6 +127,18 @@ class Injection(unittest.TestCase):
             self.assertEqual(self.inj.main(["--sortie", str(sortie), "--commit", "a1b2c3d", "--instant", "2026-12-01T08:00:00+00:00"]), 0)
             self.assertIn('const BUILD_INFO = "a1b2c3d";', (sortie / "index.html").read_text(encoding="utf-8"))
             self.assertTrue((sortie / "versions").is_dir())
+            # PWA : le service worker publié porte le commit, le manifeste et les icônes suivent.
+            sw = (sortie / "sw.js").read_text(encoding="utf-8")
+            self.assertIn('const CACHE = "oot-a1b2c3d";', sw)
+            self.assertNotIn("__COMMIT__", sw)
+            self.assertTrue((sortie / "manifest.webmanifest").is_file())
+            self.assertTrue((sortie / "icones" / "icone-512.png").is_file())
+
+    def test_sw_refuse_marqueur_absent_ou_commit_invalide(self):
+        with self.assertRaises(ValueError):
+            self.inj.injecter_sw("const CACHE = 'x';", "a1b2c3d")
+        with self.assertRaises(ValueError):
+            self.inj.injecter_sw((Path(__file__).resolve().parent.parent / "sw.js").read_text(encoding="utf-8"), "pas-un-sha")
             self.assertTrue((sortie / ".nojekyll").exists())
 
 
