@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 01/12/2026 (Réglages › Sauvegarde). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
+Mis à jour le 01/12/2026 (Réglages › Infos). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
 
 ## À tester sur le S26 et le PC
 
@@ -21,6 +21,7 @@ Mis à jour le 01/12/2026 (Réglages › Sauvegarde). Les chiffres viennent de m
 - Réglages › Affichage : les trois boutons de thème suivent bien le bouton de l'en-tête ; couper l'écran de démarrage puis relancer l'appli installée ; couper les fées ; les réglages restent après fermeture de l'appli.
 - Taille du texte : essayer les trois crans sur le S26, vérifier qu'aucun texte n'est coupé (surtout les fiches ouvertes, la bande de navigation et les partitions) et que les boutons restent faciles à viser.
 - Réglages › Sauvegarde : exporter en JSON et vérifier la date affichée (heure de Paris) ; changer le pas du rappel ; « Forcer la mise à jour » avec réseau sur l'appli installée (la page se recharge, la progression est intacte) puis en mode avion (message de refus). Non couvert par un test : la désinscription du service worker elle-même.
+- Réglages › À propos : « Copier les infos » sur le S26 (le presse-papiers exige https : sinon le texte s'affiche à copier à la main) ; relire la liste des sources : ce qu'elle attribue à chaque guide vient des mentions dans les fiches, pas d'une relecture des guides.
 
 ## Données à trancher
 
