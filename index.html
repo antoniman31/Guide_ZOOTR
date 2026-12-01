@@ -339,6 +339,24 @@
     gap: var(--space-2);
   }
 
+  /* Maison des Skulltulas : jauge à paliers puis une ligne par récompense. */
+  .skull-house { background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-4); }
+  .sh-head { font-weight: 800; color: var(--text-primary); }
+  .sh-track { position: relative; height: 10px; border-radius: 6px; background: var(--surface-3); margin: 30px 8px 34px; }
+  .sh-fill { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--accent-gold); }
+  .sh-mark { position: absolute; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid var(--accent-gold-strong); background: var(--surface-1); }
+  .sh-mark.got { background: var(--accent-gold); }
+  .sh-mark span { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: 0.74rem; font-weight: 800; color: var(--accent-gold-strong); }
+  .sh-list { list-style: none; padding: 0; margin: 0; }
+  .sh-list li { border-top: 1px solid var(--border-subtle); }
+  .sh-list li:first-child { border-top: 0; }
+  .sh-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--touch-min); padding: 6px 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .sh-n { width: 36px; font-weight: 800; color: var(--accent-gold-strong); flex-shrink: 0; }
+  .sh-nom { flex: 1; min-width: 0; font-size: 0.92rem; color: var(--text-primary); overflow-wrap: anywhere; }
+  .sh-etat { font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); text-align: right; flex-shrink: 0; }
+  .sh-etat.recup { color: var(--accent-gold-strong); }
+  .sh-etat.obtenu { color: var(--accent-emerald); }
+  .sh-row:focus-visible { outline: var(--focus-ring); outline-offset: -3px; }
   .hearts-row { margin: var(--space-3) 0 var(--space-4); }
   .hearts-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--space-2); font-weight: 800; color: var(--text-primary); }
   .hearts-quarter { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
@@ -1630,6 +1648,7 @@
   </div>
 
   <!-- Contenu principal -->
+  <section class="skull-house" id="skullHouse" aria-label="Maison des Skulltulas" hidden></section>
   <div class="tab-note" id="tabNote" hidden></div>
   <main id="mainContent"></main>
 
@@ -2774,7 +2793,41 @@ function updateDashboard() {
     if (el) el.textContent = `${countTab(t.id)} / ${DATA[t.id].length}`;
   });
   updateHearts();
+  updateSkullHouse();
   updateActiveStatCard();
+}
+
+/* ---------- Maison des Skulltulas : paliers 10 à 100, récompenses déjà suivies dans leurs onglets ---------- */
+/* Paliers lus sur Puissance Zelda et Zeldacentral (10 à 50 concordent, en résumé). Le palier 100 est retiré : sans fiche et non confirmé. */
+const SKULL_PALIERS = [
+  { n: 10, id: "eq23", nom: "Bourse d'Adulte (500 rubis)" },
+  { n: 20, id: "eq24", nom: "Écho-Gemme" },
+  { n: 30, id: "eq25", nom: "Bourse de Géant (1 000 rubis)" },
+  { n: 40, id: "eq26", nom: "20 Missiles Teigneux" },
+  { n: 50, id: "hc36", nom: "Quart de cœur" }
+];
+function updateSkullHouse() {
+  const box = document.getElementById("skullHouse");
+  if (!box) return;
+  box.hidden = activeTab !== "skulltulas";
+  if (box.hidden) return;
+  const total = DATA.skulltulas.length;
+  const n = DATA.skulltulas.filter(i => completed[i.id]).length;
+  let marks = "", rows = "";
+  SKULL_PALIERS.forEach(p => {
+    const atteint = n >= p.n;
+    marks += '<div class="sh-mark' + (atteint ? " got" : "") + '" style="left:' + (p.n / total * 100) + '%"><span>' + p.n + "</span></div>";
+    let etat, cls = "";
+    if (!atteint) etat = "encore " + (p.n - n);
+    else if (completed[p.id]) { etat = "Obtenu"; cls = " obtenu"; }
+    else { etat = "À récupérer"; cls = " recup"; }
+    rows += '<li data-palier="' + p.n + '"><button type="button" class="sh-row" onclick="ouvrirFiche(\'' + p.id + '\')"><span class="sh-n">' + p.n + '</span><span class="sh-nom">' + p.nom +
+      '</span><span class="sh-etat' + cls + '">' + etat + "</span></button></li>";
+  });
+  const atteints = SKULL_PALIERS.filter(p => n >= p.n).map(p => p.n).join(", ");
+  box.innerHTML = '<div class="sh-head">Maison des Skulltulas · ' + n + " / " + total + "</div>" +
+    '<div class="sh-track" role="img" aria-label="' + n + " Skulltulas sur " + total + (atteints ? ", paliers atteints : " + atteints : ", aucun palier atteint") + '"><div class="sh-fill" style="width:' + (n / total * 100) + '%"></div>' + marks + "</div>" +
+    '<ul class="sh-list">' + rows + "</ul>";
 }
 
 /* ---------- Compteur de cœurs : 3 au départ, un par 4 quarts, un par réceptacle ---------- */
@@ -2807,6 +2860,7 @@ function switchTab(tabId) {
   activeTab = tabId;
   selectedRegion = "";
   updateActiveStatCard();
+  updateSkullHouse();
   renderContent();
 }
 
@@ -3313,6 +3367,9 @@ function openFromHash() {
   // L'adresse vient de l'extérieur : seul un id de fiche existant est accepté.
   let id = "";
   try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+  ouvrirFiche(id);
+}
+function ouvrirFiche(id) {
   if (!/^[a-z]+\d+$/.test(id) || !ITEM_PAR_ID[id]) return;
   // Les filtres pourraient cacher la fiche : on les remet à zéro.
   const hide = document.getElementById("hideCompleted"); if (hide) hide.checked = false;
