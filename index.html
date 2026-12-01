@@ -1661,7 +1661,6 @@
             <button type="button" class="btn" onclick="document.getElementById('importFile').click()"><svg class="icon"><use href="#ic-upload"/></svg><span>Importer</span></button>
             <input type="file" id="importFile" accept=".json" style="display:none" onchange="importSave(event)">
           </div>
-          <p class="reg__aide">Fichier à garder sur le téléphone. Importer remplace ta progression (Annuler pendant 8&nbsp;s).</p>
         </div>
         <div class="reg__champ">
           <p class="reg__lib">Code</p>
@@ -1669,9 +1668,8 @@
             <button type="button" class="btn" onclick="openCodeModal('export')"><span>Exporter en code</span></button>
             <button type="button" class="btn" onclick="openCodeModal('import')"><span>Importer un code</span></button>
           </div>
-          <p class="reg__aide">Même chose en texte : à envoyer (WhatsApp, notes) puis à coller ailleurs. Importer remplace aussi ta progression.</p>
         </div>
-        <p class="reg__aide">Ta progression est liée à l'adresse de la page&nbsp;: exporte avant de changer d'adresse.</p>
+        <p class="reg__aide">Importer remplace la progression. Elle est liée à l'adresse de la page&nbsp;: exporte avant d'en changer.</p>
         <label class="reg__ligne">
           <span>Rappel d'export</span>
           <input type="checkbox" role="switch" class="reg__sw" id="rappelToggle" onchange="setRappel(this.checked)">
@@ -1684,7 +1682,6 @@
           <button type="button" class="btn" data-pas-choix="100" aria-pressed="false" onclick="setRappelPas(100)">100 cases</button>
           </div>
         </div>
-        <p class="reg__aide" id="dernierExport" role="status"></p>
       </div>
     </section>
     <section class="reg">
@@ -1718,7 +1715,7 @@
         </div>
         <div class="reg__champ">
           <p class="reg__lib" id="sourcesLabel">Sources consultées</p>
-          <p class="reg__aide" aria-labelledby="sourcesLabel">Guides reformulés, aucun texte copié : Puissance Zelda (numérotation des Skulltulas, pêche), Zeldacentral (prix, partitions, Mojo), Zelda Dungeon (clés et cartes du jeu d'origine), Zelda Wiki et Nexzy (ordre des pierres à potin). Les fiches « À vérifier » signalent les écarts entre guides ; rien n'a été confirmé dans le remake sur l'appareil.</p>
+          <p class="reg__aide" aria-labelledby="sourcesLabel">Puissance Zelda, Zeldacentral, Zelda Dungeon, Zelda Wiki, Nexzy.</p>
         </div>
       </div>
     </section>
@@ -1728,7 +1725,6 @@
       </button></h3>
       <div class="reg__pan" id="regPan-danger" role="region" aria-labelledby="regBtn-danger" hidden>
         <button type="button" class="btn btn-danger reg__plein" onclick="resetSave()"><svg class="icon"><use href="#ic-refresh"/></svg><span>Réinitialiser</span></button>
-        <p class="reg__aide">Une sauvegarde JSON est téléchargée avant d'effacer ; tes notes sont conservées.</p>
       </div>
     </section>
   </div>
@@ -2502,13 +2498,10 @@ function formatParis(date) {
   return new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" }).format(date);
 }
 function afficherDernierExport() {
-  const el = document.getElementById("dernierExport");
-  if (!el) return;
   let iso = null;
   try { iso = localStorage.getItem("oot_100_dernier_export"); } catch (e) {}
   const d = iso ? new Date(iso) : null;
   const ok = d && !isNaN(d);
-  el.textContent = "Dernier export JSON : " + (ok ? formatParis(d) : "jamais");
   resumeReglage("sauvegarde", ok ? formatParis(d) : "jamais exportée");
 }
 function noterDernierExport() {
@@ -3670,13 +3663,13 @@ async function initHorsLigne() {
   const dire = (t, court) => { if (el) el.textContent = "Hors ligne : " + t; resumeReglage("application", "hors ligne : " + court); };
   const local = location.hostname === "localhost" || location.hostname === "127.0.0.1";
   if (!("serviceWorker" in navigator) || !(location.protocol === "https:" || local)) {
-    dire("indisponible ici, ouvre la page en ligne (https).", "non");
+    dire("indisponible (ouvre la page en https).", "non");
     return;
   }
   try {
     await navigator.serviceWorker.register("sw.js");
     await navigator.serviceWorker.ready;
-    dire("prêt, la page s'ouvre sans réseau.", "prêt");
+    dire("prêt.", "prêt");
   } catch (e) {
     dire("indisponible, l'enregistrement a échoué ; recharge la page avec du réseau.", "échec");
   }
