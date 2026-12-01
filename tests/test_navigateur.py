@@ -853,6 +853,39 @@ class Navigateur(unittest.TestCase):
         self.assertFalse(pg.is_visible("#timer-bg5"), "chrono visible fiche fermée")
         pg.click("#card-bg5 .item-main")
         self.assertTrue(pg.is_visible("#timer-bg5"), "chrono absent du détail")
+    # ----- Compteur de cœurs et liens directs -----
+
+    def test_compteur_coeurs(self):
+        pg = self.page("light")
+        lire = "document.getElementById('heartCount').textContent"
+        self.assertIn("3 / 20", pg.evaluate(lire), "3 cœurs de départ")
+        # Les ids des réceptacles et des quarts sont lus dans DATA : pas de liste en dur dans le test.
+        pg.evaluate("() => { DATA.hearts.slice(0, 5).forEach(i => toggleItem(i.id, 'hearts')); toggleItem(DATA.receptacles[0].id, 'receptacles'); }")
+        txt = pg.evaluate(lire)
+        self.assertIn("5 / 20", txt, "3 + 1 (4 quarts) + 1 réceptacle")
+        self.assertIn("1 / 4", pg.evaluate("document.getElementById('heartQuarter').textContent"), "quart en cours")
+
+    def test_lien_direct_ouvre_la_fiche(self):
+        pg = self.page("light")
+        pg.goto(INDEX.resolve().as_uri() + "#bg5")
+        pg.wait_for_timeout(600)
+        self.assertEqual(pg.evaluate("activeTab"), "biggoron", "onglet de la fiche non ouvert")
+        self.assertEqual(pg.get_attribute("#card-bg5 .item-main", "aria-expanded"), "true", "fiche non dépliée")
+        # Une adresse inconnue ou piégée ne casse rien.
+        erreurs = []
+        pg.on("pageerror", lambda e: erreurs.append(str(e)))
+        pg.evaluate("location.hash = '#<img src=x onerror=alert(1)>'")
+        pg.wait_for_timeout(300)
+        self.assertEqual(erreurs, [])
+
+    def test_bouton_lien_copie_l_adresse(self):
+        pg = self.page("light")
+        pg.evaluate("""() => { window._copie = null;
+          Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+          navigator.clipboard.writeText = async t => { window._copie = t; }; toggleDesc('sk1'); }""")
+        pg.click("#card-sk1 .link-btn")
+        pg.wait_for_timeout(200)
+        self.assertTrue((pg.evaluate("window._copie") or "").endswith("#sk1"), "adresse copiée incorrecte")
 
 
 if __name__ == "__main__":
