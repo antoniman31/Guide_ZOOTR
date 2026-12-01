@@ -886,6 +886,42 @@ class Navigateur(unittest.TestCase):
         pg.click("#card-sk1 .link-btn")
         pg.wait_for_timeout(200)
         self.assertTrue((pg.evaluate("window._copie") or "").endswith("#sk1"), "adresse copiée incorrecte")
+    def test_reseau_lent_sert_la_copie_apres_un_delai(self):
+        # Réseau présent mais qui ne répond pas (Wi-Fi faible) : le service worker doit servir sa copie après quelques secondes,
+        # pas attendre le réseau. Hors ligne franc, c'est déjà couvert par test_page_s_ouvre_hors_ligne.
+        import functools, http.server, shutil, tempfile, threading, time
+        racine = Path(__file__).resolve().parent.parent
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, True)
+        shutil.copy(INDEX, d / "index.html")
+        for f in ("sw.js", "manifest.webmanifest"):
+            shutil.copy(racine / f, d / f)
+        shutil.copytree(racine / "icones", d / "icones")
+        lent = threading.Event()
+
+        class Lent(http.server.SimpleHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_GET(self):
+                if lent.is_set():
+                    time.sleep(12)
+                super().do_GET()
+
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Lent, directory=str(d)))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.shutdown)
+        ctx = self.browser.new_context(viewport={"width": 412, "height": 900}, has_touch=True, is_mobile=True, service_workers="allow")
+        self.addCleanup(ctx.close)
+        pg = ctx.new_page()
+        pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html")
+        pg.wait_for_function("(document.getElementById('horsLigne')||{}).textContent && document.getElementById('horsLigne').textContent.includes('prêt')", timeout=10000)
+        lent.set()
+        t0 = time.time()
+        pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html", wait_until="domcontentloaded", timeout=30000)
+        attente = time.time() - t0
+        self.assertIn("Compagnon", pg.title())
+        self.assertLess(attente, 8, f"page prête après {attente:.1f} s : le service worker attend le réseau au lieu de servir sa copie")
 
 
 if __name__ == "__main__":
