@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Prépare le dossier publié par GitHub Pages : index.html avec le commit court et la date du build, plus versions/.
+"""Prépare le dossier publié par GitHub Pages : index.html avec le commit court et la date du build, sw.js avec le commit,
+le manifeste, les icônes et versions/.
 
 Bibliothèque standard seulement. Usage : python3 scripts/injecter_version.py --sortie site [--commit SHA] """
 import argparse, datetime as dt, os, re, shutil, subprocess, sys
@@ -7,6 +8,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 RACINE = Path(__file__).resolve().parent.parent
+MARQUEUR_SW = 'const CACHE = "oot-__COMMIT__";'
 MARQUEURS = ('const BUILD_INFO = "__COMMIT__";', 'const BUILD_DATE = "__DATE__";')
 
 
@@ -32,6 +34,18 @@ def injecter(html: str, commit: str, date_iso: str) -> str:
     return html
 
 
+def injecter_sw(sw: str, commit: str) -> str:
+    """Le nom du cache du service worker porte le commit : un nouveau déploiement change de cache et l'ancien est supprimé."""
+    if not re.fullmatch(r"[0-9a-f]{7}", commit):
+        raise ValueError(f"commit court attendu (7 hexadécimaux) : {commit!r}")
+    if sw.count(MARQUEUR_SW) != 1:
+        raise ValueError("marqueur du cache introuvable ou répété dans sw.js")
+    sw = sw.replace(MARQUEUR_SW, f'const CACHE = "oot-{commit}";')
+    if "__COMMIT__" in sw:
+        raise ValueError("marqueur restant dans sw.js")
+    return sw
+
+
 def commit_court() -> str:
     sha = os.environ.get("GITHUB_SHA") or subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=RACINE, capture_output=True, text=True, check=True).stdout.strip()
@@ -45,11 +59,16 @@ def main(argv=None) -> int:
     p.add_argument("--instant", default=None, help="instant ISO 8601 avec fuseau (tests) ; sinon maintenant")
     a = p.parse_args(argv)
     instant = dt.datetime.fromisoformat(a.instant) if a.instant else dt.datetime.now(dt.timezone.utc)
-    html = injecter((RACINE / "index.html").read_text(encoding="utf-8"), a.commit or commit_court(), date_paris(instant))
+    commit = a.commit or commit_court()
+    html = injecter((RACINE / "index.html").read_text(encoding="utf-8"), commit, date_paris(instant))
+    sw = injecter_sw((RACINE / "sw.js").read_text(encoding="utf-8"), commit)
     if a.sortie.exists():
         shutil.rmtree(a.sortie)
     a.sortie.mkdir(parents=True)
     (a.sortie / "index.html").write_text(html, encoding="utf-8")
+    (a.sortie / "sw.js").write_text(sw, encoding="utf-8")
+    shutil.copy(RACINE / "manifest.webmanifest", a.sortie / "manifest.webmanifest")
+    shutil.copytree(RACINE / "icones", a.sortie / "icones")
     shutil.copytree(RACINE / "versions", a.sortie / "versions")
     (a.sortie / ".nojekyll").write_text("", encoding="utf-8")
     return 0

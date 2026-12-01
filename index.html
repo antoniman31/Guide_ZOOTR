@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0a1b17" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#f5efe0" media="(prefers-color-scheme: light)">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="icones/icone-192.png">
     <title>Zelda: Ocarina of Time (Remake Switch 2) — Compagnon Ultime 100%</title>
     <style>
   /* Thème unique : light-dark() choisit la valeur selon color-scheme.
@@ -1634,6 +1636,7 @@
       <p class="signature__texte">Fait par <b>AntoniMan31/Claude Code</b></p>
       <p class="signature__version" id="signatureVersion"></p>
     </div>
+    <p class="signature__version" id="horsLigne" role="status"></p>
     <h3 class="settings-sub settings-danger">Zone sensible</h3>
     <button type="button" class="btn btn-danger" onclick="resetSave()"><svg class="icon"><use href="#ic-refresh"/></svg><span>Réinitialiser</span></button>
   </div>
@@ -3403,6 +3406,26 @@ function buildLabel() {
   });
 })();
 
+/* Hors ligne : le service worker garde la page en cache. L'état s'affiche dans Réglages, car un échec d'enregistrement
+   (page ouverte en file://, http, navigateur sans service worker) serait sinon invisible. « prêt » n'est écrit qu'une fois
+   le service worker actif, donc le cache rempli (l'installation échoue si un fichier manque). */
+async function initHorsLigne() {
+  const el = document.getElementById("horsLigne");
+  const dire = (t) => { if (el) el.textContent = "Hors ligne : " + t; };
+  const local = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  if (!("serviceWorker" in navigator) || !(location.protocol === "https:" || local)) {
+    dire("indisponible ici, ouvre la page en ligne (https).");
+    return;
+  }
+  try {
+    await navigator.serviceWorker.register("sw.js");
+    await navigator.serviceWorker.ready;
+    dire("prêt, la page s'ouvre sans réseau.");
+  } catch (e) {
+    dire("indisponible, l'enregistrement a échoué ; recharge la page avec du réseau.");
+  }
+}
+
 sortData();
 buildNav();
 initTheme();
@@ -3413,6 +3436,7 @@ updateDashboard();
 const buildVersionEl = document.getElementById("buildVersion");
 if (buildVersionEl) buildVersionEl.textContent = buildLabel().commit;
 initWake();
+initHorsLigne();
 
 renderContent();
 </script>
