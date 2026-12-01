@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 01/12/2026 (Réglages en sections). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
+Mis à jour le 01/12/2026 (décisions sur les données). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
 
 ## À tester sur le S26 et le PC
 
@@ -26,6 +26,7 @@ Mis à jour le 01/12/2026 (Réglages en sections). Les chiffres viennent de mesu
 - Réglages après raccourcissement des textes : relire sur le S26 l'avertissement unique de Sauvegarde, les sources sur deux lignes, le texte « prêt. » / « indisponible » de l'état hors ligne, et que le résumé « jamais exportée » ou la date du titre de Sauvegarde suffit sans la ligne retirée.
 - Réseau lent : sur le S26, avec un Wi-Fi très faible (ou en s'éloignant du routeur), ouvrir l'appli installée : la page doit s'afficher en 3 à 4 s environ au lieu d'attendre le réseau. Non mesuré sur un vrai réseau, seulement avec un serveur local simulé.
 - Maison des Skulltulas (onglet Skulltulas) : cocher des Skulltulas, la jauge et les états (« encore n », « À récupérer », « Obtenu ») suivent ; toucher une ligne ouvre la fiche de la récompense dans son onglet ; le bloc se lit bien aux trois tailles de texte.
+- Fiches liées ajoutées : cocher « Flacon #2 » coche l'épreuve chrono des Super Cocottes ; cocher « Scène de la Forêt — Masque de Mort » coche l'amélioration #14 (et le Masque de Vérité la #13) ; vérifier le compte des Améliorations (14) et des Vaches (8). Sauvegarde déjà alignée : la copie `oot_sw2_save_avant_liens` est réécrite à la première ouverture si des cases s'ajoutent.
 - Faisable maintenant : cocher le Grappin dans Objets, puis ouvrir Skulltulas : les fiches qui le demandent n'affichent plus « Il te manque » ; la case « Faisable maintenant » masque les fiches dont il manque un prérequis ; cocher le Super Grappin seul suffit pour « Grappin » ; les lignes rouges restent lisibles en clair et en sombre.
 - Compteur de cœurs : cocher des quarts et un réceptacle, le total (sur 20) et le quart en cours suivent, en clair et en sombre.
 - Liens directs : bouton « Lien » d'une fiche dépliée sur le S26 (le partage Android s'ouvre) et sur le PC (« Lien copié. ») ; ouvrir l'adresse copiée dans un nouvel onglet : la bonne fiche s'ouvre, dépliée, même si un filtre était actif.
@@ -38,12 +39,10 @@ Mis à jour le 01/12/2026 (Réglages en sections). Les chiffres viennent de mesu
 ## Données à trancher
 
 - Prérequis « Faisable maintenant » : « Épona » a pour repère le Chant d'Épona (pas le cheval lui-même) et « Insecte en flacon » vaut n'importe quel flacon coché ; « Carte Gerudo » (1 fiche) a été rangée parmi les prérequis qui ne bloquent jamais, avec petite clé, 100 Rubis, Flamme Bleue et Rien. À confirmer à l'usage.
-- Améliorations Mojo : les pages de Puissance Zelda (Arbre Mojo, quêtes annexes) ne couvrent pas les paliers de Bâtons et de Noix Mojo ; seul Zeldacentral les compte. Aucune fiche ajoutée faute de seconde source ; à confirmer en jeu avant d'ajouter 2 à 4 fiches (deux sont peut-être déjà dans les étapes « Scène de la Forêt » de l'onglet Masques).
-- Vache #8 (`cl91`, Forteresse Gerudo) : aucune source lue ne la confirme ; la garder « À vérifier » ou la retirer (la case cochée disparaîtrait, exporter avant).
+- Améliorations Mojo (`eq49` à `eq52`) : ajoutées le 01/12/2026 d'après Zeldacentral seul (lu en résumé), toutes « À vérifier ». `eq51` et `eq52` sont les étapes « Scène de la Forêt » des masques (liées à `mk11` et `mk10`) ; `eq49` et `eq50` (marchand, 40 rubis) n'ont ni emplacement ni ère confirmés. À confirmer en jeu.
 - Skulltulas #18, #99 et #100 : tranché le 01/12/2026, les fiches sont déjà telles que choisies (#18 lieu et Grappin du guide avec texte à nous, #99 Enfant, #100 Adulte d'après les objets requis, déduction non confirmée par le guide). Elles gardent « À vérifier » : à confirmer en jeu, puis retirer la mention.
 - 13 anciennes Skulltulas sans équivalent sûr après la renumérotation de la v5.0 : leur progression n'a pas été reportée (anciens ids sk13, sk20, sk21, sk40, sk43, sk51, sk57, sk68, sk69, sk72, sk77, sk83, sk97). À recocher à la main si besoin.
 - Pêche (`eq35`, `hc27`) : fiches alignées le 01/12/2026 sur Puissance Zelda (plus de 60 cm adulte, plus de 50 cm enfant) ; elles gardent « À vérifier » (source unique pour le remake, autres guides en livres ou 55 cm). À confirmer en jeu.
-- Ère de `eq10` (Adulte alors que la description parle aussi d'enfant).
 - `eq28`, `eq29`, `eq35` : descriptions courtes gardées volontairement.
 - 125 fiches portent « À vérifier » : 49 dans les collectibles (préfixe `cl`), 26 Clés et Cartes (`ck`, d'après le jeu d'origine), 23 Réceptacles (`pg`, dont les boss d'eau, d'ombre et d'esprit appuyés sur FinalBoss.io seul), 12 équipements, 6 quarts de cœur, 3 Skulltulas, 3 ennemis, 2 masques, 1 objet.
 - Noms français non confirmés dans le remake : Sœurs Poe, Sombre Link, Poing de fer, masques.
@@ -64,4 +63,3 @@ Mis à jour le 01/12/2026 (Réglages en sections). Les chiffres viennent de mesu
 ## Doublons à trancher
 
 - Grands Poes et Âmes : les mêmes 10 fantômes dans deux onglets (deux sources). Pas d'appariement sûr ; garder les deux ou en retirer un (ids à migrer).
-- Flacon #2 et Chrono #4 (Super Cocottes) : même jeu au Ranch Lon Lon, récompenses peut-être différentes ; à confirmer en jeu avant de lier.

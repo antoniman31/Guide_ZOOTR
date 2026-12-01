@@ -540,7 +540,7 @@ class Navigateur(unittest.TestCase):
         self.assertEqual(pg.evaluate("['pg13','pg42','pg33','hc13','cl107'].map(i => !!completed[i])"), [True] * 5)
         copie = pg.evaluate("JSON.parse(localStorage.getItem('oot_sw2_save_avant_liens'))")
         self.assertEqual(sorted(copie["completed"]), ["hc13", "pg13"], "la copie doit garder l'état d'avant l'alignement")
-        self.assertEqual(pg.evaluate("localStorage.getItem('oot_sw2_liens')"), "1")
+        self.assertEqual(pg.evaluate("localStorage.getItem('oot_sw2_liens')"), "2")
         # Une seule fois : à l'ouverture suivante, une case décochée à la main ne revient pas (marqueur posé). On rappelle
         # loadState() plutôt que de recharger la page : le rechargement rendait ce test instable (une fois sur deux).
         pg.evaluate("localStorage.setItem('oot_sw2_save', JSON.stringify({pg13: true})); loadState();")
@@ -971,6 +971,43 @@ class Navigateur(unittest.TestCase):
         self.assertIn("Il te manque : Boomerang", pg.evaluate(f"document.querySelector('#card-{sk} .item-req').textContent"))
         pg.evaluate("toggleItem('ob8', 'objets')")
         self.assertNotIn("Il te manque", pg.evaluate(f"document.querySelector('#card-{sk} .item-req').textContent"))
+    # ----- Décisions sur les données du 01/12/2026 -----
+
+    def test_vache_8_retiree(self):
+        pg = self.page("light")
+        self.assertFalse(pg.evaluate("'cl91' in ITEM_PAR_ID"), "la Vache #8 (cl91) devait être retirée")
+        self.assertEqual(pg.evaluate("DATA.vaches.length"), 8)
+
+    def test_ameliorations_mojo_ajoutees_et_liees(self):
+        pg = self.page("light")
+        self.assertEqual(pg.evaluate("DATA.ameliorations.length"), 14, "Zeldacentral compte 14 améliorations")
+        for i in ("eq49", "eq50", "eq51", "eq52"):
+            self.assertTrue(pg.evaluate(f"!!(ITEM_PAR_ID.{i} && ITEM_PAR_ID.{i}.verify)"), f"{i} absente ou sans « À vérifier » (source unique)")
+        # Les deux améliorations obtenues avec les masques sont les étapes « Scène de la Forêt » : elles se cochent ensemble.
+        pg.evaluate("toggleItem('mk10', 'masks')")
+        self.assertTrue(pg.evaluate("!!completed.eq52"), "Masque de Mort (mk10) doit cocher l'amélioration de Bâtons Mojo")
+        pg.evaluate("toggleItem('mk11', 'masks')")
+        self.assertTrue(pg.evaluate("!!completed.eq51"), "Masque de Vérité (mk11) doit cocher l'amélioration de Noix Mojo")
+        # Les deux achats chez le marchand n'ont pas de doublon : indépendantes.
+        self.assertFalse(pg.evaluate("!!completed.eq49 || !!completed.eq50"))
+
+    def test_super_cocottes_liees(self):
+        pg = self.page("light")
+        pg.evaluate("toggleItem('eq2', 'flacons')")
+        self.assertTrue(pg.evaluate("!!completed.cl109"), "Flacon #2 doit cocher l'épreuve chrono des Super Cocottes")
+        pg.evaluate("toggleItem('cl109', 'chrono')")
+        self.assertFalse(pg.evaluate("!!completed.eq2"), "décocher l'épreuve doit décocher le flacon")
+
+    def test_nouveaux_liens_alignes_pour_une_sauvegarde_deja_alignee(self):
+        # Marqueur « 1 » = ancienne version de la table : les groupes ajoutés depuis doivent s'aligner une fois.
+        init = """try { if (!localStorage.getItem('oot_sw2_save')) {
+            localStorage.setItem('oot_sw2_save', JSON.stringify({mk10: true, eq2: true}));
+            localStorage.setItem('oot_sw2_sklist', 'pz1'); localStorage.setItem('oot_sw2_liens', '1'); } } catch (e) {}"""
+        pg, erreurs = self._ouvrir_a_froid(init=init)
+        pg.wait_for_timeout(600)
+        self.assertEqual(erreurs, [])
+        self.assertEqual(pg.evaluate("['mk10','eq52','eq2','cl109'].map(i => !!completed[i])"), [True] * 4)
+        self.assertEqual(pg.evaluate("localStorage.getItem('oot_sw2_liens')"), "2")
 
 
 if __name__ == "__main__":
