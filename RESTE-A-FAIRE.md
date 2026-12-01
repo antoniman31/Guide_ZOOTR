@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 01/12/2026 (PWA). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
+Mis à jour le 01/12/2026 (nouvelle icône). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
 
 ## À tester sur le S26 et le PC
 
@@ -16,7 +16,7 @@ Mis à jour le 01/12/2026 (PWA). Les chiffres viennent de mesures sur `index.htm
 - Chrono d'une étape d'échange (Champignon Suspect) : le lancer, passer sur une autre appli une minute, revenir : il doit avoir avancé d'une minute.
 - Au clavier sur le PC : Réglages s'ouvre avec Entrée, Tab reste dans la fenêtre, Échap ramène sur le bouton Réglages.
 - Réinitialiser puis Annuler : aucun fichier téléchargé.
-- PWA : Réglages › À propos doit afficher « Hors ligne : prêt » ; installer l'appli depuis le menu de Chrome, couper le réseau (mode avion), la relancer : la page et la progression sont là. Icône « 100 % » correcte sur l'écran d'accueil, y compris rognée en rond. Après un déploiement, la nouvelle version apparaît au lancement suivant, connecté.
+- PWA : Réglages › À propos doit afficher « Hors ligne : prêt » ; installer l'appli depuis le menu de Chrome, couper le réseau (mode avion), la relancer : la page et la progression sont là. Icône « 100 % / ZOOTR » lisible sur l'écran d'accueil, y compris rognée en rond. Après un déploiement, la nouvelle version apparaît au lancement suivant, connecté.
 
 ## Données à trancher
 
