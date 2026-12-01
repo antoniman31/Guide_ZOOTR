@@ -498,6 +498,32 @@ class Navigateur(unittest.TestCase):
                 return [...document.querySelectorAll('#settingsModal .reg *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > c.right + 1; }).map(e => e.id || e.className).slice(0, 5); }""")
             self.assertEqual(tropLarges, [], f"éléments hors de la carte en {t}")
 
+    def test_cartes_de_categorie_ont_une_icone_unique_visible(self):
+        # Demande d'Antoni : repérer une catégorie d'un coup d'œil. Avant, les icônes étaient masquées sous 420 px
+        # (donc sur le S26) et plusieurs étaient réutilisées (épée x3, cœur x3, clé x3...).
+        for largeur in (360, 412):
+            with self.subTest(largeur=largeur):
+                pg = self.page("light")
+                pg.set_viewport_size({"width": largeur, "height": 900})
+                cartes = pg.evaluate("""() => [...document.querySelectorAll('.stat-card[id^=card-tab-]')].map(c => {
+                    const i = c.querySelector('.stat-card-icon'), u = i && i.querySelector('use');
+                    const r = i ? i.getBoundingClientRect() : {width: 0, height: 0, left: 0};
+                    const tr = c.querySelector('.stat-card-title').getBoundingClientRect();
+                    return {id: c.id, href: u ? u.getAttribute('href') : null, w: r.width, h: r.height,
+                            gauche: r.left < tr.left, debord: c.scrollWidth > c.clientWidth + 1};
+                })""")
+                self.assertEqual(len(cartes), 27)
+                for c in cartes:
+                    self.assertTrue(c["href"], f"{c['id']} sans icône")
+                    self.assertGreaterEqual(c["w"], 24, f"{c['id']} icône invisible ou écrasée à {largeur} px ({c['w']})")
+                    self.assertTrue(c["gauche"], f"{c['id']} : l'icône doit être à gauche du titre")
+                    self.assertFalse(c["debord"], f"{c['id']} déborde à {largeur} px")
+                hrefs = [c["href"] for c in cartes]
+                doublons = sorted({h for h in hrefs if hrefs.count(h) > 1})
+                self.assertEqual(doublons, [], f"icônes réutilisées : {doublons}")
+                manquants = pg.evaluate("(h) => h.filter(x => !document.querySelector(x))", [h for h in hrefs])
+                self.assertEqual(manquants, [], f"symboles absents : {manquants}")
+
     def test_reglages_textes_courts(self):
         # Demande d'Antoni : des Réglages moins bavards. Une seule aide dans Sauvegarde, aucune dans Zone sensible (la
         # confirmation du bouton dit déjà l'essentiel), pas de doublon avec le résumé du titre, sources sur deux lignes au plus.
