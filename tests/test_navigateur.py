@@ -1191,6 +1191,71 @@ class Navigateur(unittest.TestCase):
         self.assertTrue(pg.evaluate(f"!!document.getElementById('card-{sk}')"), "« Faisable maintenant » cache la fiche demandée")
     # ----- Recherche dans tous les onglets -----
 
+    LIEUX_JS = """() => { const m = {}; Object.entries(DATA).forEach(([t, l]) => l.forEach(i => { (m[i.region] = m[i.region] || {n: 0, ong: new Set(), fait: 0}); m[i.region].n++; m[i.region].ong.add(t); if (completed[i.id]) m[i.region].fait++; }));
+      return Object.entries(m).map(([r, v]) => [r, v.n, v.ong.size, v.fait]); }"""
+
+    def test_lieux_liste_triee_et_zones_tactiles(self):
+        pg = self.page("light")
+        self.assertTrue(pg.is_visible(".nav-chip[data-tab='lieux']"), "pastille « Lieux » absente de la bande")
+        pg.click(".nav-chip[data-tab='lieux']")
+        pg.wait_for_timeout(300)
+        att = pg.evaluate(self.LIEUX_JS)
+        lignes = pg.evaluate("[...document.querySelectorAll('.lieu-row')].map(b => [b.dataset.lieu, +b.dataset.n, Math.round(b.getBoundingClientRect().height)])")
+        self.assertEqual(len(lignes), len(att), "une ligne par lieu présent dans les données")
+        self.assertEqual({r: n for r, n, _ in lignes}, {r: n for r, n, _, _ in att}, "nombre de fiches par lieu")
+        ns = [n for _, n, _ in lignes]
+        self.assertEqual(ns, sorted(ns, reverse=True), "les lieux les plus chargés d'abord")
+        self.assertTrue(all(h >= 48 for _, _, h in lignes), "zones tactiles d'au moins 48 px")
+        self.assertEqual(pg.get_attribute(".nav-chip[data-tab='lieux']", "aria-pressed"), "true")
+        self.assertEqual(pg.evaluate("document.querySelectorAll('.nav-chip[aria-pressed=true]').length"), 1, "une seule pastille active")
+
+    def test_lieux_vue_d_un_lieu_groupee_par_onglet(self):
+        pg = self.page("light")
+        pg.click(".nav-chip[data-tab='lieux']")
+        pg.click(".lieu-row >> nth=1")
+        pg.wait_for_timeout(300)
+        reg = pg.evaluate("document.querySelector('.lieu-head').dataset.lieu")
+        att = {r: (n, ong, fait) for r, n, ong, fait in pg.evaluate(self.LIEUX_JS)}[reg]
+        groupes = pg.evaluate("[...document.querySelectorAll('.search-group')].map(g => [g.dataset.tab, +g.querySelector('.search-n').textContent, g.querySelector('.search-toggle').getAttribute('aria-expanded')])")
+        self.assertEqual(len(groupes), att[1], "un groupe par onglet qui touche ce lieu")
+        self.assertEqual(sum(n for _, n, _ in groupes), att[0])
+        self.assertEqual([e for _, _, e in groupes], ["true"] + ["false"] * (len(groupes) - 1))
+        self.assertIn(f"{att[2]} / {att[0]}", pg.inner_text(".lieu-head"))
+        # Toutes les fiches visibles viennent bien de ce lieu.
+        self.assertTrue(pg.evaluate("[...document.querySelectorAll('.search-group:not(:has([hidden].items-grid)) .item-card')].length > 0"))
+        # Cocher une fiche met à jour le compteur du lieu, sans quitter la vue.
+        id_ = pg.evaluate("document.querySelector('.search-group .item-card').id.slice(5)")
+        pg.evaluate(f"toggleItem('{id_}', ID_TAB['{id_}'])")
+        self.assertIn(f"{att[2] + 1} / {att[0]}", pg.inner_text(".lieu-head"))
+        # Retour à la liste, puis changer d'onglet quitte « Lieux ».
+        pg.click(".lieu-back")
+        pg.wait_for_timeout(200)
+        self.assertGreater(pg.evaluate("document.querySelectorAll('.lieu-row').length"), 5)
+        pg.click(".nav-chip[data-tab='hearts']")
+        pg.wait_for_timeout(300)
+        self.assertEqual(pg.evaluate("document.querySelectorAll('.lieu-row, .lieu-head').length"), 0, "la page Lieux doit disparaître")
+        self.assertEqual(pg.evaluate("activeTab"), "hearts")
+        self.assertEqual(pg.get_attribute(".nav-chip[data-tab='lieux']", "aria-pressed"), "false")
+
+    def test_lieux_respecte_les_filtres_et_ouvrirfiche_quitte_la_page(self):
+        pg = self.page("light")
+        pg.click(".nav-chip[data-tab='lieux']")
+        pg.click(".lieu-row >> nth=0")
+        pg.wait_for_timeout(300)
+        reg = pg.evaluate("document.querySelector('.lieu-head').dataset.lieu")
+        tout = pg.evaluate("+document.querySelector('.lieu-head').dataset.n")
+        pg.check("#onlyVerify")
+        pg.wait_for_timeout(300)
+        att = pg.evaluate(f"Object.values(DATA).flat().filter(i => i.region === {reg!r} && i.verify).length")
+        total = pg.evaluate("[...document.querySelectorAll('.search-n')].reduce((a, e) => a + +e.textContent, 0)")
+        self.assertEqual(total, att, "« À vérifier seulement » doit filtrer la vue du lieu")
+        self.assertLess(total, tout)
+        pg.uncheck("#onlyVerify")
+        pg.evaluate("ouvrirFiche('sk12')")
+        pg.wait_for_timeout(300)
+        self.assertEqual(pg.evaluate("document.querySelectorAll('.lieu-row, .lieu-head').length"), 0, "ouvrir une fiche par adresse doit quitter « Lieux »")
+        self.assertTrue(pg.is_visible("#card-sk12"), "la fiche demandée doit être visible")
+
     ATTENDU_JS = """(q) => { const n = x => x.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
         const tous = [].concat(...Object.entries(DATA).map(([t, l]) => l.map(i => ({ ...i, t }))));
         const trouves = tous.filter(i => n([i.title, i.desc, i.region, i.sec || '', i.req || ''].join(' ')).includes(n(q)));

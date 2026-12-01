@@ -470,6 +470,20 @@
   .search-scope[hidden], .items-grid[hidden] { display: none; } /* display l'emporterait sur l'attribut hidden */
   .search-summary { margin: 0 0 var(--space-3); font-size: 0.88rem; color: var(--text-secondary); }
   .search-group { margin-bottom: var(--space-3); }
+  .lieu-intro { display: flex; flex-direction: column; gap: 2px; margin: 0 0 var(--space-2); }
+  .lieu-intro b { font-family: var(--font-display); color: var(--accent-gold-strong); }
+  .lieu-intro span, .lieu-nm small, .lieu-titre span { color: var(--text-secondary); font-size: 0.84rem; }
+  .lieu-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+  .lieu-row { width: 100%; min-height: 56px; display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-4); background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); color: var(--text-primary); font-family: inherit; font-size: 0.95rem; font-weight: 700; text-align: left; cursor: pointer; }
+  .lieu-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .lieu-nm small { font-weight: 400; }
+  .lieu-ct { color: var(--accent-gold-strong); font-variant-numeric: tabular-nums; font-size: 0.88rem; }
+  .lieu-row .icon { color: var(--accent-gold-strong); }
+  .lieu-row:focus-visible, .lieu-back:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  .lieu-head { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-3); }
+  .lieu-back { flex: none; min-height: var(--touch-min); display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); color: var(--text-primary); font-family: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+  .lieu-titre { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .lieu-titre b { font-family: var(--font-display); color: var(--accent-gold-strong); overflow-wrap: anywhere; }
   .search-head { margin: 0; font-size: inherit; }
   .search-toggle { width: 100%; min-height: 52px; display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-4); background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); color: var(--accent-gold-strong); font-family: var(--font-display); font-weight: 800; font-size: 0.92rem; letter-spacing: 0.04em; text-align: left; cursor: pointer; }
   .search-n { margin-left: auto; font-family: var(--font-sans); font-weight: 700; letter-spacing: 0; color: var(--text-secondary); }
@@ -1364,6 +1378,8 @@
   <symbol id="ic-note" viewBox="0 -960 960 960">
     <path d="M120-240v-80h480v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z"/>
   </symbol>
+  <symbol id="ic-chevron" viewBox="0 -960 960 960"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"/></symbol>
+  <symbol id="ic-back" viewBox="0 -960 960 960"><path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z"/></symbol>
   <symbol id="ic-expand" viewBox="0 -960 960 960">
     <path d="M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z"/>
   </symbol>
@@ -2864,6 +2880,7 @@ function updateDashboard() {
   updateGroupSums();
   refreshReqs();
   refreshNext(); // « Ce qui débloque le plus » dépend de tout ce qui est coché, dans tous les onglets
+  majEnteteLieu();
   updateActiveStatCard();
 }
 
@@ -2884,7 +2901,7 @@ function toggleSkullHouse(ouvert) {
 function updateSkullHouse() {
   const box = document.getElementById("skullHouse");
   if (!box) return;
-  box.hidden = activeTab !== "skulltulas" || rechercheGlobale();
+  box.hidden = activeTab !== "skulltulas" || rechercheGlobale() || !!lieuxMode;
   if (box.hidden) return;
   const total = DATA.skulltulas.length;
   const n = DATA.skulltulas.filter(i => completed[i.id]).length;
@@ -2992,6 +3009,66 @@ function updateFiltersCount() {
   btn.setAttribute("aria-label", n ? "Filtres, " + n + " actif" + (n > 1 ? "s" : "") : "Filtres");
 }
 
+/* ---------- Page « Lieux » : tout ce qu'il reste à un endroit, groupé par onglet (idée 1A d'Antoni) ---------- */
+let lieuxMode = false;  // false, « liste » (les lieux) ou « lieu » (les fiches d'un lieu) ; sortie en choisissant un onglet
+let lieuChoisi = "";
+function ouvrirLieux() {
+  lieuxMode = "liste"; lieuChoisi = "";
+  searchScope = "tab"; searchGroupOpen = {};
+  updateActiveStatCard(); updateSkullHouse(); renderContent(); scrollToContent();
+}
+function choisirLieu(reg) {
+  lieuxMode = "lieu"; lieuChoisi = reg; searchGroupOpen = {};
+  renderContent(); scrollToContent();
+}
+function lieuxRetour() { lieuxMode = "liste"; lieuChoisi = ""; searchGroupOpen = {}; renderContent(); scrollToContent(); }
+// Pour chaque lieu : nombre de fiches, d'onglets touchés et de fiches cochées, les plus chargés d'abord (comptes sans filtre).
+function statsLieux() {
+  const m = {};
+  getAllItems().forEach(i => {
+    const v = m[i.region] = m[i.region] || { reg: i.region, n: 0, fait: 0, ong: new Set() };
+    v.n++; v.ong.add(ID_TAB[i.id]); if (completed[i.id]) v.fait++;
+  });
+  return Object.values(m).sort((a, b) => b.n - a.n || a.reg.localeCompare(b.reg, "fr"));
+}
+function renderLieuxListe(main, query) {
+  const tous = statsLieux();
+  const liste = query ? tous.filter(v => normalize(v.reg).includes(query)) : tous;
+  main.innerHTML = '<div class="lieu-intro"><b>Lieux · ' + liste.length + '</b><span>Touche un lieu pour voir tout ce qu\'il y reste</span></div>';
+  if (!liste.length) { main.insertAdjacentHTML("beforeend", '<div class="empty-state">Aucun lieu ne porte ce nom.</div>'); return; }
+  const ul = document.createElement("ul");
+  ul.className = "lieu-list";
+  liste.forEach(v => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "lieu-row"; b.dataset.lieu = v.reg; b.dataset.n = v.n;
+    b.setAttribute("aria-label", v.reg + ", " + v.n + " fiches dans " + v.ong.size + " onglets, " + v.fait + " cochées");
+    b.innerHTML = '<span class="lieu-nm"></span><span class="lieu-ct">' + v.fait + " / " + v.n + '</span><svg class="icon" aria-hidden="true"><use href="#ic-chevron"/></svg>';
+    const nm = b.querySelector(".lieu-nm");
+    nm.textContent = v.reg;
+    const small = document.createElement("small");
+    small.textContent = v.ong.size + " onglets";
+    nm.appendChild(small);
+    b.addEventListener("click", () => choisirLieu(v.reg));
+    li.appendChild(b); ul.appendChild(li);
+  });
+  main.appendChild(ul);
+}
+// Cocher une fiche depuis la vue d'un lieu : le compteur de l'en-tête suit sans reconstruire la liste.
+function majEnteteLieu() {
+  if (lieuxMode !== "lieu") return;
+  const b = document.querySelector(".lieu-titre b"), v = statsLieux().find(x => x.reg === lieuChoisi);
+  if (b && v) b.textContent = v.reg + " · " + v.fait + " / " + v.n;
+}
+function enteteLieu(v) {
+  const h = document.createElement("div");
+  h.className = "lieu-head"; h.dataset.lieu = v.reg; h.dataset.n = v.n;
+  h.innerHTML = '<button type="button" class="lieu-back" onclick="lieuxRetour()"><svg class="icon" aria-hidden="true"><use href="#ic-back"/></svg><span>Tous les lieux</span></button>' +
+    '<div class="lieu-titre"><b></b><span>Tous les onglets · ' + v.ong.size + ' catégories</span></div>';
+  h.querySelector("b").textContent = v.reg + " · " + v.fait + " / " + v.n;
+  return h;
+}
+
 /* ---------- Recherche dans tous les onglets : « Cet onglet » par défaut, « Partout » groupe les résultats par onglet ---------- */
 let searchScope = "tab";   // « tab » ou « all » ; remis à « tab » dès que le texte est effacé ou qu'on change d'onglet
 let searchGroupOpen = {};  // onglet -> groupe déplié ou non ; remis à zéro à chaque nouveau texte
@@ -3002,16 +3079,19 @@ function toggleSearchGroup(tabId) {
   searchGroupOpen[tabId] = !(btn && btn.getAttribute("aria-expanded") === "true");
   renderContent();
 }
-function renderRechercheGlobale(items, main) {
+function renderRechercheGlobale(items, main, entete) {
   const par = {};
   items.forEach(i => { (par[ID_TAB[i.id]] = par[ID_TAB[i.id]] || []).push(i); });
   const onglets = TABS.map(t => t.id).filter(id => par[id]);
   main.innerHTML = "";
-  if (!onglets.length) { main.innerHTML = '<div class="empty-state">Aucune fiche ne correspond à la recherche et aux filtres actuels.</div>'; return; }
-  const resume = document.createElement("p");
-  resume.className = "search-summary";
-  resume.textContent = items.length + " fiche" + (items.length > 1 ? "s" : "") + " dans " + onglets.length + " onglet" + (onglets.length > 1 ? "s" : "");
-  main.appendChild(resume);
+  if (entete) main.appendChild(entete); // vue d'un lieu : son en-tête remplace la ligne de résumé
+  if (!onglets.length) { main.insertAdjacentHTML("beforeend", '<div class="empty-state">Aucune fiche ne correspond à la recherche et aux filtres actuels.</div>'); return; }
+  if (!entete) {
+    const resume = document.createElement("p");
+    resume.className = "search-summary";
+    resume.textContent = items.length + " fiche" + (items.length > 1 ? "s" : "") + " dans " + onglets.length + " onglet" + (onglets.length > 1 ? "s" : "");
+    main.appendChild(resume);
+  }
   onglets.forEach((tabId, k) => {
     const label = TABS.find(t => t.id === tabId).label.replace(/\s*\(\d+\)$/, "");
     const open = tabId in searchGroupOpen ? searchGroupOpen[tabId] : k === 0; // le premier groupe est déplié, les autres repliés
@@ -3031,6 +3111,7 @@ function renderRechercheGlobale(items, main) {
 }
 
 function switchTab(tabId) {
+  lieuxMode = false; lieuChoisi = ""; // choisir un onglet sort de la page « Lieux »
   searchScope = "tab"; searchGroupOpen = {}; // aller dans un onglet est un geste explicite : on en voit la liste, pas les résultats d'une recherche
   activeTab = tabId;
   selectedRegion = "";
@@ -3306,7 +3387,7 @@ function renderContent() {
   const onlyVerify = document.getElementById("onlyVerify").checked; // fiches marquées « À vérifier » : la liste à confirmer en jeu
 
   const passe = item => {
-    if (selectedRegion && item.region !== selectedRegion) return false;
+    if (lieuxMode === "lieu" ? item.region !== lieuChoisi : (selectedRegion && item.region !== selectedRegion)) return false;
     if (!eraAllows(item)) return false;
     if (hideDone && completed[item.id]) return false;
     if (onlyVerify && !item.verify) return false;
@@ -3328,6 +3409,19 @@ function renderContent() {
     document.getElementById("scopeTab").setAttribute("aria-pressed", String(searchScope === "tab"));
     document.getElementById("scopeAll").setAttribute("aria-pressed", String(searchScope === "all"));
     document.getElementById("scopeAllCount").textContent = query ? " · " + globaux.length : "";
+  }
+  const barLieu = document.getElementById("regionSelectorBar");
+  if (barLieu) barLieu.style.display = lieuxMode ? "none" : ""; // le sélecteur « Lieu » d'un onglet n'a pas de sens sur la page Lieux
+  if (lieuxMode) {
+    if (scopeEl) scopeEl.hidden = true;
+    if (noteEl) noteEl.hidden = true;
+    searchEl.placeholder = lieuxMode === "liste" ? "Un lieu…" : "Dans ce lieu…";
+    if (!_maisonMasquee) { _maisonMasquee = true; updateSkullHouse(); }
+    if (lieuxMode === "liste") { renderLieuxListe(main, query); return; }
+    const v = statsLieux().find(x => x.reg === lieuChoisi);
+    if (!v) { lieuxRetour(); return; }
+    renderRechercheGlobale(getAllItems().filter(passe), main, enteteLieu(v));
+    return;
   }
   const global = searchScope === "all" && !!query;
   searchEl.placeholder = global ? "Partout…" : "Dans " + tabCourt + "…";
@@ -3626,7 +3720,7 @@ function ouvrirFiche(id) {
   const doable = document.getElementById("onlyDoable"); if (doable) doable.checked = false;
   const nuit = document.getElementById("onlyNight"); if (nuit) nuit.checked = false;
   if (eraFilter !== "all") setEra("all");
-  if (activeTab !== ID_TAB[id]) switchTab(ID_TAB[id]);
+  if (activeTab !== ID_TAB[id] || lieuxMode) switchTab(ID_TAB[id]);
   expanded[id] = true;
   goToItem(id);
 }
@@ -3991,6 +4085,25 @@ function buildNav() {
     b.addEventListener("click", () => chooseTab(id));
     el.appendChild(b);
   });
+  // Dernière pastille : la page « Lieux » (pas un onglet de données), séparée des catégories.
+  const sep = document.createElement("span");
+  sep.className = "nav-sep";
+  sep.setAttribute("aria-hidden", "true");
+  el.appendChild(sep);
+  const bl = document.createElement("button");
+  bl.type = "button";
+  bl.className = "nav-chip";
+  bl.dataset.tab = "lieux";
+  bl.setAttribute("aria-pressed", "false");
+  const ll = document.createElement("span");
+  ll.className = "nav-chip-label";
+  ll.textContent = "Lieux";
+  const lc = document.createElement("span");
+  lc.className = "nav-chip-count";
+  lc.id = "navc-lieux";
+  bl.append(ll, lc);
+  bl.addEventListener("click", ouvrirLieux);
+  el.appendChild(bl);
 }
 
 function updateNav() {
@@ -4002,10 +4115,17 @@ function updateNav() {
     if (c) c.textContent = list.filter(i => completed[i.id]).length + "/" + list.length;
     const b = el.querySelector('.nav-chip[data-tab="' + id + '"]');
     if (b) {
-      b.setAttribute("aria-pressed", String(activeTab === id));
-      if (activeTab === id) el.scrollLeft = b.offsetLeft - (el.clientWidth - b.offsetWidth) / 2;
+      b.setAttribute("aria-pressed", String(activeTab === id && !lieuxMode));
+      if (activeTab === id && !lieuxMode) el.scrollLeft = b.offsetLeft - (el.clientWidth - b.offsetWidth) / 2;
     }
   });
+  const bl = el.querySelector('.nav-chip[data-tab="lieux"]');
+  if (bl) {
+    bl.setAttribute("aria-pressed", String(!!lieuxMode));
+    if (lieuxMode) el.scrollLeft = bl.offsetLeft - (el.clientWidth - bl.offsetWidth) / 2;
+    const cl = document.getElementById("navc-lieux");
+    if (cl) cl.textContent = String(statsLieux().length);
+  }
   const all = getAllItems();
   const done = all.filter(i => completed[i.id]).length;
   const fill = document.getElementById("navBarFill");
