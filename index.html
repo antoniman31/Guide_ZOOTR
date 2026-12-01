@@ -476,6 +476,15 @@
     height: 20px;
   }
 
+  /* Réglages : choix à plusieurs boutons (thème) ; le bouton actif porte aria-pressed="true". */
+  .segment { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); margin-bottom: var(--space-2); }
+  .segment .btn { width: 100%; padding-inline: var(--space-2); }
+  .segment .btn[aria-pressed="true"] { background: var(--accent-gold); color: var(--text-on-accent); border-color: var(--accent-gold-strong); }
+  .settings-label { font-size: 0.9rem; color: var(--text-secondary); margin: var(--space-2) 0 var(--space-1); }
+  .settings-toggles { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); }
+  /* Fées coupées par réglage : même effet que prefers-reduced-motion, mais voulu par Antoni. */
+  html[data-fees="0"] .fairies { display: none; }
+
   /* Sélecteur de lieux (liste déroulante + filtre actif) */
   .region-selector-bar {
     display: flex;
@@ -1647,10 +1656,26 @@
     </div>
     <p class="save-warn">Ta progression est liée à l'adresse de la page&nbsp;: exporte avant de changer d'adresse.</p>
     <h3 class="settings-sub">Affichage</h3>
-    <label class="toggle-hide">
-      <input type="checkbox" id="wakeToggle" onchange="setWake(this.checked)">
-      <span>Écran toujours allumé</span>
-    </label>
+    <p class="settings-label" id="themeLabel">Thème</p>
+    <div class="segment" role="group" aria-labelledby="themeLabel">
+      <button type="button" class="btn" data-theme-choix="system" aria-pressed="false" onclick="setTheme('system')">Système</button>
+      <button type="button" class="btn" data-theme-choix="light" aria-pressed="false" onclick="setTheme('light')">Clair</button>
+      <button type="button" class="btn" data-theme-choix="dark" aria-pressed="false" onclick="setTheme('dark')">Sombre</button>
+    </div>
+    <div class="settings-toggles">
+      <label class="toggle-hide">
+        <input type="checkbox" id="wakeToggle" onchange="setWake(this.checked)">
+        <span>Écran toujours allumé</span>
+      </label>
+      <label class="toggle-hide">
+        <input type="checkbox" id="splashToggle" onchange="setReglageBool('oot_100_splash', this.checked)">
+        <span>Écran de démarrage</span>
+      </label>
+      <label class="toggle-hide">
+        <input type="checkbox" id="feesToggle" onchange="setFees(this.checked)">
+        <span>Lueurs de fées</span>
+      </label>
+    </div>
     <h3 class="settings-sub">À propos</h3>
     <div class="signature">
       <button type="button" class="am31" id="am31Btn" data-couleur="app" aria-label="Logo AM.31. Double appui : alterner la couleur de l'appli et le bleu d'origine.">
@@ -2316,6 +2341,7 @@ function setTheme(theme) {
   if (lblEl) lblEl.textContent = THEME_NAMES[theme] || "Système";
   const btn = document.getElementById("themeCycleBtn");
   if (btn) btn.setAttribute("aria-label", THEME_LABELS[theme] || "Changer de thème");
+  document.querySelectorAll("[data-theme-choix]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeChoix === theme)));
 }
 
 const THEME_CYCLE = ["system", "dark", "light"];
@@ -2331,6 +2357,26 @@ function initTheme() {
     saved = localStorage.getItem("oot_100_theme") || "system";
   } catch (e) {}
   setTheme(saved);
+}
+
+/* Réglages « oui/non » mémorisés dans localStorage : « 0 » = coupé, absent ou « 1 » = actif (actif par défaut).
+   Une écriture refusée se voit à l'écran (règle de robustesse) mais le réglage reste appliqué pour cette session. */
+function lireReglageBool(cle) {
+  try { return localStorage.getItem(cle) !== "0"; } catch (e) { return true; }
+}
+function setReglageBool(cle, on) {
+  try { localStorage.setItem(cle, on ? "1" : "0"); }
+  catch (e) { showError("Réglage non enregistré : le stockage du navigateur est refusé. Libère de la place ou autorise-le, puis réessaie."); }
+}
+function setFees(on) {
+  document.documentElement.setAttribute("data-fees", on ? "1" : "0");
+  setReglageBool("oot_100_fees", on);
+}
+function initReglagesAffichage() {
+  const fees = lireReglageBool("oot_100_fees");
+  document.documentElement.setAttribute("data-fees", fees ? "1" : "0");
+  const f = document.getElementById("feesToggle"); if (f) f.checked = fees;
+  const sp = document.getElementById("splashToggle"); if (sp) sp.checked = lireReglageBool("oot_100_splash");
 }
 
 function initFairies() {
@@ -3438,6 +3484,7 @@ function buildLabel() {
 function initSplash() {
   const el = document.getElementById("splash");
   if (!el) return;
+  if (!lireReglageBool("oot_100_splash")) { el.remove(); return; }
   let vu = false;
   try { vu = sessionStorage.getItem("oot_splash_vu") === "1"; sessionStorage.setItem("oot_splash_vu", "1"); }
   catch (e) { /* stockage refusé : on montre l'écran, il disparaît quand même */ }
@@ -3470,6 +3517,7 @@ buildNav();
 initTheme();
 loadState();
 initFairies();
+initReglagesAffichage();
 updateDashboard();
 
 const buildVersionEl = document.getElementById("buildVersion");
