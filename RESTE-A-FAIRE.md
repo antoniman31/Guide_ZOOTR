@@ -25,6 +25,7 @@ Mis à jour le 01/12/2026 (Réglages en sections). Les chiffres viennent de mesu
 - Réglages en cinq cartes repliables : vérifier sur le S26 que chaque en-tête et chaque interrupteur se viennent facilement au doigt, que les résumés à droite restent lisibles aux trois tailles de texte, et que l'ouverture d'une carte ne fait pas sauter la fenêtre.
 - Réglages après raccourcissement des textes : relire sur le S26 l'avertissement unique de Sauvegarde, les sources sur deux lignes, le texte « prêt. » / « indisponible » de l'état hors ligne, et que le résumé « jamais exportée » ou la date du titre de Sauvegarde suffit sans la ligne retirée.
 - Réseau lent : sur le S26, avec un Wi-Fi très faible (ou en s'éloignant du routeur), ouvrir l'appli installée : la page doit s'afficher en 3 à 4 s environ au lieu d'attendre le réseau. Non mesuré sur un vrai réseau, seulement avec un serveur local simulé.
+- Maison des Skulltulas (onglet Skulltulas) : cocher des Skulltulas, la jauge et les états (« encore n », « À récupérer », « Obtenu ») suivent ; toucher une ligne ouvre la fiche de la récompense dans son onglet ; le bloc se lit bien aux trois tailles de texte.
 - Compteur de cœurs : cocher des quarts et un réceptacle, le total (sur 20) et le quart en cours suivent, en clair et en sombre.
 - Liens directs : bouton « Lien » d'une fiche dépliée sur le S26 (le partage Android s'ouvre) et sur le PC (« Lien copié. ») ; ouvrir l'adresse copiée dans un nouvel onglet : la bonne fiche s'ouvre, dépliée, même si un filtre était actif.
 - Filtre « À vérifier seulement » : sur le S26, vérifier que les deux cases de la barre de filtres tiennent (sur une ligne ou deux), se visent au doigt et que la liste filtrée est celle attendue dans Cœurs (6 fiches) et Clés & Cartes (26).
@@ -35,6 +36,7 @@ Mis à jour le 01/12/2026 (Réglages en sections). Les chiffres viennent de mesu
 
 ## Données à trancher
 
+- Palier 100 de la Maison des Skulltulas : « 200 rubis par visite » vient de deux guides lus en résumé seulement (Puissance Zelda, Zeldacentral) ; paliers 10 à 50 concordants. À confirmer en jeu, puis retirer « à vérifier » du bloc.
 - Améliorations Mojo : les pages de Puissance Zelda (Arbre Mojo, quêtes annexes) ne couvrent pas les paliers de Bâtons et de Noix Mojo ; seul Zeldacentral les compte. Aucune fiche ajoutée faute de seconde source ; à confirmer en jeu avant d'ajouter 2 à 4 fiches (deux sont peut-être déjà dans les étapes « Scène de la Forêt » de l'onglet Masques).
 - Vache #8 (`cl91`, Forteresse Gerudo) : aucune source lue ne la confirme ; la garder « À vérifier » ou la retirer (la case cochée disparaîtrait, exporter avant).
 - Skulltulas #18, #99 et #100 : tranché le 01/12/2026, les fiches sont déjà telles que choisies (#18 lieu et Grappin du guide avec texte à nous, #99 Enfant, #100 Adulte d'après les objets requis, déduction non confirmée par le guide). Elles gardent « À vérifier » : à confirmer en jeu, puis retirer la mention.

@@ -922,6 +922,31 @@ class Navigateur(unittest.TestCase):
         attente = time.time() - t0
         self.assertIn("Compagnon", pg.title())
         self.assertLess(attente, 8, f"page prête après {attente:.1f} s : le service worker attend le réseau au lieu de servir sa copie")
+    # ----- Maison des Skulltulas -----
+
+    def test_maison_des_skulltulas(self):
+        pg = self.page("light")
+        etat = lambda n: pg.evaluate(f"(document.querySelector('#skullHouse [data-palier=\"{n}\"] .sh-etat')||{{}}).textContent || ''")
+        self.assertTrue(pg.is_visible("#skullHouse"), "bloc absent de l'onglet Skulltulas")
+        self.assertIn("0 / 100", pg.evaluate("document.getElementById('skullHouse').innerText"))
+        self.assertIn("encore 10", etat(10))
+        pg.evaluate("DATA.skulltulas.slice(0, 10).forEach(i => toggleItem(i.id, 'skulltulas'))")
+        self.assertIn("À récupérer", etat(10), "palier atteint mais récompense non cochée")
+        self.assertIn("encore 10", etat(20))
+        pg.evaluate("toggleItem('eq23', 'ameliorations')")
+        self.assertIn("Obtenu", etat(10), "récompense cochée dans l'onglet Améliorations")
+        # Les 6 paliers : 10, 20, 30, 40, 50, 100.
+        self.assertEqual(pg.evaluate("[...document.querySelectorAll('#skullHouse [data-palier]')].map(e => e.dataset.palier).join(',')"), "10,20,30,40,50,100")
+        # Ailleurs que dans Skulltulas, le bloc est caché.
+        pg.evaluate("switchTab('chants')")
+        self.assertFalse(pg.is_visible("#skullHouse"), "bloc visible hors de l'onglet Skulltulas")
+
+    def test_maison_des_skulltulas_ouvre_la_fiche(self):
+        pg = self.page("light")
+        pg.click("#skullHouse [data-palier='30'] button")
+        pg.wait_for_timeout(500)
+        self.assertEqual(pg.evaluate("activeTab"), "ameliorations", "onglet de la récompense non ouvert")
+        self.assertEqual(pg.get_attribute("#card-eq25 .item-main", "aria-expanded"), "true", "fiche non dépliée")
 
 
 if __name__ == "__main__":
