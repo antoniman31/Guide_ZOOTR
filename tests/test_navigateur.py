@@ -1,4 +1,5 @@
 """Niveau lourd : Chrome (Playwright). Mesure le contraste AA, le focus visible et les zones tactiles à 412 px, en clair et en sombre."""
+import json
 import base64, os, unittest
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -544,6 +545,32 @@ class Navigateur(unittest.TestCase):
         # loadState() plutôt que de recharger la page : le rechargement rendait ce test instable (une fois sur deux).
         pg.evaluate("localStorage.setItem('oot_sw2_save', JSON.stringify({pg13: true})); loadState();")
         self.assertEqual(pg.evaluate("['pg13','pg42','pg33'].map(i => !!completed[i])"), [True, False, False])
+
+    def test_import_aligne_les_fiches_liees(self):
+        # Un fichier ou un code où le boss est coché sans son réceptacle ni sa pierre doit être aligné, comme au premier
+        # chargement ; sinon l'incohérence reste jusqu'au prochain clic.
+        pg = self.page("light")
+        fichier = {"completed": {"pg13": True, "hc13": True}, "skList": "pz1"}
+        pg.set_input_files("#importFile", files=[{"name": "sauvegarde.json", "mimeType": "application/json",
+                                                   "buffer": json.dumps(fichier).encode()}])
+        pg.wait_for_function("!!completed.pg42")
+        self.assertEqual(pg.evaluate("['pg13','pg42','pg33','hc13','cl107'].map(i => !!completed[i])"), [True] * 5)
+        msg = pg.evaluate("document.getElementById('errorText').textContent")
+        self.assertIn("3 case(s) cochée(s) automatiquement", msg)
+        self.assertTrue(pg.evaluate("document.getElementById('errorBanner').classList.contains('show')"))
+        # Un fichier déjà cohérent ne produit aucun message.
+        pg.evaluate("hideError()")
+        coherent = {"completed": {"pg13": True, "pg42": True, "pg33": True}, "skList": "pz1"}
+        pg.set_input_files("#importFile", files=[{"name": "ok.json", "mimeType": "application/json", "buffer": json.dumps(coherent).encode()}])
+        pg.wait_for_function("!completed.hc13")
+        self.assertFalse(pg.evaluate("document.getElementById('errorBanner').classList.contains('show')"))
+        # Même chose par code de sauvegarde.
+        pg.evaluate("""() => {
+            const code = CODE_PREFIX + toB64(JSON.stringify({completed: ['pg14'], sk: 'pz1'}));
+            document.getElementById('codeArea').value = code; applyCode();
+        }""")
+        self.assertEqual(pg.evaluate("['pg14','pg43','pg34'].map(i => !!completed[i])"), [True] * 3)
+        self.assertIn("2 case(s) cochée(s) automatiquement", pg.evaluate("document.getElementById('errorText').textContent"))
 
     def test_liens_signales_sur_les_fiches_et_poes_ames(self):
         pg = self.page("light")

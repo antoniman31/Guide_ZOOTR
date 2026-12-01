@@ -2320,6 +2320,7 @@ const LIEN_DE = {}, ID_TAB = {}, ITEM_PAR_ID = {};
   LIENS.forEach((g, n) => g.forEach(id => { LIEN_DE[id] = n; }));
 })();
 function groupeDe(id) { return LIEN_DE[id] === undefined ? [id] : LIENS[LIEN_DE[id]]; }
+function msgAlignement(n) { return n + " case(s) cochée(s) automatiquement : ces fiches se cochent avec une fiche déjà cochée."; }
 // Coche toute fiche dont une liée l'est déjà ; renvoie le nombre de cases ajoutées.
 function aligner() {
   let n = 0;
@@ -2393,7 +2394,7 @@ function loadState() {
       if (ajoutees) {
         try { localStorage.setItem("oot_sw2_save_avant_liens", avant); } catch (e) {}
         saveState();
-        showError(ajoutees + " case(s) cochée(s) automatiquement : ces fiches se cochent avec une fiche déjà cochée. Ton ancienne sauvegarde est gardée dans le navigateur.");
+        showError(msgAlignement(ajoutees) + " Ton ancienne sauvegarde est gardée dans le navigateur.");
       }
       try { localStorage.setItem("oot_sw2_liens", "1"); } catch (e) {} // sans cela l'alignement se referait à chaque ouverture
     }
@@ -3310,12 +3311,14 @@ function applyCode() {
     closeCodeModal();
     pushUndo(`Code restauré : ${Object.keys(clean).length} cases`);
     completed = clean;
+    const ajoutees = aligner(); // un code incohérent (boss coché sans son réceptacle) est aligné comme au premier chargement
     notes = n;
     if (scarecrowValid(obj.sc)) scarecrowSet(obj.sc);
     syncCelebrated();
     updateDashboard();
     renderContent();
     hideError();
+    if (ajoutees) showError(msgAlignement(ajoutees));
   } catch (e) {
     msg.textContent = "Code invalide ou incomplet. Copie-le en entier, sans rien ajouter.";
   }
@@ -3430,6 +3433,7 @@ function importSave(e) {
       }
       pushUndo(`Import JSON : ${Object.keys(clean).length} cases`);
       completed = clean;
+      const ajoutees = aligner();
       if (raw.notes && typeof raw.notes === "object") notes = cleanNotes(oldList ? migrateSkIds(raw.notes).out : raw.notes);
       // Mélodie de l'Épouvantail : reprise seulement si le fichier en porte une valide (les vieux exports n'en ont pas).
       if (scarecrowValid(raw.scarecrow)) scarecrowSet(raw.scarecrow);
@@ -3437,6 +3441,7 @@ function importSave(e) {
       updateDashboard();
       renderContent();
       hideError();
+      if (ajoutees) showError(msgAlignement(ajoutees));
     } catch (err) {
       showError("Le fichier JSON importé est invalide ou corrompu ; sélectionnez une sauvegarde valide.");
     } finally {
