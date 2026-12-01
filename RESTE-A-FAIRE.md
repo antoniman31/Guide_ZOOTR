@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 01/12/2026 (Réglages › Infos). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
+Mis à jour le 01/12/2026 (Réglages en sections). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
 
 ## À tester sur le S26 et le PC
 
@@ -22,6 +22,7 @@ Mis à jour le 01/12/2026 (Réglages › Infos). Les chiffres viennent de mesure
 - Taille du texte : essayer les trois crans sur le S26, vérifier qu'aucun texte n'est coupé (surtout les fiches ouvertes, la bande de navigation et les partitions) et que les boutons restent faciles à viser.
 - Réglages › Sauvegarde : exporter en JSON et vérifier la date affichée (heure de Paris) ; changer le pas du rappel ; « Forcer la mise à jour » avec réseau sur l'appli installée (la page se recharge, la progression est intacte) puis en mode avion (message de refus). Non couvert par un test : la désinscription du service worker elle-même.
 - Réglages › À propos : « Copier les infos » sur le S26 (le presse-papiers exige https : sinon le texte s'affiche à copier à la main) ; relire la liste des sources : ce qu'elle attribue à chaque guide vient des mentions dans les fiches, pas d'une relecture des guides.
+- Réglages en cinq cartes repliables : vérifier sur le S26 que chaque en-tête et chaque interrupteur se viennent facilement au doigt, que les résumés à droite restent lisibles aux trois tailles de texte, et que l'ouverture d'une carte ne fait pas sauter la fenêtre.
 
 ## Données à trancher
 

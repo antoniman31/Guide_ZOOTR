@@ -476,12 +476,38 @@
     height: 20px;
   }
 
-  /* Réglages : choix à plusieurs boutons (thème) ; le bouton actif porte aria-pressed="true". */
-  .segment { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); margin-bottom: var(--space-2); }
-  .segment .btn { width: 100%; padding-inline: var(--space-2); }
+  /* Réglages : cinq cartes repliables (une seule ouverte à la fois), mêmes composants partout :
+     rangée de 56 px, interrupteur, choix à trois boutons, texte d'aide. Tout en jetons, rien en dur. */
+  .reg { background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); margin-top: var(--space-3); overflow: hidden; }
+  .reg--danger { border-color: var(--danger-border); }
+  .reg__titre { margin: 0; font-size: inherit; }
+  .reg__btn { width: 100%; min-height: 60px; display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-4); background: transparent; border: 0; color: var(--accent-gold-strong); font-family: var(--font-display); font-size: 0.92rem; letter-spacing: 0.08em; text-transform: uppercase; text-align: left; cursor: pointer; }
+  .reg--danger .reg__btn { color: var(--accent-danger); }
+  .reg__nom { flex: none; }
+  .reg__resume { margin-left: auto; min-width: 0; font-family: var(--font-sans); font-size: 0.82rem; letter-spacing: 0; text-transform: none; color: var(--text-secondary); text-align: right; }
+  .reg__chev { transition: transform 0.15s ease; flex: none; }
+  .reg__btn[aria-expanded="true"] .reg__chev { transform: rotate(180deg); }
+  .reg__pan { padding: 0 var(--space-4) var(--space-4); border-top: 1px solid var(--border-subtle); }
+  .reg__pan[hidden] { display: none; }
+  .reg__champ { padding-top: var(--space-3); }
+  /* Préfixe .reg : sans lui, « .modal-card p » (plus spécifique) écrase la taille, la couleur et la marge de ces textes. */
+  .reg .reg__lib { font-size: 0.95rem; color: var(--text-primary); margin: 0 0 var(--space-2); }
+  .reg .reg__aide { font-size: 0.85rem; color: var(--text-secondary); margin: var(--space-2) 0 0; }
+  .reg__paire { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+  .reg__paire .btn, .reg__plein { width: 100%; padding-inline: var(--space-2); }
+  .reg__ligne { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); border-top: 1px solid var(--border-subtle); margin-top: var(--space-3); cursor: pointer; }
+  .reg__pan > .reg__ligne:first-child { border-top: 0; margin-top: 0; }
+  .reg__sw { -webkit-appearance: none; appearance: none; flex: none; margin: 0; width: 52px; height: 30px; border-radius: 15px; cursor: pointer;
+    border: 1px solid var(--border-strong); background-color: var(--surface-3);
+    background-image: radial-gradient(circle, var(--text-secondary) 0 11px, transparent 12px);
+    background-size: 28px 28px; background-repeat: no-repeat; background-position: 1px center; transition: background-position 0.15s ease; }
+  .reg__sw:checked { background-color: var(--accent-gold); border-color: var(--accent-gold-strong);
+    background-image: radial-gradient(circle, var(--text-on-accent) 0 11px, transparent 12px); background-position: 21px center; }
+  /* Choix à trois boutons : un rail, le choix actif en or. Chaque bouton garde 48 px de haut (zone tactile). */
+  .segment { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-1); padding: var(--space-1); background: var(--surface-3); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+  .segment .btn { width: 100%; min-height: var(--touch-min); padding-inline: var(--space-1); font-size: 0.88rem; border-color: transparent; background: transparent; }
+  .segment .btn:hover { background: var(--surface-2); color: var(--text-primary); }
   .segment .btn[aria-pressed="true"] { background: var(--accent-gold); color: var(--text-on-accent); border-color: var(--accent-gold-strong); }
-  .settings-label { font-size: 0.9rem; color: var(--text-secondary); margin: var(--space-2) 0 var(--space-1); }
-  .settings-toggles { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); }
   /* Fées coupées par réglage : même effet que prefers-reduced-motion, mais voulu par Antoni. */
   html[data-fees="0"] .fairies { display: none; }
   /* Taille du texte : toute la page est en rem (mesuré : 570 éléments de texte sur 570 suivent la taille de base), donc la taille de base suffit. */
@@ -941,10 +967,6 @@
   .top-row .theme-cycle:last-child { justify-self: end; }
   .settings-card { text-align: left; max-width: 460px; width: calc(100vw - 32px); max-height: 90vh; overflow-y: auto; }
   .settings-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-  .settings-sub { font-family: var(--font-display); font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-gold-strong); margin: var(--space-4) 0 var(--space-2); }
-  .settings-danger { color: var(--accent-danger); border-top: 1px solid var(--border-subtle); padding-top: var(--space-3); }
-  .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
-  .settings-grid .btn { width: 100%; justify-content: center; text-align: center; padding-inline: var(--space-2); }
 
   .h1-kicker, .h1-line { display: block; }
   .h1-kicker { font-size: 0.55em; letter-spacing: 0.3em; margin-bottom: 0.2em; opacity: 0.9; }
@@ -1029,46 +1051,6 @@
   .mask-table tbody tr + tr > * { border-top: 1px solid var(--border-subtle); }
   .mask-table-note { margin-top: var(--space-3); font-size: 0.78rem; color: var(--text-secondary); text-align: center; }
 
-  .settings-subrow { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-2); margin: var(--space-4) 0 var(--space-2); }
-  .settings-subrow .settings-sub { margin: 0; }
-  .info-btn {
-    position: relative;
-    width: var(--touch-min);
-    height: var(--touch-min);
-    margin: -10px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--accent-gold-strong);
-    font-family: Georgia, serif;
-    font-style: italic;
-    font-weight: 700;
-    font-size: 0.9rem;
-    cursor: pointer;
-  }
-  .info-btn::before {
-    content: "";
-    position: absolute;
-    inset: 10px;
-    border-radius: 50%;
-    border: 1px solid var(--border-strong);
-    background: var(--surface-2);
-    z-index: -1;
-  }
-  .info-btn { isolation: isolate; }
-  .info-btn[aria-expanded="true"] { color: var(--text-on-accent); }
-  .info-btn[aria-expanded="true"]::before { background: var(--accent-gold); }
-  .save-info {
-    background: var(--surface-2);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
-    padding: var(--space-2) var(--space-3);
-    margin-bottom: var(--space-3);
-  }
-  .save-info[hidden] { display: none; }
-  .save-info p { font-size: 0.82rem; color: var(--text-secondary); margin: 2px 0; }
-  .save-info strong { color: var(--accent-gold-strong); }
-  .save-warn { font-size: 0.78rem; color: var(--text-secondary); margin-top: var(--space-2); }
 
   /* ===== v4.0 : en-tête persistant ===== */
   .sticky-nav {
@@ -1632,92 +1614,123 @@
       <h2 id="settingsTitle">Réglages</h2>
       <button type="button" class="btn" onclick="closeSettings()" aria-label="Fermer les réglages">Fermer</button>
     </div>
-    <div class="settings-subrow">
-      <h3 class="settings-sub">Fichier JSON</h3>
-      <button type="button" class="info-btn" id="infoBtn-json" aria-expanded="false" aria-controls="info-json" aria-label="Aide sur le fichier JSON" onclick="toggleInfo('json')">i</button>
-    </div>
-    <div class="save-info" id="info-json" hidden>
-      <p>Fichier à garder sur le téléphone : tu l'exportes, puis tu l'importes.</p>
-      <p>Importer remplace ta progression (Annuler pendant 8 s).</p>
-    </div>
-    <div class="settings-grid">
-      <button type="button" class="btn" onclick="exportSave()"><svg class="icon"><use href="#ic-download"/></svg><span>Exporter JSON</span></button>
-      <button type="button" class="btn" onclick="document.getElementById('importFile').click()"><svg class="icon"><use href="#ic-upload"/></svg><span>Importer JSON</span></button>
-      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importSave(event)">
-    </div>
-    <div class="settings-subrow">
-      <h3 class="settings-sub">Code</h3>
-      <button type="button" class="info-btn" id="infoBtn-code" aria-expanded="false" aria-controls="info-code" aria-label="Aide sur le code" onclick="toggleInfo('code')">i</button>
-    </div>
-    <div class="save-info" id="info-code" hidden>
-      <p>Même chose en texte : tu le copies, tu l'envoies (WhatsApp, notes), tu le colles ailleurs.</p>
-      <p>Importer remplace ta progression (Annuler pendant 8 s).</p>
-    </div>
-    <div class="settings-grid">
-      <button type="button" class="btn" onclick="openCodeModal('export')"><span>Exporter en code</span></button>
-      <button type="button" class="btn" onclick="openCodeModal('import')"><span>Importer un code</span></button>
-    </div>
-    <p class="save-warn">Ta progression est liée à l'adresse de la page&nbsp;: exporte avant de changer d'adresse.</p>
-    <h3 class="settings-sub">Affichage</h3>
-    <p class="settings-label" id="themeLabel">Thème</p>
-    <div class="segment" role="group" aria-labelledby="themeLabel">
-      <button type="button" class="btn" data-theme-choix="system" aria-pressed="false" onclick="setTheme('system')">Système</button>
-      <button type="button" class="btn" data-theme-choix="light" aria-pressed="false" onclick="setTheme('light')">Clair</button>
-      <button type="button" class="btn" data-theme-choix="dark" aria-pressed="false" onclick="setTheme('dark')">Sombre</button>
-    </div>
-    <p class="settings-label" id="texteLabel">Taille du texte</p>
-    <div class="segment" role="group" aria-labelledby="texteLabel">
-      <button type="button" class="btn" data-texte-choix="normal" aria-pressed="true" onclick="setTexte('normal')">Normal</button>
-      <button type="button" class="btn" data-texte-choix="grand" aria-pressed="false" onclick="setTexte('grand')">Grand</button>
-      <button type="button" class="btn" data-texte-choix="tres-grand" aria-pressed="false" onclick="setTexte('tres-grand')">Très grand</button>
-    </div>
-    <div class="settings-toggles">
-      <label class="toggle-hide">
-        <input type="checkbox" id="wakeToggle" onchange="setWake(this.checked)">
-        <span>Écran toujours allumé</span>
-      </label>
-      <label class="toggle-hide">
-        <input type="checkbox" id="splashToggle" onchange="setReglageBool('oot_100_splash', this.checked)">
-        <span>Écran de démarrage</span>
-      </label>
-      <label class="toggle-hide">
-        <input type="checkbox" id="feesToggle" onchange="setFees(this.checked)">
-        <span>Lueurs de fées</span>
-      </label>
-    </div>
-    <h3 class="settings-sub">Sauvegarde</h3>
-    <div class="settings-toggles">
-      <label class="toggle-hide">
-        <input type="checkbox" id="rappelToggle" onchange="setRappel(this.checked)">
-        <span>Rappel d'export</span>
-      </label>
-    </div>
-    <p class="settings-label" id="pasLabel">Me rappeler toutes les</p>
-    <div class="segment" role="group" aria-labelledby="pasLabel">
-      <button type="button" class="btn" data-pas-choix="25" aria-pressed="false" onclick="setRappelPas(25)">25 cases</button>
-      <button type="button" class="btn" data-pas-choix="50" aria-pressed="true" onclick="setRappelPas(50)">50 cases</button>
-      <button type="button" class="btn" data-pas-choix="100" aria-pressed="false" onclick="setRappelPas(100)">100 cases</button>
-    </div>
-    <p class="signature__version" id="dernierExport" role="status"></p>
-    <h3 class="settings-sub">Application</h3>
-    <button type="button" class="btn" onclick="forcerMiseAJour()"><svg class="icon"><use href="#ic-refresh"/></svg><span>Forcer la mise à jour</span></button>
-    <p class="signature__version" id="majMsg" role="status"></p>
-    <h3 class="settings-sub">À propos</h3>
-    <div class="signature">
-      <button type="button" class="am31" id="am31Btn" data-couleur="app" aria-label="Logo AM.31. Double appui : alterner la couleur de l'appli et le bleu d'origine.">
-        <span class="am31__logo" aria-hidden="true"><i class="am31__c"></i><i class="am31__r"></i><i class="am31__l"></i></span>
-      </button>
-      <p class="signature__texte">Fait par <b>AntoniMan31/Claude Code</b></p>
-      <p class="signature__version" id="signatureVersion"></p>
-    </div>
-    <p class="signature__version" id="horsLigne" role="status"></p>
-    <button type="button" class="btn" onclick="copierInfos()"><span>Copier les infos</span></button>
-    <p class="signature__version" id="infosMsg" role="status"></p>
-    <textarea id="infosArea" class="note-field" rows="6" readonly hidden spellcheck="false" aria-label="Infos à copier à la main"></textarea>
-    <p class="settings-label" id="sourcesLabel">Sources consultées</p>
-    <p class="signature__version" aria-labelledby="sourcesLabel">Guides reformulés, aucun texte copié : Puissance Zelda (numérotation des Skulltulas, pêche), Zeldacentral (prix, partitions, Mojo), Zelda Dungeon (clés et cartes du jeu d'origine), Zelda Wiki et Nexzy (ordre des pierres à potin). Les fiches « À vérifier » signalent les écarts entre guides ; rien n'a été confirmé dans le remake sur l'appareil.</p>
-    <h3 class="settings-sub settings-danger">Zone sensible</h3>
-    <button type="button" class="btn btn-danger" onclick="resetSave()"><svg class="icon"><use href="#ic-refresh"/></svg><span>Réinitialiser</span></button>
+    <section class="reg">
+      <h3 class="reg__titre"><button type="button" class="reg__btn" id="regBtn-affichage" aria-expanded="true" aria-controls="regPan-affichage" onclick="ouvrirSection('affichage')">
+        <svg class="icon"><use href="#ic-palette"/></svg><span class="reg__nom">Affichage</span><span class="reg__resume" id="regResume-affichage"></span><svg class="icon reg__chev"><use href="#ic-expand"/></svg>
+      </button></h3>
+      <div class="reg__pan" id="regPan-affichage" role="region" aria-labelledby="regBtn-affichage">
+        <div class="reg__champ">
+          <p class="reg__lib" id="themeLabel">Thème</p>
+          <div class="segment" role="group" aria-labelledby="themeLabel">
+          <button type="button" class="btn" data-theme-choix="system" aria-pressed="false" onclick="setTheme('system')">Système</button>
+          <button type="button" class="btn" data-theme-choix="light" aria-pressed="false" onclick="setTheme('light')">Clair</button>
+          <button type="button" class="btn" data-theme-choix="dark" aria-pressed="false" onclick="setTheme('dark')">Sombre</button>
+          </div>
+        </div>
+        <div class="reg__champ">
+          <p class="reg__lib" id="texteLabel">Taille du texte</p>
+          <div class="segment" role="group" aria-labelledby="texteLabel">
+          <button type="button" class="btn" data-texte-choix="normal" aria-pressed="true" onclick="setTexte('normal')">Normal</button>
+          <button type="button" class="btn" data-texte-choix="grand" aria-pressed="false" onclick="setTexte('grand')">Grand</button>
+          <button type="button" class="btn" data-texte-choix="tres-grand" aria-pressed="false" onclick="setTexte('tres-grand')">Très grand</button>
+          </div>
+        </div>
+        <label class="reg__ligne">
+          <span>Écran toujours allumé</span>
+          <input type="checkbox" role="switch" class="reg__sw" id="wakeToggle" onchange="setWake(this.checked)">
+        </label>
+        <label class="reg__ligne">
+          <span>Écran de démarrage</span>
+          <input type="checkbox" role="switch" class="reg__sw" id="splashToggle" onchange="setReglageBool('oot_100_splash', this.checked)">
+        </label>
+        <label class="reg__ligne">
+          <span>Lueurs de fées</span>
+          <input type="checkbox" role="switch" class="reg__sw" id="feesToggle" onchange="setFees(this.checked)">
+        </label>
+      </div>
+    </section>
+    <section class="reg">
+      <h3 class="reg__titre"><button type="button" class="reg__btn" id="regBtn-sauvegarde" aria-expanded="false" aria-controls="regPan-sauvegarde" onclick="ouvrirSection('sauvegarde')">
+        <svg class="icon"><use href="#ic-download"/></svg><span class="reg__nom">Sauvegarde</span><span class="reg__resume" id="regResume-sauvegarde"></span><svg class="icon reg__chev"><use href="#ic-expand"/></svg>
+      </button></h3>
+      <div class="reg__pan" id="regPan-sauvegarde" role="region" aria-labelledby="regBtn-sauvegarde" hidden>
+        <div class="reg__champ">
+          <p class="reg__lib">Fichier JSON</p>
+          <div class="reg__paire">
+            <button type="button" class="btn" onclick="exportSave()"><svg class="icon"><use href="#ic-download"/></svg><span>Exporter</span></button>
+            <button type="button" class="btn" onclick="document.getElementById('importFile').click()"><svg class="icon"><use href="#ic-upload"/></svg><span>Importer</span></button>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importSave(event)">
+          </div>
+          <p class="reg__aide">Fichier à garder sur le téléphone. Importer remplace ta progression (Annuler pendant 8&nbsp;s).</p>
+        </div>
+        <div class="reg__champ">
+          <p class="reg__lib">Code</p>
+          <div class="reg__paire">
+            <button type="button" class="btn" onclick="openCodeModal('export')"><span>Exporter en code</span></button>
+            <button type="button" class="btn" onclick="openCodeModal('import')"><span>Importer un code</span></button>
+          </div>
+          <p class="reg__aide">Même chose en texte : à envoyer (WhatsApp, notes) puis à coller ailleurs. Importer remplace aussi ta progression.</p>
+        </div>
+        <p class="reg__aide">Ta progression est liée à l'adresse de la page&nbsp;: exporte avant de changer d'adresse.</p>
+        <label class="reg__ligne">
+          <span>Rappel d'export</span>
+          <input type="checkbox" role="switch" class="reg__sw" id="rappelToggle" onchange="setRappel(this.checked)">
+        </label>
+        <div class="reg__champ">
+          <p class="reg__lib" id="pasLabel">Me rappeler toutes les</p>
+          <div class="segment" role="group" aria-labelledby="pasLabel">
+          <button type="button" class="btn" data-pas-choix="25" aria-pressed="false" onclick="setRappelPas(25)">25 cases</button>
+          <button type="button" class="btn" data-pas-choix="50" aria-pressed="true" onclick="setRappelPas(50)">50 cases</button>
+          <button type="button" class="btn" data-pas-choix="100" aria-pressed="false" onclick="setRappelPas(100)">100 cases</button>
+          </div>
+        </div>
+        <p class="reg__aide" id="dernierExport" role="status"></p>
+      </div>
+    </section>
+    <section class="reg">
+      <h3 class="reg__titre"><button type="button" class="reg__btn" id="regBtn-application" aria-expanded="false" aria-controls="regPan-application" onclick="ouvrirSection('application')">
+        <svg class="icon"><use href="#ic-refresh"/></svg><span class="reg__nom">Application</span><span class="reg__resume" id="regResume-application"></span><svg class="icon reg__chev"><use href="#ic-expand"/></svg>
+      </button></h3>
+      <div class="reg__pan" id="regPan-application" role="region" aria-labelledby="regBtn-application" hidden>
+        <div class="reg__champ">
+          <button type="button" class="btn reg__plein" onclick="forcerMiseAJour()"><svg class="icon"><use href="#ic-refresh"/></svg><span>Forcer la mise à jour</span></button>
+          <p class="reg__aide" id="majMsg" role="status"></p>
+        </div>
+        <p class="reg__aide" id="horsLigne" role="status"></p>
+        <div class="reg__champ">
+          <button type="button" class="btn reg__plein" onclick="copierInfos()"><span>Copier les infos</span></button>
+          <p class="reg__aide" id="infosMsg" role="status"></p>
+          <textarea id="infosArea" class="note-field" rows="6" readonly hidden spellcheck="false" aria-label="Infos à copier à la main"></textarea>
+        </div>
+      </div>
+    </section>
+    <section class="reg">
+      <h3 class="reg__titre"><button type="button" class="reg__btn" id="regBtn-apropos" aria-expanded="false" aria-controls="regPan-apropos" onclick="ouvrirSection('apropos')">
+        <svg class="icon"><use href="#ic-settings"/></svg><span class="reg__nom">À propos</span><span class="reg__resume" id="regResume-apropos"></span><svg class="icon reg__chev"><use href="#ic-expand"/></svg>
+      </button></h3>
+      <div class="reg__pan" id="regPan-apropos" role="region" aria-labelledby="regBtn-apropos" hidden>
+        <div class="signature">
+          <button type="button" class="am31" id="am31Btn" data-couleur="app" aria-label="Logo AM.31. Double appui : alterner la couleur de l'appli et le bleu d'origine.">
+            <span class="am31__logo" aria-hidden="true"><i class="am31__c"></i><i class="am31__r"></i><i class="am31__l"></i></span>
+          </button>
+          <p class="signature__texte">Fait par <b>AntoniMan31/Claude Code</b></p>
+          <p class="signature__version" id="signatureVersion"></p>
+        </div>
+        <div class="reg__champ">
+          <p class="reg__lib" id="sourcesLabel">Sources consultées</p>
+          <p class="reg__aide" aria-labelledby="sourcesLabel">Guides reformulés, aucun texte copié : Puissance Zelda (numérotation des Skulltulas, pêche), Zeldacentral (prix, partitions, Mojo), Zelda Dungeon (clés et cartes du jeu d'origine), Zelda Wiki et Nexzy (ordre des pierres à potin). Les fiches « À vérifier » signalent les écarts entre guides ; rien n'a été confirmé dans le remake sur l'appareil.</p>
+        </div>
+      </div>
+    </section>
+    <section class="reg reg--danger">
+      <h3 class="reg__titre"><button type="button" class="reg__btn" id="regBtn-danger" aria-expanded="false" aria-controls="regPan-danger" onclick="ouvrirSection('danger')">
+        <svg class="icon"><use href="#ic-warn"/></svg><span class="reg__nom">Zone sensible</span><span class="reg__resume" id="regResume-danger"></span><svg class="icon reg__chev"><use href="#ic-expand"/></svg>
+      </button></h3>
+      <div class="reg__pan" id="regPan-danger" role="region" aria-labelledby="regBtn-danger" hidden>
+        <button type="button" class="btn btn-danger reg__plein" onclick="resetSave()"><svg class="icon"><use href="#ic-refresh"/></svg><span>Réinitialiser</span></button>
+        <p class="reg__aide">Une sauvegarde JSON est téléchargée avant d'effacer ; tes notes sont conservées.</p>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -2373,6 +2386,7 @@ function setTheme(theme) {
   const btn = document.getElementById("themeCycleBtn");
   if (btn) btn.setAttribute("aria-label", THEME_LABELS[theme] || "Changer de thème");
   document.querySelectorAll("[data-theme-choix]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeChoix === theme)));
+  majResumeAffichage();
 }
 
 const THEME_CYCLE = ["system", "dark", "light"];
@@ -2408,6 +2422,7 @@ function setTexte(t, enregistrer = true) {
   if (!TEXTES.includes(t)) t = "normal";  // valeur venue du stockage : entrée non fiable
   document.documentElement.setAttribute("data-texte", t);
   document.querySelectorAll("[data-texte-choix]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.texteChoix === t)));
+  majResumeAffichage();
   if (!enregistrer) return;
   try { localStorage.setItem("oot_100_texte", t); }
   catch (e) { showError("Réglage non enregistré : le stockage du navigateur est refusé. Libère de la place ou autorise-le, puis réessaie."); }
@@ -2492,7 +2507,9 @@ function afficherDernierExport() {
   let iso = null;
   try { iso = localStorage.getItem("oot_100_dernier_export"); } catch (e) {}
   const d = iso ? new Date(iso) : null;
-  el.textContent = "Dernier export JSON : " + (d && !isNaN(d) ? formatParis(d) : "jamais");
+  const ok = d && !isNaN(d);
+  el.textContent = "Dernier export JSON : " + (ok ? formatParis(d) : "jamais");
+  resumeReglage("sauvegarde", ok ? formatParis(d) : "jamais exportée");
 }
 function noterDernierExport() {
   try { localStorage.setItem("oot_100_dernier_export", new Date().toISOString()); }
@@ -3389,16 +3406,34 @@ function importSave(e) {
   reader.readAsText(file);
 }
 
-function toggleInfo(which) {
-  ["json", "code"].forEach(k => {
-    const box = document.getElementById("info-" + k);
-    const btn = document.getElementById("infoBtn-" + k);
-    const open = k === which && box.hidden;
-    box.hidden = !open;
-    btn.setAttribute("aria-expanded", String(open));
+/* Réglages en cartes repliables : une seule ouverte à la fois ; rappuyer sur la carte ouverte la referme.
+   L'état n'est pas mémorisé : à l'ouverture des Réglages, Affichage (la plus utilisée) est ouverte. */
+const SECTIONS_REGLAGES = ["affichage", "sauvegarde", "application", "apropos", "danger"];
+function fixerSection(id) {
+  SECTIONS_REGLAGES.forEach(k => {
+    const btn = document.getElementById("regBtn-" + k), pan = document.getElementById("regPan-" + k);
+    if (!btn || !pan) return;
+    btn.setAttribute("aria-expanded", String(k === id));
+    pan.hidden = k !== id;
   });
 }
-function openSettings() { openDialog("settingsModal"); }
+function ouvrirSection(id) {
+  const ouverte = document.getElementById("regBtn-" + id).getAttribute("aria-expanded") === "true";
+  fixerSection(ouverte ? null : id);
+}
+/* Résumé à droite de chaque en-tête : l'état d'une carte se lit sans l'ouvrir. */
+function resumeReglage(id, texte) {
+  const el = document.getElementById("regResume-" + id);
+  if (el) el.textContent = texte;
+}
+const NOMS_THEME = { system: "Système", dark: "Sombre", light: "Clair" };
+const NOMS_TEXTE = { "normal": "Normal", "grand": "Grand", "tres-grand": "Très grand" };
+function majResumeAffichage() {
+  const t = document.documentElement.getAttribute("data-theme") || "system";
+  const x = document.documentElement.getAttribute("data-texte") || "normal";
+  resumeReglage("affichage", (NOMS_THEME[t] || "Système") + " · " + (NOMS_TEXTE[x] || "Normal"));
+}
+function openSettings() { fixerSection("affichage"); openDialog("settingsModal"); }
 function closeSettings() { closeDialog("settingsModal"); }
 
 function resetSave() {
@@ -3595,6 +3630,7 @@ function buildLabel() {
   if (ver) {
     const b = buildLabel();
     ver.textContent = "version " + b.commit + " · " + b.jour;
+    resumeReglage("apropos", "version " + b.commit);
   }
   if (!btn) return;
   let dernier = 0;
@@ -3631,18 +3667,18 @@ function initSplash() {
 
 async function initHorsLigne() {
   const el = document.getElementById("horsLigne");
-  const dire = (t) => { if (el) el.textContent = "Hors ligne : " + t; };
+  const dire = (t, court) => { if (el) el.textContent = "Hors ligne : " + t; resumeReglage("application", "hors ligne : " + court); };
   const local = location.hostname === "localhost" || location.hostname === "127.0.0.1";
   if (!("serviceWorker" in navigator) || !(location.protocol === "https:" || local)) {
-    dire("indisponible ici, ouvre la page en ligne (https).");
+    dire("indisponible ici, ouvre la page en ligne (https).", "non");
     return;
   }
   try {
     await navigator.serviceWorker.register("sw.js");
     await navigator.serviceWorker.ready;
-    dire("prêt, la page s'ouvre sans réseau.");
+    dire("prêt, la page s'ouvre sans réseau.", "prêt");
   } catch (e) {
-    dire("indisponible, l'enregistrement a échoué ; recharge la page avec du réseau.");
+    dire("indisponible, l'enregistrement a échoué ; recharge la page avec du réseau.", "échec");
   }
 }
 
