@@ -340,23 +340,32 @@
   }
 
   /* Maison des Skulltulas : jauge à paliers puis une ligne par récompense. */
-  .skull-house { background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-4); }
-  .sh-head { font-weight: 800; color: var(--text-primary); }
-  .sh-track { position: relative; height: 10px; border-radius: 6px; background: var(--surface-3); margin: 30px 8px 34px; }
-  .sh-fill { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--accent-gold); }
-  .sh-mark { position: absolute; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid var(--accent-gold-strong); background: var(--surface-1); }
-  .sh-mark.got { background: var(--accent-gold); }
-  .sh-mark span { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: 0.74rem; font-weight: 800; color: var(--accent-gold-strong); }
-  .sh-list { list-style: none; padding: 0; margin: 0; }
-  .sh-list li { border-top: 1px solid var(--border-subtle); }
-  .sh-list li:first-child { border-top: 0; }
-  .sh-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--touch-min); padding: 6px 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-  .sh-n { width: 36px; font-weight: 800; color: var(--accent-gold-strong); flex-shrink: 0; }
-  .sh-nom { flex: 1; min-width: 0; font-size: 0.92rem; color: var(--text-primary); overflow-wrap: anywhere; }
-  .sh-etat { font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); text-align: right; flex-shrink: 0; }
-  .sh-etat.recup { color: var(--accent-gold-strong); }
-  .sh-etat.obtenu { color: var(--accent-emerald); }
-  .sh-row:focus-visible { outline: var(--focus-ring); outline-offset: -3px; }
+  /* Maison des Skulltulas : une ligne repliée à l'ouverture, puis des étapes reliées par un trait (or : atteint). */
+  .skull-house { background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0 var(--space-4) var(--space-1); margin-bottom: var(--space-4); }
+  .sh-toggle { width: 100%; min-height: 64px; display: flex; align-items: center; gap: var(--space-3); background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .sh-titre { flex: 1; min-width: 0; }
+  .sh-titre b { display: block; font-weight: 800; color: var(--text-primary); }
+  .sh-titre span { font-size: 0.84rem; color: var(--text-secondary); }
+  .sh-chev { width: 24px; height: 24px; flex-shrink: 0; color: var(--accent-gold-strong); transition: transform 0.15s ease; }
+  .sh-toggle[aria-expanded="true"] .sh-chev { transform: rotate(180deg); }
+  .sh-toggle:focus-visible, .sh-row:focus-visible { outline: var(--focus-ring); outline-offset: -3px; }
+  .sh-list { list-style: none; padding: 2px 0 var(--space-1); margin: 0; }
+  .sh-list[hidden] { display: none; } /* comme .stat-cards[hidden] : display l'emporterait sur l'attribut hidden */
+  .sh-list li { position: relative; }
+  /* Le trait : une moitié au-dessus du cercle, une moitié en dessous ; or quand le palier concerné est atteint. */
+  .sh-list li::before, .sh-list li::after { content: ""; position: absolute; left: 14px; width: 3px; background: var(--border-subtle); }
+  .sh-list li::before { top: 0; height: 50%; }
+  .sh-list li::after { top: 50%; bottom: 0; }
+  .sh-list li:first-child::before, .sh-list li:last-child::after { display: none; }
+  .sh-list li[data-haut]::before, .sh-list li[data-bas]::after { background: var(--accent-gold); }
+  .sh-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 52px; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .sh-node { position: relative; z-index: 1; width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; border: 3px solid var(--border-subtle); background: var(--surface-1); color: var(--text-secondary); display: grid; place-items: center; font-size: 0.78rem; font-weight: 800; }
+  .sh-node .icon { width: 16px; height: 16px; }
+  .sh-nom { flex: 1; min-width: 0; padding: 6px 0; font-size: 0.95rem; font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
+  .sh-etat { flex-shrink: 0; font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); text-align: right; }
+  .sh-etat.recup { color: var(--accent-gold-strong); font-weight: 800; }
+  .sh-list li.obtenu .sh-node { background: var(--accent-gold); border-color: var(--accent-gold); color: var(--text-on-accent); }
+  .sh-list li.recup .sh-node { border-color: var(--accent-gold-strong); color: var(--accent-gold-strong); background: var(--surface-3); box-shadow: 0 0 0 4px var(--surface-3); }
   .hearts-row { margin: var(--space-3) 0 var(--space-4); }
   .hearts-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--space-2); font-weight: 800; color: var(--text-primary); }
   .hearts-quarter { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
@@ -1306,6 +1315,9 @@
   </symbol>
   <symbol id="ic-night" viewBox="0 -960 960 960">
     <path d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q14 0 27.5 1t26.5 3q-41 29-65.5 75.5T444-660q0 90 63 153t153 63q55 0 101-24.5t75-65.5q2 13 3 26.5t1 27.5q0 150-105 255T480-120Z"/>
+  </symbol>
+  <symbol id="ic-check" viewBox="0 -960 960 960">
+    <path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z"/>
   </symbol>
   <symbol id="ic-heart-full" viewBox="0 -960 960 960">
     <path d="M480-120 422-172Q321-263 255-329T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Z"/>
@@ -2835,6 +2847,11 @@ const SKULL_PALIERS = [
   { n: 40, id: "eq26", nom: "20 Missiles Teigneux" },
   { n: 50, id: "hc36", nom: "Quart de cœur" }
 ];
+let skullOpen = false; // repliée à chaque ouverture, rien de mémorisé (choix d'Antoni)
+function toggleSkullHouse(ouvert) {
+  skullOpen = typeof ouvert === "boolean" ? ouvert : !skullOpen;
+  updateSkullHouse();
+}
 function updateSkullHouse() {
   const box = document.getElementById("skullHouse");
   if (!box) return;
@@ -2842,21 +2859,26 @@ function updateSkullHouse() {
   if (box.hidden) return;
   const total = DATA.skulltulas.length;
   const n = DATA.skulltulas.filter(i => completed[i.id]).length;
-  let marks = "", rows = "";
-  SKULL_PALIERS.forEach(p => {
-    const atteint = n >= p.n;
-    marks += '<div class="sh-mark' + (atteint ? " got" : "") + '" style="left:' + (p.n / total * 100) + '%"><span>' + p.n + "</span></div>";
-    let etat, cls = "";
-    if (!atteint) etat = "encore " + (p.n - n);
-    else if (completed[p.id]) { etat = "Obtenu"; cls = " obtenu"; }
-    else { etat = "À récupérer"; cls = " recup"; }
-    rows += '<li data-palier="' + p.n + '"><button type="button" class="sh-row" onclick="ouvrirFiche(\'' + p.id + '\')"><span class="sh-n">' + p.n + '</span><span class="sh-nom">' + p.nom +
-      '</span><span class="sh-etat' + cls + '">' + etat + "</span></button></li>";
+  const etats = SKULL_PALIERS.map(p => n < p.n ? "avenir" : (completed[p.id] ? "obtenu" : "recup"));
+  // La ligne repliée dit d'abord ce qu'il y a à récupérer, sinon le prochain palier : c'est ce qui sert en jeu.
+  const recups = SKULL_PALIERS.filter((p, i) => etats[i] === "recup");
+  const suivant = SKULL_PALIERS.find(p => n < p.n);
+  let resume;
+  if (recups.length) resume = "À récupérer : " + recups[0].nom + (recups.length > 1 ? " et " + (recups.length - 1) + " autre" + (recups.length > 2 ? "s" : "") : "");
+  else if (suivant) resume = "Prochain palier : " + suivant.n + " (encore " + (suivant.n - n) + ")";
+  else resume = "Tous les paliers obtenus";
+  let rows = "";
+  SKULL_PALIERS.forEach((p, i) => {
+    const st = etats[i];
+    const etat = st === "avenir" ? "encore " + (p.n - n) : (st === "obtenu" ? "Obtenu" : "À récupérer");
+    const haut = i > 0 && n >= p.n, bas = i < SKULL_PALIERS.length - 1 && n >= SKULL_PALIERS[i + 1].n;
+    const noeud = st === "obtenu" ? '<svg class="icon" aria-hidden="true"><use href="#ic-check"/></svg>' : p.n;
+    rows += '<li data-palier="' + p.n + '" class="' + st + '"' + (haut ? " data-haut" : "") + (bas ? " data-bas" : "") + '><button type="button" class="sh-row" aria-label="Palier ' + p.n + " : " + p.nom + ", " + etat.toLowerCase() + '. Ouvrir la fiche" onclick="ouvrirFiche(\'' + p.id + '\')">' +
+      '<span class="sh-node" aria-hidden="true">' + noeud + '</span><span class="sh-nom">' + p.nom + '</span><span class="sh-etat' + (st === "recup" ? " recup" : "") + '">' + etat + "</span></button></li>";
   });
-  const atteints = SKULL_PALIERS.filter(p => n >= p.n).map(p => p.n).join(", ");
-  box.innerHTML = '<div class="sh-head">Maison des Skulltulas · ' + n + " / " + total + "</div>" +
-    '<div class="sh-track" role="img" aria-label="' + n + " Skulltulas sur " + total + (atteints ? ", paliers atteints : " + atteints : ", aucun palier atteint") + '"><div class="sh-fill" style="width:' + (n / total * 100) + '%"></div>' + marks + "</div>" +
-    '<ul class="sh-list">' + rows + "</ul>";
+  box.innerHTML = '<button type="button" class="sh-toggle" id="shToggle" aria-expanded="' + skullOpen + '" aria-controls="shList" onclick="toggleSkullHouse()">' +
+    '<span class="sh-titre"><b>Maison des Skulltulas · ' + n + " / " + total + "</b><span>" + resume + '</span></span><svg class="icon sh-chev" aria-hidden="true"><use href="#ic-expand"/></svg></button>' +
+    '<ul class="sh-list" id="shList"' + (skullOpen ? "" : " hidden") + ">" + rows + "</ul>";
 }
 
 /* ---------- Compteur de cœurs : 3 au départ, un par 4 quarts, un par réceptacle ---------- */

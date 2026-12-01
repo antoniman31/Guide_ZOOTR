@@ -83,7 +83,7 @@ class Navigateur(unittest.TestCase):
         cls.browser.close()
         cls.pw.stop()
 
-    def page(self, scheme, groupes=True, filtres=True):
+    def page(self, scheme, groupes=True, filtres=True, maison=True):
         # groupes=True : les groupes du tableau de bord sont dépliés d'office, pour que les contrôles de contraste, de focus et de zones
         # tactiles mesurent toujours les mêmes cartes ; les tests de l'accordéon passent groupes=False (état réel à l'ouverture).
         ctx = self.browser.new_context(viewport={"width": 412, "height": 900}, has_touch=True, is_mobile=True, color_scheme=scheme)
@@ -98,6 +98,8 @@ class Navigateur(unittest.TestCase):
         self.assertEqual(erreurs, [], "erreur JS au chargement")
         if groupes:
             pg.evaluate("typeof deplierGroupes === 'function' && deplierGroupes(true)")
+        if maison:  # la Maison des Skulltulas est repliée à l'ouverture ; ouverte d'office ici pour que ses lignes soient mesurées
+            pg.evaluate("typeof toggleSkullHouse === 'function' && toggleSkullHouse(true)")
         if filtres:  # même raison : les contrôles de filtre restent mesurés et utilisables ; groupes/filtres=False teste l'état réel
             pg.evaluate("typeof toggleFilters === 'function' && toggleFilters(true)")
         return pg
@@ -1088,6 +1090,35 @@ class Navigateur(unittest.TestCase):
         self.assertEqual(pg.inner_text("#filtersCount").strip(), "3")
         pg.evaluate("clearRegionFilter(); setEra('all'); document.getElementById('onlyVerify').checked = false; renderContent()")
         self.assertFalse(pg.is_visible("#filtersCount"), "pastille encore visible sans filtre actif")
+    def test_maison_repliee_par_defaut_et_depliable(self):
+        pg = self.page("light", groupes=False, filtres=False, maison=False)
+        self.assertEqual(pg.get_attribute("#shToggle", "aria-expanded"), "false")
+        self.assertFalse(pg.is_visible("#shList"), "étapes visibles alors que la Maison est repliée")
+        txt = pg.inner_text("#shToggle")
+        self.assertIn("0 / 100", txt)
+        self.assertIn("Prochain palier : 10 (encore 10)", txt)
+        pg.click("#shToggle")
+        self.assertEqual(pg.get_attribute("#shToggle", "aria-expanded"), "true")
+        self.assertTrue(pg.is_visible("#shList"))
+        pg.click("#shToggle")
+        self.assertFalse(pg.is_visible("#shList"))
+        # Cocher des Skulltulas ne déplie pas la Maison : l'état est celui que l'on a choisi.
+        pg.evaluate("DATA.skulltulas.slice(0, 5).forEach(i => toggleItem(i.id, 'skulltulas'))")
+        self.assertFalse(pg.is_visible("#shList"))
+        self.assertIsNone(pg.evaluate("Object.keys(localStorage).find(k => /maison|skull.?house/i.test(k)) || null"))
+
+    def test_maison_resume_ce_qui_est_a_recuperer(self):
+        pg = self.page("light", groupes=False, filtres=False, maison=False)
+        resume = lambda: pg.inner_text("#shToggle")
+        pg.evaluate("DATA.skulltulas.slice(0, 20).forEach(i => toggleItem(i.id, 'skulltulas'))")
+        self.assertIn("À récupérer : Bourse d'Adulte (500 rubis) et 1 autre", resume(), "deux paliers atteints, aucune récompense cochée")
+        pg.evaluate("toggleItem('eq23', 'ameliorations')")
+        self.assertIn("À récupérer : Écho-Gemme", resume())
+        self.assertNotIn(" et ", resume().split("\n")[-1])
+        pg.evaluate("toggleItem('eq24', 'ameliorations')")
+        self.assertIn("Prochain palier : 30 (encore 10)", resume(), "plus rien à récupérer : on annonce le prochain palier")
+        pg.evaluate("DATA.skulltulas.slice(20, 50).forEach(i => toggleItem(i.id, 'skulltulas')); ['eq25','eq26','hc36'].forEach(i => toggleItem(i, 'x'))")
+        self.assertIn("Tous les paliers obtenus", resume())
 
 
 if __name__ == "__main__":
