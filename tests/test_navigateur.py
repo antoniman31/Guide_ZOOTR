@@ -572,6 +572,28 @@ class Navigateur(unittest.TestCase):
         self.assertEqual(pg.evaluate("['pg14','pg43','pg34'].map(i => !!completed[i])"), [True] * 3)
         self.assertIn("2 case(s) cochée(s) automatiquement", pg.evaluate("document.getElementById('errorText').textContent"))
 
+    def test_filtre_a_verifier_seulement(self):
+        # Les fiches « À vérifier » sont la liste à confirmer en jeu : un filtre évite de les chercher une à une.
+        pg = self.page("light")
+        cartes = lambda: pg.evaluate("[...document.querySelectorAll('#mainContent .item-card')].map(c => c.classList.contains('verify'))")
+        pg.evaluate("switchTab('hearts')")
+        self.assertEqual(len(cartes()), 36, "sans le filtre, tout l'onglet s'affiche")
+        pg.check("#onlyVerify")
+        etat = cartes()
+        self.assertEqual((len(etat), all(etat)), (6, True), "seules les 6 fiches « À vérifier » des Quarts de Cœur doivent rester")
+        # Onglet sans aucune fiche à vérifier : message dédié.
+        pg.evaluate("switchTab('biggoron')")
+        self.assertIn("Rien à vérifier dans cet onglet", pg.evaluate("document.querySelector('#mainContent .empty-state').textContent"))
+        # Le filtre se défait.
+        pg.uncheck("#onlyVerify")
+        pg.evaluate("switchTab('hearts')")
+        self.assertEqual(len(cartes()), 36)
+        # La case se vise au doigt et la barre ne déborde pas.
+        mesures = pg.evaluate("""() => { const l = document.getElementById('onlyVerify').closest('label').getBoundingClientRect();
+            const b = document.querySelector('.filters-bar'); return {h: l.height, debord: b.scrollWidth > b.clientWidth + 1}; }""")
+        self.assertGreaterEqual(mesures["h"], 48)
+        self.assertFalse(mesures["debord"])
+
     def test_liens_signales_sur_les_fiches_et_poes_ames(self):
         pg = self.page("light")
         pg.evaluate("switchTab('boss')")
