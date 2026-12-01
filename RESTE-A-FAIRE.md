@@ -38,6 +38,10 @@ Mis à jour le 01/12/2026 (décisions sur les données). Les chiffres viennent d
 - Icônes des cartes de catégorie : sur le S26, vérifier que chacune se reconnaît à 24 px (Âmes `mist`, Flèches, Ennemis `target` sont les plus faibles), que les titres de deux lignes ne sont pas coupés, et le rendu en clair comme en sombre.
 - Triforce : une Triforce de 72 × 62 px reste dans la page (`ic-triforce`), alors que la règle du projet l'écarte ; à trancher (la retirer ou la garder).
 
+## Déploiement
+
+- Vérifier au premier déploiement après la fusion de « Pages : attendre l'artefact » que l'étape « Attendre que l'artefact soit listé » est verte et que son journal dit « listé après n essai(s) ». La borne (12 essais de 5 s) est un choix, non mesuré ; si elle ne suffit pas, la relever. Le script ne fait jamais échouer le déploiement : un avertissement jaune dans le journal veut dire que l'artefact est resté invisible.
+
 ## Données à trancher
 
 - Prérequis « Faisable maintenant » : « Épona » a pour repère le Chant d'Épona (pas le cheval lui-même) et « Insecte en flacon » vaut n'importe quel flacon coché ; « Carte Gerudo » (1 fiche) a été rangée parmi les prérequis qui ne bloquent jamais, avec petite clé, 100 Rubis, Flamme Bleue et Rien. À confirmer à l'usage.

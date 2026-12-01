@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read   # lire la liste des artefacts du run (scripts/attendre_artefact.sh)
   contents: read
   pages: write
   id-token: write
@@ -38,5 +39,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+      # Course de timing vue deux fois le 01/12/2026 : deploy-pages cherchait l'artefact avant que l'API le liste. Voir le script.
+      - name: Attendre que l'artefact soit listé
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPOT: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: bash scripts/attendre_artefact.sh
       - id: deploiement
         uses: actions/deploy-pages@v5
