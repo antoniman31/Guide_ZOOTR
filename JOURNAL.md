@@ -21,3 +21,7 @@ Section « Règles propres à ce dépôt » de `CLAUDE.md` complétée : rôle d
 ### Version déployée et workflow Pages — 01/12/2026
 
 `BUILD_INFO` et `BUILD_DATE` deviennent des marqueurs remplacés par `scripts/injecter_version.py` (commit court, date du build en heure de Paris, « dev » en local). `pages.yml` déploie `index.html` et `versions/` après une CI verte sur `main`. Tests ajoutés pour l'injection, les changements d'heure et l'affichage ; chacun vu échouer sur une copie sabotée.
+
+### Reste à faire complété — 01/12/2026
+
+`RESTE-A-FAIRE.md` réécrit par thèmes : mise en ligne, tests sur appareil, données à trancher, conformité, idées en attente, dépôt.
