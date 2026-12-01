@@ -132,3 +132,9 @@ Idée retenue par Antoni : les fiches marquées « À vérifier » sont la liste
 ### Compteur de cœurs et liens directs — 01/12/2026
 
 Tableau de bord : « Cœurs · n / 20 » (3 de départ, un par 4 Quarts de cœur cochés, un par Réceptacle coché) avec le quart en cours et une rangée de cœurs (pleins, puis vides en contour). Fiche dépliée : bouton « Lien » (partage du système s'il existe, sinon copie de l'adresse). Une adresse `…/#id` ouvre l'onglet de la fiche, remet les filtres à zéro, déplie et surligne la fiche ; tout autre contenu après `#` est ignoré. Trois tests navigateur, vus échouer sur la page d'avant. Idée venue de la comparaison avec d'autres checklists du remake (magik-bean/OoT-checklist, clrke/oot-skulltula-map).
+
+### Service worker : délai sur le réseau — 01/12/2026
+
+Mesuré avec un serveur local qui met 25 s à répondre : la page attendait 25,1 s alors que sa copie était en cache (le service worker n'avait pas de limite de temps sur le réseau). Après 3 s sans réponse, il sert maintenant la copie ; la requête continue et remet la copie à jour pour la prochaine ouverture. Sans copie (première visite), il attend le réseau comme avant. « Réseau d'abord » reste le principe. Un test navigateur (serveur à 12 s par requête, page attendue en moins de 8 s), vu échouer avant (12,1 s).
+
+Déploiement du 01/12/2026 après #29 : l'étape `deploy-pages` a échoué (« other side closed », côté GitHub). Relancer l'étape a créé un second artefact `github-pages` dans le même run, d'où un second échec (« Multiple artifacts »). Corrigé en lançant `pages.yml` à la main (`workflow_dispatch`) : à faire ainsi plutôt que relancer le job.
