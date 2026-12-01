@@ -498,6 +498,66 @@ class Navigateur(unittest.TestCase):
                 return [...document.querySelectorAll('#settingsModal .reg *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > c.right + 1; }).map(e => e.id || e.className).slice(0, 5); }""")
             self.assertEqual(tropLarges, [], f"éléments hors de la carte en {t}")
 
+    def test_fiches_liees_se_cochent_ensemble(self):
+        # Le Réceptacle et la Pierre tombent à la défaite du boss : une seule action dans le jeu, trois fiches.
+        pg = self.page("light")
+        etat = lambda ids: pg.evaluate("(ids) => ids.map(i => !!completed[i])", ids)
+        groupe = ["pg13", "pg42", "pg33"]
+        pg.evaluate("toggleItem('pg42', 'receptacles')")
+        self.assertEqual(etat(groupe), [True, True, True], "cocher le réceptacle doit cocher le boss et la pierre")
+        pg.evaluate("toggleItem('pg33', 'pierres')")
+        self.assertEqual(etat(groupe), [False, False, False], "décocher la pierre doit tout décocher")
+        # Une fiche d'un autre groupe ne bouge pas.
+        pg.evaluate("toggleItem('pg14', 'boss')")
+        self.assertEqual(etat(["pg14", "pg43", "pg34", "pg13"]), [True, True, True, False])
+        # Case dans le DOM : celle de l'onglet affiché est mise à jour sans rechargement.
+        pg.evaluate("switchTab('boss')")
+        pg.evaluate("toggleItem('pg13', 'boss')")
+        self.assertTrue(pg.evaluate("document.querySelector('#card-pg13 .item-check').checked"))
+        # Les autres paires.
+        for a, b, tab in (("eq48", "pg51", "chants"), ("cl107", "hc13", "chrono"), ("cl106", "cl92", "chrono")):
+            pg.evaluate("([i, t]) => toggleItem(i, t)", [a, tab])
+            self.assertEqual(etat([a, b]), [True, True], f"{a} doit cocher {b}")
+
+    def test_liens_sont_coherents(self):
+        # Garde-fou : un id inconnu ou répété dans deux groupes ferait cocher la mauvaise fiche.
+        pg = self.page("light")
+        res = pg.evaluate("""() => {
+            const vus = {}, doubles = [], inconnus = [], courts = [];
+            LIENS.forEach((g, n) => { if (g.length < 2) courts.push(n); g.forEach(id => { if (!ITEM_PAR_ID[id]) inconnus.push(id); if (vus[id]) doubles.push(id); vus[id] = 1; }); });
+            return {doubles, inconnus, courts};
+        }""")
+        self.assertEqual(res, {"doubles": [], "inconnus": [], "courts": []})
+
+    def test_alignement_unique_au_chargement_avec_copie_de_secours(self):
+        init = """try { if (!localStorage.getItem('oot_sw2_save')) {
+            localStorage.setItem('oot_sw2_save', JSON.stringify({pg13: true, hc13: true}));
+            localStorage.setItem('oot_sw2_sklist', 'pz1'); } } catch (e) {}"""
+        pg, erreurs = self._ouvrir_a_froid(init=init)
+        pg.wait_for_timeout(600)
+        self.assertEqual(erreurs, [])
+        self.assertEqual(pg.evaluate("['pg13','pg42','pg33','hc13','cl107'].map(i => !!completed[i])"), [True] * 5)
+        copie = pg.evaluate("JSON.parse(localStorage.getItem('oot_sw2_save_avant_liens'))")
+        self.assertEqual(sorted(copie["completed"]), ["hc13", "pg13"], "la copie doit garder l'état d'avant l'alignement")
+        self.assertEqual(pg.evaluate("localStorage.getItem('oot_sw2_liens')"), "1")
+        # Une seule fois : à l'ouverture suivante, une case décochée à la main ne revient pas (marqueur posé). On rappelle
+        # loadState() plutôt que de recharger la page : le rechargement rendait ce test instable (une fois sur deux).
+        pg.evaluate("localStorage.setItem('oot_sw2_save', JSON.stringify({pg13: true})); loadState();")
+        self.assertEqual(pg.evaluate("['pg13','pg42','pg33'].map(i => !!completed[i])"), [True, False, False])
+
+    def test_liens_signales_sur_les_fiches_et_poes_ames(self):
+        pg = self.page("light")
+        pg.evaluate("switchTab('boss')")
+        txt = pg.evaluate("document.querySelector('#card-pg13 .lien-note').textContent")
+        self.assertIn("Se coche avec", txt)
+        self.assertIn("Réceptacle #1", txt)
+        self.assertIn("Pierre #1", txt)
+        self.assertFalse(pg.evaluate("!!document.querySelector('#card-pg22 .lien-note')"), "Ganon n'a pas de lien")
+        for onglet in ("poes", "ames"):
+            pg.evaluate("(t) => switchTab(t)", onglet)
+            note = pg.evaluate("document.querySelector('.tab-note').textContent")
+            self.assertIn("mêmes 10 fantômes", note, f"onglet {onglet}")
+
     def test_cartes_de_categorie_ont_une_icone_unique_visible(self):
         # Demande d'Antoni : repérer une catégorie d'un coup d'œil. Avant, les icônes étaient masquées sous 420 px
         # (donc sur le S26) et plusieurs étaient réutilisées (épée x3, cœur x3, clé x3...).

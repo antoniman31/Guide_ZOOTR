@@ -842,6 +842,8 @@
     font-weight: 600;
   }
 
+  .lien-note { margin-top: var(--space-2); color: var(--text-secondary); font-size: 0.85rem; }
+
   .tab-note {
     background: var(--surface-1);
     border: 1px solid var(--border-subtle);
@@ -2283,8 +2285,8 @@ const TAB_NOTES = {
   chants: "Séquences : jeu d'origine (Puissance Zelda). Hauteurs de notes : A = ré, bas = fa, droite = la, gauche = si, haut = ré aigu. Boutons Switch 2 (L, R, A, Y, X) d'après des guides de fans (Timesaver, Keengamer), non testés.",
   fees: "Chaque Grande Fée est payante dans le remake (Zeldacentral). Feu de Din et Attaque Tourbillon échangés (sites de fans).",
   ameliorations: "Bourses 200 / 500 / 1 000 et Écho-Gemme d'après des sites de fans. Entrées « À vérifier » incertaines.",
-  poes: "Source : Zeldacentral FR (traduction automatique). Âge non précisé, supposé adulte.",
-  ames: "Source : Puissance Zelda. Sauter l'obstacle voilé avec Épona, poursuivre l'âme, la percuter ou tirer 2 flèches ; le marchand les rachète 30 Rubis (+100 points).",
+  poes: "Source : Zeldacentral FR (traduction automatique). Âge non précisé, supposé adulte. Ce sont les mêmes 10 fantômes que l'onglet Âmes (autre source, autre numérotation) : les deux onglets ne se cochent pas ensemble.",
+  ames: "Source : Puissance Zelda. Sauter l'obstacle voilé avec Épona, poursuivre l'âme, la percuter ou tirer 2 flèches ; le marchand les rachète 30 Rubis (+100 points). Ce sont les mêmes 10 fantômes que l'onglet Grands Poes (autre source, autre numérotation) : les deux onglets ne se cochent pas ensemble.",
   potins: "Source : Zeldacentral FR. Listées pour Link enfant (Masque de Vérité). La page Puissance Zelda décrit le jeu d'origine.",
   pensees: "Source : Zeldacentral FR. Âge supposé adulte.",
   vaches: "Source : Zeldacentral FR.",
@@ -2301,6 +2303,32 @@ const TAB_NOTES = {
   objets: "Source : Zeldacentral FR. Feu de Din, Vent de Farore, Amour de Nayru : voir « Fées ». Bottes et tuniques : voir « Équipement ».",
   foes: "Nouveauté du remake. Chaque épreuve ajoute une statue cosmétique (pierre, argent, or) ; lieu d'exposition discordant selon les guides."
 };
+
+/* Fiches qui décrivent le même événement du jeu, relevées dans les fiches elles-mêmes (le Réceptacle et la Pierre ou le
+   Médaillon tombent à la défaite du boss ; la Course de Dampé en moins d'une minute donne le Quart de Cœur #13 ; battre le
+   record du Parcours d'obstacles donne la vache de la maison de Link ; Bonooru, l'épouvantail, est le même PNJ pour le chant
+   et la quête). Elles se cochent et se décochent ensemble. Les ids ne changent jamais : ce sont les clés de la progression. */
+const LIENS = [
+  ["pg13", "pg42", "pg33"], ["pg14", "pg43", "pg34"], ["pg15", "pg44", "pg35"],
+  ["pg16", "pg45", "pg37"], ["pg17", "pg46", "pg38"], ["pg18", "pg47", "pg39"],
+  ["pg19", "pg48", "pg40"], ["pg20", "pg49", "pg41"],
+  ["eq48", "pg51"], ["cl107", "hc13"], ["cl106", "cl92"]
+];
+const LIEN_DE = {}, ID_TAB = {}, ITEM_PAR_ID = {};
+(function () {
+  for (const t in DATA) DATA[t].forEach(i => { ID_TAB[i.id] = t; ITEM_PAR_ID[i.id] = i; });
+  LIENS.forEach((g, n) => g.forEach(id => { LIEN_DE[id] = n; }));
+})();
+function groupeDe(id) { return LIEN_DE[id] === undefined ? [id] : LIENS[LIEN_DE[id]]; }
+// Coche toute fiche dont une liée l'est déjà ; renvoie le nombre de cases ajoutées.
+function aligner() {
+  let n = 0;
+  LIENS.forEach(g => {
+    if (!g.some(id => completed[id])) return;
+    g.forEach(id => { if (!completed[id]) { completed[id] = true; n++; } });
+  });
+  return n;
+}
 
 let activeTab = "skulltulas";
 let selectedRegion = "";
@@ -2357,6 +2385,17 @@ function loadState() {
       try { localStorage.setItem("oot_sw2_sklist", "pz1"); } catch (e) {}
       saveState(); // sans cela, la sauvegarde ancienne resterait en place avec le marqueur posé et ne serait plus jamais convertie.
       if (had) showError("Skulltulas renumérotées d'après Puissance Zelda : progression reportée quand l'emplacement était identique, " + (mc.lost + mn.lost) + " case(s) ou note(s) non reportée(s). Une copie de l'ancienne sauvegarde est gardée dans le navigateur.");
+    }
+    if (localStorage.getItem("oot_sw2_liens") !== "1") {
+      // Une seule fois : les fiches liées s'alignent sur celle qui est déjà cochée. Copie de secours d'abord, pour ne rien perdre.
+      const avant = JSON.stringify({ completed, notes });
+      const ajoutees = aligner();
+      if (ajoutees) {
+        try { localStorage.setItem("oot_sw2_save_avant_liens", avant); } catch (e) {}
+        saveState();
+        showError(ajoutees + " case(s) cochée(s) automatiquement : ces fiches se cochent avec une fiche déjà cochée. Ton ancienne sauvegarde est gardée dans le navigateur.");
+      }
+      try { localStorage.setItem("oot_sw2_liens", "1"); } catch (e) {} // sans cela l'alignement se referait à chaque ouverture
     }
   } catch (e) {
     completed = {};
@@ -2586,23 +2625,20 @@ async function forcerMiseAJour() {
 }
 
 function toggleItem(id, tabId) {
-  if (completed[id]) {
-    delete completed[id];
-  } else {
-    completed[id] = true;
-  }
+  const coche = !completed[id];
+  const groupe = groupeDe(id);
+  groupe.forEach(x => { if (coche) completed[x] = true; else delete completed[x]; });
   saveState();
-  checkTabCompletion(tabId);
+  new Set(groupe.map(x => ID_TAB[x] || tabId).concat(tabId)).forEach(checkTabCompletion);
   updateDashboard();
   exportNudgeCheck();
 
   // Mise à jour incrémentale : pas de rebuild complet du DOM à chaque clic.
   const hideDoneEl = document.getElementById("hideCompleted");
-  const item = DATA[tabId] && DATA[tabId].find(i => i.id === id);
   if (hideDoneEl && hideDoneEl.checked) {
     renderContent(); // filtre "cacher les terminés" actif : liste à rafraîchir
-  } else if (item) {
-    updateItemCard(item);
+  } else if (ITEM_PAR_ID[id]) {
+    groupe.forEach(x => { if (ITEM_PAR_ID[x]) updateItemCard(ITEM_PAR_ID[x]); }); // sans effet pour une fiche d'un autre onglet (pas dans le DOM)
   } else {
     renderContent();
   }
@@ -2897,6 +2933,8 @@ function buildCard(item) {
     `;
   }
   const verifyHtml = item.verify ? `<p class="verify-note">À vérifier : ${item.verify}</p>` : "";
+  const autres = groupeDe(item.id).filter(x => x !== item.id && ITEM_PAR_ID[x]);
+  const lienHtml = autres.length ? `<p class="lien-note">Se coche avec : ${autres.map(x => ITEM_PAR_ID[x].title).join(" ; ")}</p>` : "";
 
   const eraTxt = item.era === "Les deux" ? "Les deux ères" : "Link " + item.era;
   const aria = item.title + ", " + eraTxt + ", " + item.region + (item.req ? ", requis : " + item.req : "") + (item.verify ? ", à vérifier" : "");
@@ -2916,7 +2954,7 @@ function buildCard(item) {
     </div>
     ${item.song || item.id === SCARECROW_ID ? `<div class="item-extra">${songHtml(item)}</div>` : ""}
     <div class="item-desc" id="desc-${item.id}"${isOpen ? "" : " hidden"}>
-      <div>${item.desc}${verifyHtml}</div>
+      <div>${item.desc}${verifyHtml}${lienHtml}</div>
       ${timerHtml}
       <label class="note-label" for="note-${item.id}">Ma note</label>
       <textarea class="note-field" id="note-${item.id}" rows="2" maxlength="1000" placeholder="Une astuce, un rappel…"></textarea>

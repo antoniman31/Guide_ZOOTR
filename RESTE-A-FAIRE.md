@@ -24,6 +24,7 @@ Mis à jour le 01/12/2026 (Réglages en sections). Les chiffres viennent de mesu
 - Réglages › À propos : « Copier les infos » sur le S26 (le presse-papiers exige https : sinon le texte s'affiche à copier à la main) ; relire la liste des sources : ce qu'elle attribue à chaque guide vient des mentions dans les fiches, pas d'une relecture des guides.
 - Réglages en cinq cartes repliables : vérifier sur le S26 que chaque en-tête et chaque interrupteur se viennent facilement au doigt, que les résumés à droite restent lisibles aux trois tailles de texte, et que l'ouverture d'une carte ne fait pas sauter la fenêtre.
 - Réglages après raccourcissement des textes : relire sur le S26 l'avertissement unique de Sauvegarde, les sources sur deux lignes, le texte « prêt. » / « indisponible » de l'état hors ligne, et que le résumé « jamais exportée » ou la date du titre de Sauvegarde suffit sans la ligne retirée.
+- Fiches liées : sur le S26, cocher un boss et voir son réceptacle et sa pierre se cocher ; décocher ; lire la ligne « Se coche avec ». Après la première ouverture, vérifier le message du nombre de cases ajoutées et que la progression est juste (copie `oot_sw2_save_avant_liens` gardée). Exporter le JSON avant de mettre à jour.
 - Icônes des cartes de catégorie : sur le S26, vérifier que chacune se reconnaît à 24 px (Âmes `mist`, Flèches, Ennemis `target` sont les plus faibles), que les titres de deux lignes ne sont pas coupés, et le rendu en clair comme en sombre.
 - Triforce : une Triforce de 72 × 62 px reste dans la page (`ic-triforce`), alors que la règle du projet l'écarte ; à trancher (la retirer ou la garder).
 
@@ -51,3 +52,9 @@ Mis à jour le 01/12/2026 (Réglages en sections). Les chiffres viennent de mesu
 
 - `original.html` (le compagnon d'origine, v2.1) n'est pas poussé ; à ajouter seulement si Antoni le veut.
 - `versions/` pèse 7,4 Mo et sera publié avec la page, dépôt public : à alléger si le site devient lent.
+
+## Doublons à trancher
+
+- Grands Poes et Âmes : les mêmes 10 fantômes dans deux onglets (deux sources). Pas d'appariement sûr ; garder les deux ou en retirer un (ids à migrer).
+- Flacon #2 et Chrono #4 (Super Cocottes) : même jeu au Ranch Lon Lon, récompenses peut-être différentes ; à confirmer en jeu avant de lier.
+- Import JSON : n'aligne pas les groupes liés (seulement au premier chargement et au clic) ; à décider.
