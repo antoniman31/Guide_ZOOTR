@@ -326,11 +326,11 @@ class Navigateur(unittest.TestCase):
         # Le fuseau de l'appareil est volontairement très éloigné de Paris : la date affichée doit rester celle de Paris.
         pg, _ = self._ouvrir_a_froid(timezone_id="Pacific/Auckland")
         pg.evaluate("openSettings()")
-        self.assertIn("jamais", pg.evaluate("document.getElementById('dernierExport').textContent"))
+        self.assertEqual(pg.evaluate("document.getElementById('regResume-sauvegarde').textContent"), "jamais exportée")
         pg.evaluate("exportNudgeDone()")  # « Plus tard » ne vaut pas export
-        self.assertIn("jamais", pg.evaluate("document.getElementById('dernierExport').textContent"), "« Plus tard » compté comme un export")
+        self.assertEqual(pg.evaluate("document.getElementById('regResume-sauvegarde').textContent"), "jamais exportée", "« Plus tard » compté comme un export")
         pg.evaluate("noterDernierExport()")
-        self.assertRegex(pg.evaluate("document.getElementById('dernierExport').textContent"), r"Dernier export JSON : \d{2}/\d{2}/\d{4} \d{2}:\d{2}$")
+        self.assertRegex(pg.evaluate("document.getElementById('regResume-sauvegarde').textContent"), r"^\d{2}/\d{2}/\d{4} \d{2}:\d{2}$")
         # Changements d'heure 2026 : 29 mars (dernier dimanche de mars) et 25 octobre (dernier dimanche d'octobre), instants donnés en UTC.
         cas = {
             "2026-03-29T00:30:00Z": "29/03/2026 01:30",  # avant le passage à l'heure d'été : UTC+1
@@ -497,6 +497,23 @@ class Navigateur(unittest.TestCase):
             tropLarges = pg.evaluate("""() => { const c = document.querySelector('.settings-card').getBoundingClientRect();
                 return [...document.querySelectorAll('#settingsModal .reg *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > c.right + 1; }).map(e => e.id || e.className).slice(0, 5); }""")
             self.assertEqual(tropLarges, [], f"éléments hors de la carte en {t}")
+
+    def test_reglages_textes_courts(self):
+        # Demande d'Antoni : des Réglages moins bavards. Une seule aide dans Sauvegarde, aucune dans Zone sensible (la
+        # confirmation du bouton dit déjà l'essentiel), pas de doublon avec le résumé du titre, sources sur deux lignes au plus.
+        pg = self.page("light")
+        pg.evaluate("openSettings()")
+        tout_deplier(pg)
+        aides = lambda k: pg.evaluate("(k) => [...document.querySelectorAll('#regPan-' + k + ' .reg__aide')].map(e => e.textContent.trim())", k)
+        sauvegarde = aides("sauvegarde")
+        self.assertEqual(len(sauvegarde), 1, f"Sauvegarde doit garder une seule aide : {sauvegarde}")
+        self.assertIn("Importer remplace la progression", sauvegarde[0])
+        self.assertEqual(aides("danger"), [], "Zone sensible ne doit plus avoir de phrase d'aide")
+        self.assertFalse(pg.evaluate("!!document.getElementById('dernierExport')"), "la date du dernier export fait doublon avec le résumé du titre")
+        lignes = pg.evaluate("""() => { const p = document.querySelector('[aria-labelledby=sourcesLabel]'); return p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight); }""")
+        self.assertLessEqual(round(lignes), 2, f"sources sur {lignes:.1f} lignes")
+        for nom in ("Puissance Zelda", "Zeldacentral", "Zelda Dungeon", "Zelda Wiki", "Nexzy"):
+            self.assertIn(nom, pg.evaluate("document.getElementById('regPan-apropos').innerText"))
 
     def test_hors_ligne_indique_son_echec_en_file(self):
         # Ouverte en file:// la page ne peut pas enregistrer de service worker : elle doit le dire, pas rester muette.
