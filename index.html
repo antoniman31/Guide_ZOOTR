@@ -1711,6 +1711,11 @@
       <p class="signature__version" id="signatureVersion"></p>
     </div>
     <p class="signature__version" id="horsLigne" role="status"></p>
+    <button type="button" class="btn" onclick="copierInfos()"><span>Copier les infos</span></button>
+    <p class="signature__version" id="infosMsg" role="status"></p>
+    <textarea id="infosArea" class="note-field" rows="6" readonly hidden spellcheck="false" aria-label="Infos à copier à la main"></textarea>
+    <p class="settings-label" id="sourcesLabel">Sources consultées</p>
+    <p class="signature__version" aria-labelledby="sourcesLabel">Guides reformulés, aucun texte copié : Puissance Zelda (numérotation des Skulltulas, pêche), Zeldacentral (prix, partitions, Mojo), Zelda Dungeon (clés et cartes du jeu d'origine), Zelda Wiki et Nexzy (ordre des pierres à potin). Les fiches « À vérifier » signalent les écarts entre guides ; rien n'a été confirmé dans le remake sur l'appareil.</p>
     <h3 class="settings-sub settings-danger">Zone sensible</h3>
     <button type="button" class="btn btn-danger" onclick="resetSave()"><svg class="icon"><use href="#ic-refresh"/></svg><span>Réinitialiser</span></button>
   </div>
@@ -2510,6 +2515,33 @@ function initReglagesSauvegarde() {
   const n = nudgeStep();
   document.querySelectorAll("[data-pas-choix]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.pasChoix) === n)));
   afficherDernierExport();
+}
+
+/* Copier les infos : de quoi me les coller en cas de bug. Rien de personnel : version, état hors ligne, réglages d'affichage. */
+function texteInfos() {
+  const b = buildLabel();
+  const hl = (document.getElementById("horsLigne") || {}).textContent || "Hors ligne : inconnu";
+  return [
+    "Guide_ZOOTR",
+    "version " + b.commit + " · " + b.jour,
+    hl,
+    "thème " + (document.documentElement.getAttribute("data-theme") || "system") + ", texte " + (document.documentElement.getAttribute("data-texte") || "normal"),
+    "fiches cochées " + doneCount(),
+    "navigateur " + navigator.userAgent
+  ].join("\n");
+}
+async function copierInfos() {
+  const msg = document.getElementById("infosMsg"), zone = document.getElementById("infosArea");
+  const txt = texteInfos();
+  try {
+    await navigator.clipboard.writeText(txt);
+    zone.hidden = true;
+    msg.textContent = "Infos copiées.";
+  } catch (e) {
+    // Presse-papiers refusé (page hors https, autorisation refusée) : le texte est montré, sélectionné, à copier à la main.
+    zone.value = txt; zone.hidden = false; zone.focus(); zone.select();
+    msg.textContent = "Copie automatique impossible : le texte est sélectionné, copie-le à la main.";
+  }
 }
 
 /* Forcer la mise à jour : désinscrit le service worker, vide ses caches (oot-*) puis recharge. La progression est dans

@@ -373,6 +373,38 @@ class Navigateur(unittest.TestCase):
         pg.evaluate("openSettings(); forcerMiseAJour()")
         pg.wait_for_function("document.getElementById('majMsg').textContent.includes('Pas de réseau')")
 
+    def test_copier_les_infos(self):
+        pg = self.page("light")
+        pg.evaluate("openSettings()")
+        txt = pg.evaluate("texteInfos()")
+        self.assertRegex(txt, r"Guide_ZOOTR\nversion (dev|[0-9a-f]{7}) · \d{2}/\d{2}/\d{4}\nHors ligne : ")
+        self.assertIn("thème ", txt)
+        self.assertNotIn("oot_sw2_notes", txt)
+        # Presse-papiers accepté : message de réussite, pas de zone de repli.
+        pg.evaluate("() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { window.__copie = t; return Promise.resolve(); } } }); }")
+        pg.click("text=Copier les infos")
+        pg.wait_for_function("document.getElementById('infosMsg').textContent === 'Infos copiées.'")
+        self.assertTrue(pg.evaluate("window.__copie.startsWith('Guide_ZOOTR')"))
+        self.assertTrue(pg.evaluate("document.getElementById('infosArea').hidden"))
+
+    def test_copier_les_infos_refuse_donne_un_repli(self):
+        pg = self.page("light")
+        pg.evaluate("openSettings()")
+        pg.evaluate("() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('refusé')) } }); }")
+        pg.click("text=Copier les infos")
+        pg.wait_for_function("!document.getElementById('infosArea').hidden")
+        self.assertIn("Copie automatique impossible", pg.evaluate("document.getElementById('infosMsg').textContent"))
+        self.assertTrue(pg.evaluate("document.getElementById('infosArea').value.startsWith('Guide_ZOOTR')"))
+
+    def test_sources_citees_dans_a_propos(self):
+        pg = self.page("light")
+        pg.evaluate("openSettings()")
+        txt = pg.evaluate("document.getElementById('settingsModal').innerText")
+        # Seulement des guides réellement cités dans les fiches ; aucun lien inventé.
+        for nom in ("Puissance Zelda", "Zeldacentral", "Zelda Dungeon", "Zelda Wiki", "Nexzy"):
+            self.assertIn(nom, txt)
+            self.assertIn(nom, INDEX.read_text(encoding="utf-8").split("<script>", 1)[1], f"{nom} n'est cité dans aucune fiche")
+
     def test_hors_ligne_indique_son_echec_en_file(self):
         # Ouverte en file:// la page ne peut pas enregistrer de service worker : elle doit le dire, pas rester muette.
         pg = self.page("light")
