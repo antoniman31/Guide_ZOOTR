@@ -83,7 +83,7 @@ class Navigateur(unittest.TestCase):
         cls.browser.close()
         cls.pw.stop()
 
-    def page(self, scheme, groupes=True):
+    def page(self, scheme, groupes=True, filtres=True):
         # groupes=True : les groupes du tableau de bord sont dépliés d'office, pour que les contrôles de contraste, de focus et de zones
         # tactiles mesurent toujours les mêmes cartes ; les tests de l'accordéon passent groupes=False (état réel à l'ouverture).
         ctx = self.browser.new_context(viewport={"width": 412, "height": 900}, has_touch=True, is_mobile=True, color_scheme=scheme)
@@ -98,6 +98,8 @@ class Navigateur(unittest.TestCase):
         self.assertEqual(erreurs, [], "erreur JS au chargement")
         if groupes:
             pg.evaluate("typeof deplierGroupes === 'function' && deplierGroupes(true)")
+        if filtres:  # même raison : les contrôles de filtre restent mesurés et utilisables ; groupes/filtres=False teste l'état réel
+            pg.evaluate("typeof toggleFilters === 'function' && toggleFilters(true)")
         return pg
 
     def test_a_propos_signature_et_version(self):
@@ -1048,9 +1050,44 @@ class Navigateur(unittest.TestCase):
         pg.click("#card-tab-chants")
         pg.wait_for_timeout(900)  # défilement doux
         self.assertEqual(pg.evaluate("activeTab"), "chants")
-        haut = pg.evaluate("document.getElementById('regionSelectorBar').getBoundingClientRect().top")
+        # Les filtres sont repliés : on atterrit sur la ligne de recherche (barre de filtres), plus sur « Lieu ».
+        haut = pg.evaluate("document.getElementById('filtersBar').getBoundingClientRect().top")
         nav = pg.evaluate("document.getElementById('stickyNav').offsetHeight")
-        self.assertTrue(0 <= haut - nav <= 24, f"la barre « Lieu » est à {haut:.0f} px du haut, bande fixe de {nav} px")
+        self.assertTrue(0 <= haut - nav <= 24, f"la barre de filtres est à {haut:.0f} px du haut, bande fixe de {nav} px")
+    # ----- Filtres repliables -----
+
+    def test_filtres_replies_par_defaut_et_depliables(self):
+        pg = self.page("light", groupes=False, filtres=False)
+        self.assertTrue(pg.is_visible("#searchInput"), "la recherche doit rester visible")
+        self.assertEqual(pg.get_attribute("#filtersBtn", "aria-expanded"), "false")
+        for cache in ("#onlyVerify", "#onlyDoable", "#hideCompleted", "#regionSelect", "#nextBtn", ".era-chips"):
+            self.assertFalse(pg.is_visible(cache), f"{cache} visible alors que les filtres sont repliés")
+        pg.click("#filtersBtn")
+        self.assertEqual(pg.get_attribute("#filtersBtn", "aria-expanded"), "true")
+        for visible in ("#onlyVerify", "#onlyDoable", "#hideCompleted", "#regionSelect", "#nextBtn", ".era-chips"):
+            self.assertTrue(pg.is_visible(visible), f"{visible} absent une fois les filtres dépliés")
+        pg.click("#filtersBtn")
+        self.assertFalse(pg.is_visible("#onlyVerify"))
+        # Rien n'est mémorisé : pas de clé dédiée dans le navigateur.
+        self.assertIsNone(pg.evaluate("Object.keys(localStorage).find(k => /filtre/i.test(k)) || null"))
+
+    def test_filtres_pastille_du_nombre_de_filtres_actifs(self):
+        pg = self.page("light", groupes=False, filtres=False)
+        self.assertFalse(pg.is_visible("#filtersCount"), "pastille visible sans filtre actif")
+        pg.click("#filtersBtn")
+        pg.check("#onlyVerify")
+        pg.click(".era-chips [data-era='Adulte']")
+        pg.click("#filtersBtn")  # replié : les filtres restent actifs, la pastille le dit
+        self.assertEqual(pg.inner_text("#filtersCount").strip(), "2")
+        self.assertIn("2 actifs", pg.get_attribute("#filtersBtn", "aria-label"))
+        pg.evaluate("onRegionSelectChange('Arbre Mojo')")
+        self.assertEqual(pg.inner_text("#filtersCount").strip(), "3", "le lieu compte comme un filtre")
+        # La recherche est toujours visible : elle ne compte pas dans la pastille.
+        pg.fill("#searchInput", "salle")
+        pg.wait_for_timeout(300)
+        self.assertEqual(pg.inner_text("#filtersCount").strip(), "3")
+        pg.evaluate("clearRegionFilter(); setEra('all'); document.getElementById('onlyVerify').checked = false; renderContent()")
+        self.assertFalse(pg.is_visible("#filtersCount"), "pastille encore visible sans filtre actif")
 
 
 if __name__ == "__main__":
