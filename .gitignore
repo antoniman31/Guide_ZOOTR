@@ -1,0 +1,3 @@
+# Cache Python généré à chaque exécution des tests : rien à versionner.
+__pycache__/
+*.pyc

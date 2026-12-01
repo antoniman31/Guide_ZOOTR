@@ -42,7 +42,7 @@ jobs:
       - run: python -m unittest -v tests.test_donnees
 
   lourd:
-    name: lourd (navigateur : contraste, focus, zones tactiles)
+    name: "lourd (navigateur : contraste, focus, zones tactiles)"
     needs: changements
     if: needs.changements.outputs.hors_md == 'true'
     runs-on: ubuntu-latest

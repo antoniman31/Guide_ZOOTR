@@ -25,3 +25,7 @@ Section « Règles propres à ce dépôt » de `CLAUDE.md` complétée : rôle d
 ### Reste à faire complété — 01/12/2026
 
 `RESTE-A-FAIRE.md` réécrit par thèmes : mise en ligne, tests sur appareil, données à trancher, conformité, idées en attente, dépôt.
+
+### Réparation de la CI — 01/12/2026
+
+`ci.yml` était refusé par GitHub sans lancer un seul job : la valeur `name: lourd (navigateur : …)` contenait « : », que YAML lit comme une clé. Valeur mise entre guillemets. Les `.pyc` commités par erreur sont retirés et un `.gitignore` les exclut.
