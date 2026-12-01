@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 01/12/2026 (partitions de l'Ocarina). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
+Mis à jour le 01/12/2026 (fiches en liste compacte). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
 
 ## À tester sur le S26 et le PC
 
@@ -11,6 +11,7 @@ Mis à jour le 01/12/2026 (partitions de l'Ocarina). Les chiffres viennent de me
 - Partitions : pastilles lisibles sur le Boléro (8 notes) à la largeur du S26 ; touches conformes au jeu (correspondance relevée sur Zeldacentral seulement).
 - Chant de l'Épouvantail : composer 8 notes, recharger la page, exporter puis importer : la mélodie revient.
 - Double appui sur le logo AM.31.
+- Fiches en liste : cocher d'un doigt sans ouvrir le détail, déplier avec la flèche, titres coupés lisibles, fiches cochées barrées en clair et en sombre.
 - Écran toujours allumé (`oot_sw2_wake`), jamais testé sur le S26.
 - Chrono d'une étape d'échange (Champignon Suspect) : le lancer, passer sur une autre appli une minute, revenir : il doit avoir avancé d'une minute.
 - Au clavier sur le PC : Réglages s'ouvre avec Entrée, Tab reste dans la fenêtre, Échap ramène sur le bouton Réglages.
@@ -18,7 +19,7 @@ Mis à jour le 01/12/2026 (partitions de l'Ocarina). Les chiffres viennent de me
 
 ## Données à trancher
 
-- Écarts de comptage avec Zeldacentral (tableau « Totaux ») : Améliorations 10 contre 14, Quêtes secondaires 3 contre 6, Équipement, Objets et Masques découpés autrement. Rapport fiche par fiche à faire depuis les sous-pages Zeldacentral et Puissance Zelda, avant tout ajout.
+- Améliorations Mojo : Zeldacentral en compte 4 (Bâtons et Noix, deux paliers chacun) absentes de l'onglet Améliorations ; deux sont peut-être déjà couvertes par les étapes « Scène de la Forêt » de l'onglet Masques. À vérifier sur Puissance Zelda avant d'ajouter 2 à 4 fiches. Le reste des écarts relevés le 01/12/2026 tient à un découpage différent, pas à des fiches manquantes.
 - Vache #8 (`cl91`, Forteresse Gerudo) : aucune source lue ne la confirme ; la garder « À vérifier » ou la retirer (la case cochée disparaîtrait, exporter avant).
 - Skulltula #18 (texte du guide identique à la #17), #99 et #100 (le guide dit « Enfant », la #100 demande des objets d'adulte).
 - 13 anciennes Skulltulas sans équivalent sûr après la renumérotation de la v5.0 : leur progression n'a pas été reportée (anciens ids sk13, sk20, sk21, sk40, sk43, sk51, sk57, sk68, sk69, sk72, sk77, sk83, sk97). À recocher à la main si besoin.
@@ -35,10 +36,7 @@ Mis à jour le 01/12/2026 (partitions de l'Ocarina). Les chiffres viennent de me
 
 ## En attente d'un « ok » d'Antoni
 
-- Refonte des fiches : plus compactes, état (coché, à vérifier) lisible d'un coup d'œil, nouveau style ; maquettes HTML d'abord.
-- Carte interactive : abandonnée pour l'instant (aucune carte libre du remake connue, droits du fond de carte incertains, 418 coordonnées sans source). Leaflet, libre, s'embarquerait sans serveur tiers si un fond libre apparaît.
 - PWA : installable sur le S26 et utilisable hors ligne, sans service tiers.
-- Petites clés par donjon (hors 100 % jusqu'ici, choix d'Antoni).
 - Pause des fées : abandonnée, à rouvrir seulement si Antoni s'en souvient.
 
 ## Dépôt

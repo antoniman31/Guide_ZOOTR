@@ -281,6 +281,34 @@ class Navigateur(unittest.TestCase):
         mauvais = pg.evaluate("() => CODE_PREFIX + toB64(JSON.stringify({ v: 1, sk: 'pz1', completed: [], notes: {}, sc: 'ZZ<img>' }))")
         pg.evaluate("(c) => { openCodeModal('import'); document.getElementById('codeArea').value = c; applyCode(); }", mauvais)
         self.assertEqual(pg.evaluate("localStorage.getItem('oot_sw2_scarecrow')"), "LUR", "mélodie invalide acceptée")
+    # ----- Fiches en liste compacte -----
+
+    def test_fiche_fermee_compacte(self):
+        pg = self.page("light")
+        h = pg.evaluate("document.getElementById('card-sk1').getBoundingClientRect().height")
+        self.assertLessEqual(h, 64, f"fiche fermée sans prérequis trop haute : {h:.0f} px")
+
+    def test_fiche_titre_sans_prefixe(self):
+        pg = self.page("light")
+        titre = pg.evaluate("document.querySelector('#card-sk1 .item-title').textContent.trim()")
+        self.assertTrue(titre.startswith("#01"), f"préfixe répété encore affiché : {titre!r}")
+        # Le titre complet reste lisible par un lecteur d'écran.
+        self.assertIn("Skulltula #01", pg.evaluate("document.querySelector('#card-sk1 .item-main').getAttribute('aria-label') || ''"))
+
+    def test_fiche_detail_et_prerequis(self):
+        pg = self.page("light")
+        btn = "#card-sk2 .item-main"
+        self.assertEqual(pg.get_attribute(btn, "aria-expanded"), "false")
+        # Prérequis visibles fiche fermée.
+        self.assertTrue(pg.is_visible("#card-sk2 .item-req"), "prérequis cachés fiche fermée")
+        pg.click(btn)
+        self.assertEqual(pg.get_attribute(btn, "aria-expanded"), "true")
+        self.assertTrue(pg.is_visible("#desc-sk2"), "détail non déplié")
+        # Chrono : seulement dans le détail.
+        pg.evaluate("switchTab('biggoron')")
+        self.assertFalse(pg.is_visible("#timer-bg5"), "chrono visible fiche fermée")
+        pg.click("#card-bg5 .item-main")
+        self.assertTrue(pg.is_visible("#timer-bg5"), "chrono absent du détail")
 
 
 if __name__ == "__main__":
