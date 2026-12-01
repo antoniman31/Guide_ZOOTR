@@ -78,6 +78,8 @@ class Navigateur(unittest.TestCase):
     def page(self, scheme):
         ctx = self.browser.new_context(viewport={"width": 412, "height": 900}, has_touch=True, is_mobile=True, color_scheme=scheme)
         self.addCleanup(ctx.close)
+        # Les autres tests mesurent la page, pas l'écran de démarrage : on le marque déjà vu (test_ecran_demarrage le couvre).
+        ctx.add_init_script("try { sessionStorage.setItem('oot_splash_vu', '1'); } catch (e) {}")
         pg = ctx.new_page()
         erreurs = []
         pg.on("pageerror", lambda e: erreurs.append(str(e)))
@@ -178,6 +180,51 @@ class Navigateur(unittest.TestCase):
         pg.reload()
         self.assertIn("Compagnon", pg.title(), "page non servie hors ligne")
         self.assertGreater(pg.evaluate("document.querySelectorAll('[id^=card-]').length"), 10, "fiches absentes hors ligne")
+
+    def _ouvrir_a_froid(self, **opts):
+        # Contexte neuf, sans le marquage « déjà vu » : c'est l'ouverture à froid. On note l'instant où #splash quitte le DOM.
+        ctx = self.browser.new_context(viewport={"width": 412, "height": 900}, has_touch=True, is_mobile=True, **opts)
+        self.addCleanup(ctx.close)
+        ctx.add_init_script("""
+            window.__retire = null;
+            new MutationObserver(() => {
+              if (document.getElementById('splash')) window.__vu = true; else if (window.__vu && window.__retire === null) window.__retire = performance.now();
+            }).observe(document, {childList: true, subtree: true});
+        """)
+        pg = ctx.new_page()
+        erreurs = []
+        pg.on("pageerror", lambda e: erreurs.append(str(e)))
+        pg.goto(INDEX.resolve().as_uri())
+        return pg, erreurs
+
+    def test_ecran_demarrage(self):
+        pg, erreurs = self._ouvrir_a_froid()
+        self.assertTrue(pg.evaluate("!!document.getElementById('splash')"), "écran de démarrage absent à l'ouverture à froid")
+        pg.wait_for_function("window.__retire !== null", timeout=5000)
+        self.assertGreaterEqual(pg.evaluate("window.__retire"), 1000, "l'écran est parti avant 1 s")
+        self.assertEqual(erreurs, [])
+        # Même onglet, rechargé : plus d'écran de démarrage (pas une seconde de plus à chaque retour).
+        pg.reload()
+        self.assertFalse(pg.evaluate("!!document.getElementById('splash')"), "l'écran revient à chaque chargement")
+
+    def test_ecran_demarrage_contraste_aa(self):
+        pg, _ = self._ouvrir_a_froid()
+        mesures = pg.evaluate("""[...document.querySelectorAll('#splash .splash__titre, #splash .splash__sous')].map(e => {
+            const o = parseFloat(getComputedStyle(e).opacity); return [getComputedStyle(e).color, getComputedStyle(document.getElementById('splash')).backgroundColor, o]; })""")
+        self.assertEqual(len(mesures), 2)
+        for coul, fond, opa in mesures:
+            f = rgb_of(fond)
+            c = rgb_of(coul)
+            # Le sous-titre est un peu atténué (opacité 0,85) : on mélange avec le fond avant de mesurer.
+            c = tuple(opa * a + (1 - opa) * b for a, b in zip(c, f))
+            self.assertGreaterEqual(ratio(c, f), 4.5, "texte de l'écran de démarrage sous AA")
+
+    def test_ecran_demarrage_reduction_animations(self):
+        # Seul le fondu est coupé : la seconde est gardée (demande d'Antoni).
+        pg, _ = self._ouvrir_a_froid(reduced_motion="reduce")
+        pg.wait_for_timeout(500)
+        self.assertTrue(pg.evaluate("!!document.getElementById('splash')"), "écran parti avant 1 s en mouvement réduit")
+        pg.wait_for_function("window.__retire !== null", timeout=5000)
 
     def test_hors_ligne_indique_son_echec_en_file(self):
         # Ouverte en file:// la page ne peut pas enregistrer de service worker : elle doit le dire, pas rester muette.

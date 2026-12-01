@@ -58,6 +58,12 @@ class Pwa(unittest.TestCase):
             largeur, hauteur = struct.unpack(">II", png[16:24])
             self.assertEqual(f"{largeur}x{hauteur}", i["sizes"], i["src"])
 
+    def test_page_contient_l_ecran_de_demarrage(self):
+        html = INDEX.read_text(encoding="utf-8")
+        self.assertIn('id="splash"', html)
+        self.assertIn("initSplash();", html)
+        self.assertIn("oot_splash_vu", html)
+
     def test_page_relie_le_manifeste_et_enregistre_le_sw(self):
         self.assertIn('<link rel="manifest" href="manifest.webmanifest">', HTML)
         self.assertIn('register("sw.js")', HTML)

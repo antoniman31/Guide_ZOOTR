@@ -84,3 +84,7 @@ Le monogramme « 100 % » n'a pas plu. Six propositions sans symbole de Nintendo
 ### Icône « GZ » — 01/12/2026
 
 L'icône « 100 % / ZOOTR » n'a pas plu non plus. Après deux planches de six propositions (sans symbole de Nintendo), Antoni a demandé « GZ » dans la police Zelda du site : « GZ » (Guide ZOOTR) en Hylia Serif, or sur le fond vert du thème sombre. Seuls les trois PNG et `scripts/faire_icones.py` changent.
+
+### Écran de démarrage — 01/12/2026
+
+Demande d'Antoni. Un écran dans la page (« GZ », « Ocarina of Time », « Compagnon 100 % », fond et or de l'icône, Hylia Serif déjà embarquée) reste 1 s minimum, puis un fondu de 200 ms ; en mouvement réduit le fondu est coupé mais la seconde reste. Il n'apparaît qu'à l'ouverture à froid (`sessionStorage`, clé `oot_splash_vu`). Choisi parmi quatre maquettes ; une contradiction a été relevée entre « Android seulement » (écran natif, durée non réglable) et « 1 s minimum » : Antoni a tranché pour l'écran dans la page. Trois tests du navigateur (durée, contraste AA, mouvement réduit), vus échouer sur le code d'avant et sur des copies sabotées. Non testé sur appareil réel.
