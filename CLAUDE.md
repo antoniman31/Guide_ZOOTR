@@ -33,7 +33,10 @@ serveur tiers). Il est publié par GitHub Pages ; `versions/` garde les ancienne
 
 ## Commandes
 
-- Aucune commande de test ni de lint pour l'instant : elles arrivent avec la PR « Tests + CI rapide » (voir `RESTE-A-FAIRE.md`).
+- `python3 -m unittest -v tests.test_donnees` : niveau rapide (syntaxe JS, 418 fiches, signature, version non vide, migration) ; avant tout commit. Demande `node`.
+- `python3 -m unittest -v tests.test_navigateur` : niveau lourd (Chrome via Playwright : contraste AA, focus visible, zones tactiles à 412 px, clair et sombre). Dépendance de développement : `pip install playwright==1.65.2` puis `playwright install chromium`. `CHROME_PATH` vise un Chrome déjà installé.
+- `INDEX=/chemin/copie.html` vise une autre copie de la page, pour vérifier qu'un test échoue sur une copie sabotée.
+- Pas de lint séparé : `node --check` du script est dans `test_donnees`.
 - Contrôle à la main : ouvrir `index.html` dans un navigateur, à 360 et 412 px, en clair et en sombre.
 
 ## Pièges
@@ -48,4 +51,5 @@ serveur tiers). Il est publié par GitHub Pages ; `versions/` garde les ancienne
 - La numérotation des Skulltulas suit Puissance Zelda. Les autres guides numérotent autrement : ne pas mélanger les sources sans
   marquer la fiche « À vérifier » (champ `verify`).
 - Aucun texte copié d'un guide : toujours reformuler. Pas d'emoji, pas de spoiler.
+- Le contraste n'est pas mesuré sur la bande de navigation qui défile à droite (hors de l'écran, absente de la photo) : à regarder à la main.
 - Rien n'a été testé sur appareil réel (S26, PC) : ne pas écrire « ça marche ».

@@ -13,3 +13,7 @@ L'histoire du dépôt : chaque lot s'ajoute en fin de fichier, sous `### Titre �
 ### Règles propres au dépôt — 01/12/2026
 
 Section « Règles propres à ce dépôt » de `CLAUDE.md` complétée : rôle du projet, ids et clés de stockage à ne pas casser, sources.
+
+### Tests et CI — 01/12/2026
+
+`tests/test_donnees.py` (9 tests, niveau rapide) et `tests/test_navigateur.py` (5 tests, niveau lourd), plus `.github/workflows/ci.yml`. Chaque test a été vu échouer sur une copie sabotée. Sur la v5.1, les 14 passent en local : le contraste, le focus et les zones tactiles n'ont donc rien révélé à corriger.
