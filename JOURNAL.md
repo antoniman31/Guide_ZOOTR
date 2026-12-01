@@ -60,3 +60,7 @@ Portée refaite : chaque note est la pastille de sa touche Switch 2 (rond pour Y
 Option A de la maquette : chaque fiche devient une ligne (60 px mesurés sans prérequis, 80 px avec, contre 160 à 186 px avant, simulation Pixel 7). Case à gauche (vraie case à cocher, verte et cochée quand c'est fait), titre sans le préfixe répété (« #01 — … » ; titre complet gardé pour les lecteurs d'écran et la recherche), ère, lieu, petits indicateurs (Nuit, Chrono, À vérifier, Note), prérequis visibles. La flèche déplie description, avertissement, chrono et note. Les partitions restent visibles sous la ligne des chants. Badge « Obtenu » retiré. Trois tests navigateur ajoutés, vus échouer sur la page d'avant.
 
 Idées retirées de `RESTE-A-FAIRE.md` à la demande d'Antoni : carte interactive (aucune carte libre du remake connue, droits incertains, 418 coordonnées sans source) et petites clés par donjon.
+
+### Skulltulas #18, #99 et #100 tranchées — 01/12/2026
+
+Relecture de la page des Skulltulas de Puissance Zelda : la #18 est bien au Château de Ganon (futur, jour et nuit, Grappin) mais son texte est recopié de la #17, erreur du guide ; la #99 et la #100 sont marquées « (passé) » alors que la #100 demande Bottes des Airs, Super Grappin et chant de l'Épouvantail. Choix d'Antoni : #18 lieu et Grappin du guide avec texte reformulé, #99 Enfant, #100 Adulte (déduction d'après les objets, pas du guide). Les trois fiches de `index.html` étaient déjà ainsi depuis la v5.0 : aucune donnée changée, seul le suivi l'est. « À vérifier » reste sur les trois jusqu'à un test en jeu.
