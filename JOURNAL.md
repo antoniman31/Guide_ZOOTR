@@ -60,3 +60,7 @@ Portée refaite : chaque note est la pastille de sa touche Switch 2 (rond pour Y
 Option A de la maquette : chaque fiche devient une ligne (60 px mesurés sans prérequis, 80 px avec, contre 160 à 186 px avant, simulation Pixel 7). Case à gauche (vraie case à cocher, verte et cochée quand c'est fait), titre sans le préfixe répété (« #01 — … » ; titre complet gardé pour les lecteurs d'écran et la recherche), ère, lieu, petits indicateurs (Nuit, Chrono, À vérifier, Note), prérequis visibles. La flèche déplie description, avertissement, chrono et note. Les partitions restent visibles sous la ligne des chants. Badge « Obtenu » retiré. Trois tests navigateur ajoutés, vus échouer sur la page d'avant.
 
 Idées retirées de `RESTE-A-FAIRE.md` à la demande d'Antoni : carte interactive (aucune carte libre du remake connue, droits incertains, 418 coordonnées sans source) et petites clés par donjon.
+
+### Contraste de la bande de navigation mesuré — 01/12/2026
+
+Nouveau test `test_contraste_aa_bande_navigation` : la bande défile par pas de 80 % de sa largeur visible et chaque texte qui entre à l'écran est mesuré (AA, clair et sombre), avec la photo de la page entière texte masqué. Refuse de passer si la bande ne défile pas ou si moins de 20 textes sont mesurés. Vu échouer sur une copie sabotée (couleur du compteur des pastilles éclaircie : ratio 1,51 sur la première pastille), passe sur la page actuelle. Aucun changement dans `index.html`. Limite : mesuré sur Chrome Linux seulement, pas sur le S26.
