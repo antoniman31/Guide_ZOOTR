@@ -466,6 +466,17 @@
   .filters-btn[aria-expanded="true"] .filters-chev { transform: rotate(180deg); }
   .filters-count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; display: inline-grid; place-items: center; background: var(--accent-danger); color: var(--text-on-accent); font-size: 0.78rem; font-weight: 800; }
   .filters-count[hidden] { display: none; } /* comme .stat-cards[hidden] : display l'emporterait sur l'attribut hidden */
+  .segment.search-scope { grid-template-columns: repeat(2, 1fr); margin-top: var(--space-2); } /* plus spécifique que .segment (3 colonnes), défini plus bas */
+  .search-scope[hidden], .items-grid[hidden] { display: none; } /* display l'emporterait sur l'attribut hidden */
+  .search-summary { margin: 0 0 var(--space-3); font-size: 0.88rem; color: var(--text-secondary); }
+  .search-group { margin-bottom: var(--space-3); }
+  .search-head { margin: 0; font-size: inherit; }
+  .search-toggle { width: 100%; min-height: 52px; display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-4); background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); color: var(--accent-gold-strong); font-family: var(--font-display); font-weight: 800; font-size: 0.92rem; letter-spacing: 0.04em; text-align: left; cursor: pointer; }
+  .search-n { margin-left: auto; font-family: var(--font-sans); font-weight: 700; letter-spacing: 0; color: var(--text-secondary); }
+  .search-chev { width: 24px; height: 24px; flex-shrink: 0; transition: transform 0.15s ease; }
+  .search-toggle[aria-expanded="true"] .search-chev { transform: rotate(180deg); }
+  .search-toggle:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  .search-group .items-grid { margin-top: var(--space-2); }
   .filters-panel { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-3); }
   .filters-panel[hidden] { display: none; }
   .filters-panel .era-bar, .filters-panel .region-selector-bar { margin-bottom: 0; }
@@ -1639,6 +1650,10 @@
         <span>Filtres</span><span class="filters-count" id="filtersCount" aria-hidden="true" hidden></span>
         <svg class="icon filters-chev" aria-hidden="true"><use href="#ic-expand"/></svg>
       </button>
+    </div>
+    <div class="segment search-scope" id="searchScope" role="group" aria-label="Portée de la recherche" hidden>
+      <button type="button" class="btn" id="scopeTab" aria-pressed="true" onclick="setSearchScope('tab')">Cet onglet</button>
+      <button type="button" class="btn" id="scopeAll" aria-pressed="false" onclick="setSearchScope('all')">Partout<span id="scopeAllCount"></span></button>
     </div>
     <div class="filters-panel" id="filtersPanel" hidden>
       <div class="filters-toggles">
@@ -2869,7 +2884,7 @@ function toggleSkullHouse(ouvert) {
 function updateSkullHouse() {
   const box = document.getElementById("skullHouse");
   if (!box) return;
-  box.hidden = activeTab !== "skulltulas";
+  box.hidden = activeTab !== "skulltulas" || rechercheGlobale();
   if (box.hidden) return;
   const total = DATA.skulltulas.length;
   const n = DATA.skulltulas.filter(i => completed[i.id]).length;
@@ -2977,7 +2992,46 @@ function updateFiltersCount() {
   btn.setAttribute("aria-label", n ? "Filtres, " + n + " actif" + (n > 1 ? "s" : "") : "Filtres");
 }
 
+/* ---------- Recherche dans tous les onglets : « Cet onglet » par défaut, « Partout » groupe les résultats par onglet ---------- */
+let searchScope = "tab";   // « tab » ou « all » ; remis à « tab » dès que le texte est effacé ou qu'on change d'onglet
+let searchGroupOpen = {};  // onglet -> groupe déplié ou non ; remis à zéro à chaque nouveau texte
+function rechercheGlobale() { return searchScope === "all" && document.getElementById("searchInput").value.trim() !== ""; }
+function setSearchScope(sc) { searchScope = sc; searchGroupOpen = {}; renderContent(); }
+function toggleSearchGroup(tabId) {
+  const btn = document.querySelector('.search-group[data-tab="' + tabId + '"] .search-toggle');
+  searchGroupOpen[tabId] = !(btn && btn.getAttribute("aria-expanded") === "true");
+  renderContent();
+}
+function renderRechercheGlobale(items, main) {
+  const par = {};
+  items.forEach(i => { (par[ID_TAB[i.id]] = par[ID_TAB[i.id]] || []).push(i); });
+  const onglets = TABS.map(t => t.id).filter(id => par[id]);
+  main.innerHTML = "";
+  if (!onglets.length) { main.innerHTML = '<div class="empty-state">Aucune fiche ne correspond à la recherche et aux filtres actuels.</div>'; return; }
+  const resume = document.createElement("p");
+  resume.className = "search-summary";
+  resume.textContent = items.length + " fiche" + (items.length > 1 ? "s" : "") + " dans " + onglets.length + " onglet" + (onglets.length > 1 ? "s" : "");
+  main.appendChild(resume);
+  onglets.forEach((tabId, k) => {
+    const label = TABS.find(t => t.id === tabId).label.replace(/\s*\(\d+\)$/, "");
+    const open = tabId in searchGroupOpen ? searchGroupOpen[tabId] : k === 0; // le premier groupe est déplié, les autres repliés
+    const section = document.createElement("section");
+    section.className = "search-group";
+    section.dataset.tab = tabId;
+    section.innerHTML = '<h3 class="search-head"><button type="button" class="search-toggle" aria-expanded="' + open + '" aria-controls="sr-' + tabId + '" onclick="toggleSearchGroup(\'' + tabId + '\')"><span>' + label +
+      '</span><span class="search-n">' + par[tabId].length + '</span><svg class="icon search-chev" aria-hidden="true"><use href="#ic-expand"/></svg></button></h3>';
+    const grid = document.createElement("div");
+    grid.className = "items-grid";
+    grid.id = "sr-" + tabId;
+    grid.hidden = !open;
+    if (open) par[tabId].forEach(i => grid.appendChild(buildCard(i))); // les fiches des groupes repliés ne sont pas construites
+    section.appendChild(grid);
+    main.appendChild(section);
+  });
+}
+
 function switchTab(tabId) {
+  searchScope = "tab"; searchGroupOpen = {}; // aller dans un onglet est un geste explicite : on en voit la liste, pas les résultats d'une recherche
   activeTab = tabId;
   selectedRegion = "";
   updateActiveStatCard();
@@ -3163,7 +3217,7 @@ function buildCard(item) {
   card.innerHTML = `
     <div class="item-line">
       <label class="check-touch" aria-label="Valider ${item.title}">
-        <input type="checkbox" class="item-check" ${isChecked ? "checked" : ""} onchange="toggleItem('${item.id}', '${activeTab}')">
+        <input type="checkbox" class="item-check" ${isChecked ? "checked" : ""} onchange="toggleItem('${item.id}', '${ID_TAB[item.id]}')">
       </label>
       <button type="button" class="item-main" aria-expanded="${isOpen}" aria-controls="desc-${item.id}" aria-label="${aria.replace(/"/g, "&quot;")}" onclick="toggleDesc('${item.id}')">
         <span class="item-text">
@@ -3195,6 +3249,7 @@ function buildCard(item) {
   return card;
 }
 
+let _maisonMasquee = false; // la Maison des Skulltulas se masque pendant une recherche « Partout »
 function renderContent() {
   const main = document.getElementById("mainContent");
   const selectEl = document.getElementById("regionSelect");
@@ -3242,7 +3297,6 @@ function renderContent() {
   // devenu plus étroit depuis que le bouton « Filtres » est à côté ; le libellé complet reste dans l'étiquette lue par les lecteurs d'écran.
   const searchEl = document.getElementById("searchInput");
   const tabCourt = (TABS.find(t => t.id === activeTab) || {}).short || "";
-  searchEl.placeholder = "Dans " + tabCourt + "…";
   const query = normalize(searchEl.value.trim());
   const hideDone = document.getElementById("hideCompleted").checked;
   updateNightToggle();
@@ -3251,7 +3305,7 @@ function renderContent() {
   const onlyNight = nuitActif();
   const onlyVerify = document.getElementById("onlyVerify").checked; // fiches marquées « À vérifier » : la liste à confirmer en jeu
 
-  const items = tabItems.filter(item => {
+  const passe = item => {
     if (selectedRegion && item.region !== selectedRegion) return false;
     if (!eraAllows(item)) return false;
     if (hideDone && completed[item.id]) return false;
@@ -3263,7 +3317,28 @@ function renderContent() {
       if (!hay.includes(query)) return false;
     }
     return true;
-  });
+  };
+
+  // Portée de la recherche : le choix n'existe que s'il y a du texte ; le nombre « Partout » tient compte des filtres actifs.
+  const scopeEl = document.getElementById("searchScope");
+  if (!query && searchScope !== "tab") { searchScope = "tab"; searchGroupOpen = {}; }
+  const globaux = query ? getAllItems().filter(passe) : [];
+  if (scopeEl) {
+    scopeEl.hidden = !query;
+    document.getElementById("scopeTab").setAttribute("aria-pressed", String(searchScope === "tab"));
+    document.getElementById("scopeAll").setAttribute("aria-pressed", String(searchScope === "all"));
+    document.getElementById("scopeAllCount").textContent = query ? " · " + globaux.length : "";
+  }
+  const global = searchScope === "all" && !!query;
+  searchEl.placeholder = global ? "Partout…" : "Dans " + tabCourt + "…";
+  if (global !== _maisonMasquee) { _maisonMasquee = global; updateSkullHouse(); }
+  if (global) {
+    if (noteEl) noteEl.hidden = true;
+    renderRechercheGlobale(globaux, main);
+    return;
+  }
+
+  const items = tabItems.filter(passe);
 
   if (items.length === 0) {
     const rienAVerifier = onlyVerify && !tabItems.some(i => i.verify);
@@ -3508,6 +3583,7 @@ function renderNext() {
 }
 function goToItem(id) {
   selectedRegion = "";
+  searchScope = "tab"; searchGroupOpen = {};
   document.getElementById("searchInput").value = "";
   renderContent();
   const card = document.getElementById("card-" + id);
@@ -3878,6 +3954,7 @@ document.addEventListener("keydown", e => {
 // Recherche debouncée : évite de reconstruire le DOM à chaque frappe.
 let _searchTimer = null;
 document.getElementById("searchInput").addEventListener("input", () => {
+  searchGroupOpen = {}; // nouveau texte : les groupes reprennent leur état de départ
   clearTimeout(_searchTimer);
   _searchTimer = setTimeout(renderContent, 120);
 });

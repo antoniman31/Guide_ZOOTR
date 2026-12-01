@@ -1189,6 +1189,69 @@ class Navigateur(unittest.TestCase):
         pg.evaluate(f"ouvrirFiche('{sk}')")
         pg.wait_for_timeout(500)
         self.assertTrue(pg.evaluate(f"!!document.getElementById('card-{sk}')"), "« Faisable maintenant » cache la fiche demandée")
+    # ----- Recherche dans tous les onglets -----
+
+    ATTENDU_JS = """(q) => { const n = x => x.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
+        const tous = [].concat(...Object.entries(DATA).map(([t, l]) => l.map(i => ({ ...i, t }))));
+        const trouves = tous.filter(i => n([i.title, i.desc, i.region, i.sec || '', i.req || ''].join(' ')).includes(n(q)));
+        const par = {}; trouves.forEach(i => { par[i.t] = (par[i.t] || 0) + 1; });
+        return { total: trouves.length, par, onglets: Object.keys(par).length }; }"""
+
+    def test_recherche_partout_groupe_par_onglet(self):
+        pg = self.page("light")
+        self.assertFalse(pg.is_visible("#searchScope"), "choix de portée visible sans texte de recherche")
+        pg.fill("#searchInput", "zora")
+        pg.wait_for_timeout(400)
+        att = pg.evaluate(self.ATTENDU_JS, "zora")
+        self.assertTrue(pg.is_visible("#searchScope"))
+        self.assertEqual(pg.get_attribute("#scopeTab", "aria-pressed"), "true", "« Cet onglet » doit rester le choix par défaut")
+        self.assertIn(str(att["total"]), pg.inner_text("#scopeAll"), "le nombre de résultats « Partout » est faux")
+        pg.click("#scopeAll")
+        pg.wait_for_timeout(300)
+        # Un groupe par onglet, chacun avec son nombre ; le premier est déplié, les autres repliés.
+        groupes = pg.evaluate("[...document.querySelectorAll('.search-group')].map(g => [g.dataset.tab, +g.querySelector('.search-n').textContent, g.querySelector('.search-toggle').getAttribute('aria-expanded')])")
+        self.assertEqual(len(groupes), att["onglets"], "un groupe par onglet qui contient des résultats")
+        self.assertEqual(sum(n for _, n, _ in groupes), att["total"])
+        for tab, n, _ in groupes:
+            self.assertEqual(n, att["par"][tab], f"nombre de résultats de {tab}")
+        self.assertEqual([e for _, _, e in groupes], ["true"] + ["false"] * (len(groupes) - 1))
+        # Déplier un autre groupe affiche ses fiches ; on peut y cocher une case sans changer d'onglet.
+        autre = groupes[1][0]
+        pg.click(f".search-group[data-tab='{autre}'] .search-toggle")
+        pg.wait_for_timeout(200)
+        id_ = pg.evaluate(f"document.querySelector(\".search-group[data-tab='{autre}'] .item-card\").id.slice(5)")
+        pg.evaluate(f"toggleItem('{id_}', '{autre}')")
+        self.assertTrue(pg.evaluate(f"!!completed['{id_}']"))
+        self.assertEqual(pg.evaluate("activeTab"), "skulltulas", "cocher un résultat ne doit pas changer d'onglet")
+
+    def test_recherche_partout_se_remet_a_cet_onglet_quand_on_efface(self):
+        pg = self.page("light")
+        pg.fill("#searchInput", "zora")
+        pg.wait_for_timeout(300)
+        pg.click("#scopeAll")
+        pg.fill("#searchInput", "")
+        pg.wait_for_timeout(300)
+        self.assertFalse(pg.is_visible("#searchScope"))
+        self.assertEqual(pg.evaluate("document.querySelectorAll('.item-card').length"), pg.evaluate("DATA.skulltulas.length"), "liste de l'onglet rétablie")
+        pg.fill("#searchInput", "zora")
+        pg.wait_for_timeout(300)
+        self.assertEqual(pg.get_attribute("#scopeTab", "aria-pressed"), "true", "la portée « Partout » ne doit pas survivre à l'effacement")
+
+    def test_recherche_partout_respecte_les_filtres_et_cache_la_maison(self):
+        pg = self.page("light")
+        pg.fill("#searchInput", "zora")
+        pg.wait_for_timeout(300)
+        pg.click("#scopeAll")
+        pg.wait_for_timeout(300)
+        self.assertFalse(pg.is_visible("#skullHouse"), "la Maison des Skulltulas ne concerne pas des résultats de tous les onglets")
+        total = pg.evaluate("[...document.querySelectorAll('.search-n')].reduce((s, e) => s + +e.textContent, 0)")
+        pg.check("#onlyVerify")
+        pg.wait_for_timeout(300)
+        avec = pg.evaluate("[...document.querySelectorAll('.search-n')].reduce((s, e) => s + +e.textContent, 0)")
+        attendu = pg.evaluate("""() => { const n = x => x.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
+            return [].concat(...Object.values(DATA)).filter(i => i.verify && n([i.title, i.desc, i.region, i.sec || '', i.req || ''].join(' ')).includes('zora')).length; }""")
+        self.assertLess(avec, total, "« À vérifier seulement » doit restreindre les résultats")
+        self.assertEqual(avec, attendu)
 
 
 if __name__ == "__main__":
