@@ -49,7 +49,7 @@ serveur tiers). Il est publié par GitHub Pages (Settings › Pages › Source �
 - Les données sont dans l'objet `DATA` (un tableau par onglet, listés dans `TABS`). Un onglet est « à sections » si ses éléments ont
   un champ `sec`, dans l'ordre de `SECTION_ORDER`.
 - Clés `localStorage` : `oot_sw2_save`, `oot_sw2_notes`, `oot_sw2_celebrated`, `oot_sw2_wake`, `oot_100_theme`,
-  `oot_sw2_lastexport`, `oot_sw2_sklist` et la copie de secours `oot_sw2_save_avant50`.
+  `oot_sw2_lastexport`, `oot_sw2_sklist`, `oot_sw2_scarecrow` (mélodie de l'Épouvantail, touches internes `ADRLU`) et la copie de secours `oot_sw2_save_avant50`.
 - La numérotation des Skulltulas suit Puissance Zelda. Les autres guides numérotent autrement : ne pas mélanger les sources sans
   marquer la fiche « À vérifier » (champ `verify`).
 - Aucun texte copié d'un guide : toujours reformuler. Pas d'emoji, pas de spoiler.
