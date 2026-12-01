@@ -50,3 +50,7 @@ Audit du site en ligne (Chrome à 360, 412 et 1366 px, clair et sombre, plus lec
 - une note en cours est enregistrée quand la page passe en arrière-plan ;
 - recherche : étiquette pour lecteur d'écran, aide « Rechercher dans <onglet>… » (elle ne fouille que l'onglet ouvert) ; message de migration Skulltulas retiré.
 Cinq tests navigateur ajoutés, chacun vu échouer sur le code d'avant. Une seule PR pour ces sujets, à la demande d'Antoni (exception à « une PR, un sujet »).
+
+### Partitions de l'Ocarina — 01/12/2026
+
+Portée refaite : chaque note est la pastille de sa touche Switch 2 (rond pour Y, X, A ; pilule pour les gâchettes L, R), placée à sa hauteur ; noms des notes en petit dessous. Flèches N64 et ligne « Switch 2 : … » retirées. Séquences et ids inchangés ; les 12 séquences concordent avec la page des chants de Zeldacentral (seule source lue pour les touches). Chant de l'Épouvantail : compositeur de 8 notes, gardé dans `oot_sw2_scarecrow`, inclus dans l'export JSON et le code (ignoré s'il est invalide). Trois tests navigateur ajoutés, vus échouer sur la page d'avant.

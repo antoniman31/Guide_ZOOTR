@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 01/12/2026 (corrections de l'audit). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
+Mis à jour le 01/12/2026 (partitions de l'Ocarina). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
 
 ## À tester sur le S26 et le PC
 
@@ -8,7 +8,9 @@ Mis à jour le 01/12/2026 (corrections de l'audit). Les chiffres viennent de mes
 - Thèmes clair et sombre, défilement de l'en-tête et de la bande de navigation.
 - Export et import JSON, code de sauvegarde, rappel d'export.
 - Migration d'une ancienne sauvegarde (v5.0) : la copie de secours est dans `oot_sw2_save_avant50`.
-- Portées de l'Ocarina (rendu SVG) et double appui sur le logo AM.31.
+- Partitions : pastilles lisibles sur le Boléro (8 notes) à la largeur du S26 ; touches conformes au jeu (correspondance relevée sur Zeldacentral seulement).
+- Chant de l'Épouvantail : composer 8 notes, recharger la page, exporter puis importer : la mélodie revient.
+- Double appui sur le logo AM.31.
 - Écran toujours allumé (`oot_sw2_wake`), jamais testé sur le S26.
 - Chrono d'une étape d'échange (Champignon Suspect) : le lancer, passer sur une autre appli une minute, revenir : il doit avoir avancé d'une minute.
 - Au clavier sur le PC : Réglages s'ouvre avec Entrée, Tab reste dans la fenêtre, Échap ramène sur le bouton Réglages.
@@ -16,7 +18,7 @@ Mis à jour le 01/12/2026 (corrections de l'audit). Les chiffres viennent de mes
 
 ## Données à trancher
 
-- Écarts de comptage avec Zeldacentral (tableau « Totaux ») : Améliorations 10 contre 14, Quêtes secondaires 3 contre 6, Chants 12 portées pour 13 chants annoncés ; Équipement, Objets et Masques découpés autrement. Rapport fiche par fiche à faire depuis les sous-pages Zeldacentral et Puissance Zelda, avant tout ajout.
+- Écarts de comptage avec Zeldacentral (tableau « Totaux ») : Améliorations 10 contre 14, Quêtes secondaires 3 contre 6, Équipement, Objets et Masques découpés autrement. Rapport fiche par fiche à faire depuis les sous-pages Zeldacentral et Puissance Zelda, avant tout ajout.
 - Vache #8 (`cl91`, Forteresse Gerudo) : aucune source lue ne la confirme ; la garder « À vérifier » ou la retirer (la case cochée disparaîtrait, exporter avant).
 - Skulltula #18 (texte du guide identique à la #17), #99 et #100 (le guide dit « Enfant », la #100 demande des objets d'adulte).
 - 13 anciennes Skulltulas sans équivalent sûr après la renumérotation de la v5.0 : leur progression n'a pas été reportée (anciens ids sk13, sk20, sk21, sk40, sk43, sk51, sk57, sk68, sk69, sk72, sk77, sk83, sk97). À recocher à la main si besoin.

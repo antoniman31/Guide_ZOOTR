@@ -1138,28 +1138,17 @@
   .era-tag.era-adult { color: var(--badge-adult-fg); }
   .era-tag.era-both { color: var(--badge-both-fg); }
   .card-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
-  .song { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 6px; }
-  .note {
-    width: 30px;
-    height: 30px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    border: 1px solid var(--border-strong);
-    background: var(--surface-3);
-    color: var(--accent-gold-strong);
-    font-weight: 800;
-    font-size: 1rem;
-    line-height: 1;
-  }
-  .note-A { background: var(--accent-gold); color: var(--text-on-accent); }
   .staff-wrap { margin: 4px 0 2px; max-width: 100%; }
-  .staff { display: block; width: 100%; max-width: 260px; height: auto; background: var(--surface-3); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
-  .staff line { stroke: var(--border-strong); stroke-width: 1; }
-  .staff line.stem { stroke: var(--accent-gold-strong); stroke-width: 1.4; }
-  .staff ellipse { fill: var(--accent-gold-strong); }
+  .staff { display: block; width: 100%; max-width: 380px; height: auto; background: var(--surface-3); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+  .staff line { stroke: var(--border-strong); stroke-width: 1.2; }
+  .staff .key circle, .staff .key rect { fill: var(--surface-1); stroke: var(--accent-gold-strong); stroke-width: 2; }
+  .staff .key text { fill: var(--accent-gold-strong); font: 800 14px var(--font-sans); text-anchor: middle; dominant-baseline: central; }
+  .staff .slot { fill: none; stroke: var(--border-strong); stroke-width: 1.5; stroke-dasharray: 3 3; }
   .staff-txt { margin-top: 4px; font-size: 0.8rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+  .scarecrow { margin: 4px 0 6px; }
+  .key-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: var(--space-2); }
+  .key-btn { width: var(--touch-min); height: var(--touch-min); border-radius: 50%; border: 2px solid var(--accent-gold-strong); background: var(--surface-3); color: var(--accent-gold-strong); font-weight: 800; font-size: 1rem; font-family: inherit; cursor: pointer; }
+  .key-btn-trigger { border-radius: var(--radius-md); }
 
 
   /* ===== v4.0 : logo À propos ===== */
@@ -2915,7 +2904,7 @@ function syncCelebrated() {
 
 /* ---------- Annuler ---------- */
 function pushUndo(label) {
-  undoSnap = { completed: { ...completed }, notes: { ...notes } };
+  undoSnap = { completed: { ...completed }, notes: { ...notes }, scarecrow: scarecrowGet() };
   document.getElementById("undoText").textContent = label;
   document.getElementById("undoBar").hidden = false;
   clearTimeout(undoTimer);
@@ -2933,6 +2922,7 @@ function undoLast() {
   hideUndo();
   completed = snap.completed;
   notes = snap.notes;
+  scarecrowSet(snap.scarecrow);
   syncCelebrated();
   updateDashboard();
   renderContent();
@@ -3014,7 +3004,7 @@ function fromB64(b64) {
   return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
 }
 function encodeSave() {
-  const payload = { v: 1, sk: "pz1", completed: Object.keys(completed).filter(k => completed[k]), notes: cleanNotes(notes) };
+  const payload = { v: 1, sk: "pz1", completed: Object.keys(completed).filter(k => completed[k]), notes: cleanNotes(notes), sc: scarecrowGet() };
   return CODE_PREFIX + toB64(JSON.stringify(payload));
 }
 let codeMode = "";
@@ -3075,6 +3065,7 @@ function applyCode() {
     pushUndo(`Code restauré : ${Object.keys(clean).length} cases`);
     completed = clean;
     notes = n;
+    if (scarecrowValid(obj.sc)) scarecrowSet(obj.sc);
     syncCelebrated();
     updateDashboard();
     renderContent();
@@ -3156,7 +3147,8 @@ function exportSave() {
       exportedAtParis: new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "medium" }).format(new Date()),
       skList: "pz1",
       completed,
-      notes: cleanNotes(notes)
+      notes: cleanNotes(notes),
+      scarecrow: scarecrowGet()
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -3192,6 +3184,8 @@ function importSave(e) {
       pushUndo(`Import JSON : ${Object.keys(clean).length} cases`);
       completed = clean;
       if (raw.notes && typeof raw.notes === "object") notes = cleanNotes(oldList ? migrateSkIds(raw.notes).out : raw.notes);
+      // Mélodie de l'Épouvantail : reprise seulement si le fichier en porte une valide (les vieux exports n'en ont pas).
+      if (scarecrowValid(raw.scarecrow)) scarecrowSet(raw.scarecrow);
       syncCelebrated();
       updateDashboard();
       renderContent();
@@ -3310,28 +3304,89 @@ function scrollToContent() {
   if (window.scrollY > y) window.scrollTo({ top: Math.max(0, y), behavior: reduce ? "auto" : "smooth" });
 }
 
-const SONG_SYM = { L: "←", U: "↑", R: "→", D: "↓", A: "A" };
-const SONG_NAMES = { L: "gauche", U: "haut", R: "droite", D: "bas", A: "A" };
-/* Hauteur (clé de sol) et bouton Switch 2 de chaque touche du chant : A=ré, bas=fa, droite=la, gauche=si, haut=ré aigu. */
-const SONG_STAFF = { A: [65, "ré", "L"], D: [55, "fa", "R"], R: [45, "la", "A"], L: [40, "si", "Y"], U: [30, "ré aigu", "X"] };
-function songHtml(item) {
-  if (!item.song) return "";
-  const keys = item.song.split("");
-  const label = "Séquence : " + keys.map(k => SONG_NAMES[k]).join(", ");
-  const w = 18 + keys.length * 24;
-  let st = '<svg class="staff" viewBox="0 0 ' + w + ' 80" aria-hidden="true" focusable="false">';
-  [20, 30, 40, 50, 60].forEach(y => { st += '<line x1="2" x2="' + (w - 2) + '" y1="' + y + '" y2="' + y + '"/>'; });
-  keys.forEach((k, i) => {
-    const x = 22 + i * 24, y = SONG_STAFF[k][0];
-    st += '<ellipse cx="' + x + '" cy="' + y + '" rx="6" ry="4.6" transform="rotate(-18 ' + x + " " + y + ')"/><line class="stem" x1="' + (x + 5.6) + '" x2="' + (x + 5.6) + '" y1="' + y + '" y2="' + (y - 24) + '"/>';
-  });
-  st += "</svg>";
+/* Chaque touche interne (A, bas, droite, gauche, haut de la N64, gardées dans les données) donne sa hauteur sur la portée,
+   le nom de la note et la touche Switch 2. Correspondance relevée sur Zeldacentral (page des chants du remake), seule source lue. */
+const SONG_STAFF = { A: [78, "ré", "L"], D: [66, "fa", "R"], R: [54, "la", "A"], L: [48, "si", "Y"], U: [36, "ré aigu", "X"] };
+const SWITCH_TO_KEY = { L: "A", R: "D", A: "R", Y: "L", X: "U" };
+const SWITCH_ORDER = ["L", "R", "Y", "X", "A"];
+const SCARECROW_ID = "eq48";
+const SCARECROW_MAX = 8;
+
+function staffSvg(keys, slots) {
+  // Une pastille par note, à la hauteur de la note : on lit la mélodie et la touche d'un seul regard, comme dans le jeu.
+  const n = Math.max(keys.length, slots || 0, 1);
+  // 32 unités par note : à 360 px, un chant de 6 notes tient presque sans réduction, le Boléro (8) reste lisible.
+  const w = 12 + n * 32;
+  let st = '<svg class="staff" viewBox="0 0 ' + w + ' 96" aria-hidden="true" focusable="false">';
+  [24, 36, 48, 60, 72].forEach(y => { st += '<line x1="6" x2="' + (w - 6) + '" y1="' + y + '" y2="' + y + '"/>'; });
+  for (let i = 0; i < n; i++) {
+    const x = 22 + i * 32;
+    const k = keys[i];
+    if (!k) { st += '<circle class="slot" cx="' + x + '" cy="48" r="12"/>'; continue; }
+    const [y, , sw] = SONG_STAFF[k];
+    // L et R sont des gâchettes : une pilule les distingue des boutons ronds Y, X, A.
+    const forme = (sw === "L" || sw === "R")
+      ? '<rect x="' + (x - 14) + '" y="' + (y - 11) + '" width="28" height="22" rx="11"/>'
+      : '<circle cx="' + x + '" cy="' + y + '" r="12"/>';
+    st += '<g class="key' + (sw === "L" || sw === "R" ? " key-trigger" : "") + '">' + forme + '<text x="' + x + '" y="' + y + '">' + sw + "</text></g>";
+  }
+  return st + "</svg>";
+}
+function staffBlock(keys, slots) {
+  const sw = keys.map(k => SONG_STAFF[k][2]).join(", ");
   const names = keys.map(k => SONG_STAFF[k][1]).join(" · ");
-  const sw = keys.map(k => SONG_STAFF[k][2]).join(" ");
-  return '<div class="staff-wrap" role="img" aria-label="' + label + ". Notes : " + names + '">' + st +
-    '<div class="staff-txt">Notes : ' + names + ' — Switch 2 : ' + sw + "</div></div>" +
-    '<div class="song" role="img" aria-label="' + label + '">' +
-    keys.map(k => '<span class="note note-' + k + '" aria-hidden="true">' + SONG_SYM[k] + "</span>").join("") + "</div>";
+  const label = keys.length ? "Touches Switch 2 : " + sw + ". Notes : " + names.replace(/ · /g, ", ") : "Aucune note";
+  return '<div class="staff-wrap" role="img" aria-label="' + label + '">' + staffSvg(keys, slots) +
+    (names ? '<div class="staff-txt">' + names + "</div>" : "") + "</div>";
+}
+
+/* ---------- Chant de l'Épouvantail : la mélodie est composée par le joueur, on la note ici ---------- */
+function scarecrowValid(v) { return typeof v === "string" && /^[ADRLU]{0,8}$/.test(v); }
+function scarecrowGet() {
+  let v = "";
+  try { v = localStorage.getItem("oot_sw2_scarecrow") || ""; } catch (e) {}
+  return scarecrowValid(v) ? v : "";
+}
+function scarecrowSet(v) {
+  if (!scarecrowValid(v)) return false;
+  try {
+    if (v) localStorage.setItem("oot_sw2_scarecrow", v); else localStorage.removeItem("oot_sw2_scarecrow");
+  } catch (e) {
+    showError("Impossible d'enregistrer ta mélodie dans le navigateur (stockage plein ou bloqué) ; note-la ailleurs en attendant.");
+  }
+  scarecrowRefresh(v);
+  return true;
+}
+function scarecrowRefresh(v) {
+  const box = document.getElementById("scarecrow-staff");
+  if (box) box.innerHTML = staffBlock(v.split("").filter(Boolean), SCARECROW_MAX);
+  const cnt = document.getElementById("scarecrow-count");
+  if (cnt) cnt.textContent = v.length + " / " + SCARECROW_MAX + " notes";
+}
+function scarecrowAdd(sw) {
+  const v = scarecrowGet();
+  if (v.length >= SCARECROW_MAX || !SWITCH_TO_KEY[sw]) return;
+  scarecrowSet(v + SWITCH_TO_KEY[sw]);
+}
+function scarecrowUndo() { scarecrowSet(scarecrowGet().slice(0, -1)); }
+function scarecrowClear() { scarecrowSet(""); }
+function scarecrowHtml() {
+  const v = scarecrowGet();
+  const keys = SWITCH_ORDER.map(sw => '<button type="button" class="key-btn' + (sw === "L" || sw === "R" ? " key-btn-trigger" : "") +
+    '" data-key="' + sw + '" aria-label="Ajouter ' + sw + " (" + SONG_STAFF[SWITCH_TO_KEY[sw]][1] + ')" onclick="scarecrowAdd(\'' + sw + '\')">' + sw + "</button>").join("");
+  return '<div class="scarecrow">' +
+    '<p class="staff-txt">Ta mélodie (8 notes), à noter ici pour la retrouver.</p>' +
+    '<div id="scarecrow-staff">' + staffBlock(v.split("").filter(Boolean), SCARECROW_MAX) + "</div>" +
+    '<div class="key-row">' + keys + "</div>" +
+    '<div class="key-row"><span class="staff-txt" id="scarecrow-count" aria-live="polite">' + v.length + " / " + SCARECROW_MAX + " notes</span>" +
+    '<button type="button" class="mini-btn" data-action="undo" onclick="scarecrowUndo()">Effacer la dernière</button>' +
+    '<button type="button" class="mini-btn" data-action="clear" onclick="scarecrowClear()">Tout effacer</button></div></div>';
+}
+
+function songHtml(item) {
+  if (item.id === SCARECROW_ID) return scarecrowHtml();
+  if (!item.song) return "";
+  return staffBlock(item.song.split(""));
 }
 
 /* Version affichée : en local (marqueurs non remplacés) « dev » et le jour même ; déployée, commit court et date du build.

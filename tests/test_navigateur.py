@@ -238,6 +238,49 @@ class Navigateur(unittest.TestCase):
         pg.evaluate("switchTab('chants')")
         self.assertIn("Chants", pg.get_attribute("#searchInput", "placeholder"))
         self.assertNotIn("reportée", pg.evaluate("TAB_NOTES.skulltulas"), "message de migration encore affiché")
+    # ----- Partitions de l'Ocarina (portée façon jeu, touches Switch 2) -----
+
+    def test_partition_touches_switch2(self):
+        pg = self.page("light")
+        pg.evaluate("switchTab('chants')")
+        carte = "#card-eq5"
+        touches = pg.evaluate(f"[...document.querySelectorAll('{carte} .staff .key text')].map(t => t.textContent).join('')")
+        self.assertEqual(touches, "YXAYXA", "pastilles de la Berceuse de Zelda")
+        texte = pg.evaluate(f"document.querySelector('{carte}').innerText")
+        for fleche in "←↑→↓":
+            self.assertNotIn(fleche, texte, "flèches N64 encore affichées")
+        # L et R sont des gâchettes : pilule, pas rond.
+        self.assertEqual(pg.evaluate("document.querySelectorAll('#card-eq12 .staff .key-trigger').length"), 6, "Boléro : 4 R et 2 L en pilule")
+
+    def test_epouvantail_compose_et_garde(self):
+        pg = self.page("light")
+        pg.evaluate("switchTab('chants')")
+        for k in ["L", "R", "Y", "X", "A", "A"]:
+            pg.click(f"#card-eq48 button[data-key='{k}']")
+        pg.click("#card-eq48 button[data-action='undo']")
+        self.assertEqual(pg.evaluate("[...document.querySelectorAll('#card-eq48 .staff .key text')].map(t => t.textContent).join('')"), "LRYXA")
+        pg.reload()
+        pg.wait_for_timeout(400)
+        pg.evaluate("switchTab('chants')")
+        self.assertEqual(pg.evaluate("[...document.querySelectorAll('#card-eq48 .staff .key text')].map(t => t.textContent).join('')"), "LRYXA", "mélodie perdue au rechargement")
+        # Huit notes au plus, comme dans le jeu.
+        for _ in range(5):
+            pg.click("#card-eq48 button[data-key='Y']")
+        self.assertEqual(pg.evaluate("document.querySelectorAll('#card-eq48 .staff .key').length"), 8)
+
+    def test_epouvantail_dans_les_sauvegardes(self):
+        pg = self.page("light")
+        pg.evaluate("switchTab('chants')")
+        for k in ["Y", "X", "A"]:
+            pg.click(f"#card-eq48 button[data-key='{k}']")
+        code = pg.evaluate("encodeSave()")
+        pg.evaluate("() => { scarecrowSet(''); }")
+        pg.evaluate("(c) => { openCodeModal('import'); document.getElementById('codeArea').value = c; applyCode(); }", code)
+        self.assertEqual(pg.evaluate("[...document.querySelectorAll('#card-eq48 .staff .key text')].map(t => t.textContent).join('')"), "YXA", "mélodie absente du code")
+        # Un code avec une mélodie invalide ne remplace pas la mélodie actuelle.
+        mauvais = pg.evaluate("() => CODE_PREFIX + toB64(JSON.stringify({ v: 1, sk: 'pz1', completed: [], notes: {}, sc: 'ZZ<img>' }))")
+        pg.evaluate("(c) => { openCodeModal('import'); document.getElementById('codeArea').value = c; applyCode(); }", mauvais)
+        self.assertEqual(pg.evaluate("localStorage.getItem('oot_sw2_scarecrow')"), "LUR", "mélodie invalide acceptée")
 
 
 if __name__ == "__main__":
