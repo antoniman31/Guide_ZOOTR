@@ -1,6 +1,6 @@
 # Reste à faire
 
-Mis à jour le 01/12/2026 (icône GZ). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
+Mis à jour le 01/12/2026 (écran de démarrage). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
 
 ## À tester sur le S26 et le PC
 
@@ -17,6 +17,7 @@ Mis à jour le 01/12/2026 (icône GZ). Les chiffres viennent de mesures sur `ind
 - Au clavier sur le PC : Réglages s'ouvre avec Entrée, Tab reste dans la fenêtre, Échap ramène sur le bouton Réglages.
 - Réinitialiser puis Annuler : aucun fichier téléchargé.
 - PWA : Réglages › À propos doit afficher « Hors ligne : prêt » ; installer l'appli depuis le menu de Chrome, couper le réseau (mode avion), la relancer : la page et la progression sont là. Icône « GZ » lisible sur l'écran d'accueil, y compris rognée en rond. Après un déploiement, la nouvelle version apparaît au lancement suivant, connecté.
+- Écran de démarrage : sur le S26, vérifier l'enchaînement avec celui d'Android (pas de saut de couleur ni de logo), le ressenti de la seconde, et qu'il ne revient pas en revenant sur l'appli déjà ouverte. Si la seconde gêne : la baisser ou le retirer.
 
 ## Données à trancher
 
