@@ -28,4 +28,24 @@ Décidées par Antoni le 16/11/2026, mises à jour le 25/11/2026. Les règles pr
 
 ## Règles propres à ce dépôt
 
-À compléter : ce que fait le projet, ses commandes de test, ses pièges.
+Checklist 100 % de Zelda: Ocarina of Time (remake Switch 2) : un seul fichier `index.html` (HTML, CSS et JS, sans dépendance ni
+serveur tiers). Il est publié par GitHub Pages ; `versions/` garde les anciennes pages, pour mémoire.
+
+## Commandes
+
+- Aucune commande de test ni de lint pour l'instant : elles arrivent avec la PR « Tests + CI rapide » (voir `RESTE-A-FAIRE.md`).
+- Contrôle à la main : ouvrir `index.html` dans un navigateur, à 360 et 412 px, en clair et en sombre.
+
+## Pièges
+
+- Les ids des fiches (`sk12`, `hc3`, `cl84`…) sont les clés de la progression et des notes, enregistrées dans le navigateur de
+  l'appareil : ne jamais les changer ni les réutiliser pour un autre élément sans migration (voir `migrateSkIds` et le marqueur
+  `oot_sw2_sklist`).
+- Les données sont dans l'objet `DATA` (un tableau par onglet, listés dans `TABS`). Un onglet est « à sections » si ses éléments ont
+  un champ `sec`, dans l'ordre de `SECTION_ORDER`.
+- Clés `localStorage` : `oot_sw2_save`, `oot_sw2_notes`, `oot_sw2_celebrated`, `oot_sw2_wake`, `oot_100_theme`,
+  `oot_sw2_lastexport`, `oot_sw2_sklist` et la copie de secours `oot_sw2_save_avant50`.
+- La numérotation des Skulltulas suit Puissance Zelda. Les autres guides numérotent autrement : ne pas mélanger les sources sans
+  marquer la fiche « À vérifier » (champ `verify`).
+- Aucun texte copié d'un guide : toujours reformuler. Pas d'emoji, pas de spoiler.
+- Rien n'a été testé sur appareil réel (S26, PC) : ne pas écrire « ça marche ».

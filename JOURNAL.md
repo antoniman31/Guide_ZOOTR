@@ -9,3 +9,7 @@ L'histoire du dépôt : chaque lot s'ajoute en fin de fichier, sous `### Titre �
 ### Ajout du compagnon et préparation de Pages — 01/12/2026
 
 `index.html` (v5.1.0) et `versions/` (v3.0 à v5.1) ajoutés, avec `.nojekyll`. Pages à régler à la main (voir `RESTE-A-FAIRE.md`).
+
+### Règles propres au dépôt — 01/12/2026
+
+Section « Règles propres à ce dépôt » de `CLAUDE.md` complétée : rôle du projet, ids et clés de stockage à ne pas casser, sources.
