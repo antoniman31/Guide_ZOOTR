@@ -58,7 +58,14 @@ def rgb_of(s):
 
 
 # Même relevé que JS_RECTS, limité à la bande (elle est en bas de la page : photo de la page entière).
+JS_RECTS_REGLAGES = JS_RECTS.replace("document.querySelectorAll('body *')", "document.querySelectorAll('#settingsModal *')")
 JS_RECTS_NAV = JS_RECTS.replace("document.querySelectorAll('body *')", "document.querySelectorAll('#navChips *')")
+
+
+def tout_deplier(pg):
+    """Montre les cinq sections des Réglages d'un coup : les tests de contraste, de zones tactiles et de focus portent sur les
+    contrôles, pas sur la logique d'accordéon (couverte à part par test_reglages_sections_*)."""
+    pg.evaluate("SECTIONS_REGLAGES.forEach(k => { document.getElementById('regPan-' + k).hidden = false; })")
 
 
 class Navigateur(unittest.TestCase):
@@ -288,6 +295,7 @@ class Navigateur(unittest.TestCase):
     def test_zones_tactiles_48px_texte_tres_grand(self):
         pg = self.page("light")
         pg.evaluate("setTexte('tres-grand'); openSettings()")
+        tout_deplier(pg)
         pg.wait_for_timeout(300)
         petits = pg.evaluate("""() => [...new Set([...document.querySelectorAll('#settingsModal button, #settingsModal input')].filter(e => {
             const r = e.getBoundingClientRect(); const l = e.closest('label'); const q = l ? l.getBoundingClientRect() : r;
@@ -300,6 +308,7 @@ class Navigateur(unittest.TestCase):
         pg.evaluate(remplir)
         self.assertTrue(pg.evaluate("document.getElementById('exportNudge').hidden"), "rappel affiché à 30 cases avec un pas de 50")
         pg.evaluate("openSettings()")
+        pg.click("#regBtn-sauvegarde")
         pg.click("[data-pas-choix='25']")
         self.assertFalse(pg.evaluate("document.getElementById('exportNudge').hidden"), "rappel absent à 30 cases avec un pas de 25")
         pg.click("label:has(#rappelToggle)")
@@ -360,6 +369,7 @@ class Navigateur(unittest.TestCase):
             const c = await caches.open('oot-__COMMIT__'); await c.put('/sentinelle', new Response('ancien'));
             localStorage.setItem('oot_sw2_save', JSON.stringify({sk1: true})); window.__avant = 1; }""")
         pg.evaluate("openSettings()")
+        pg.click("#regBtn-application")
         with pg.expect_navigation():
             pg.click("text=Forcer la mise à jour")
         pg.wait_for_function("(document.getElementById('horsLigne')||{}).textContent && document.getElementById('horsLigne').textContent.includes('prêt')", timeout=10000)
@@ -376,6 +386,7 @@ class Navigateur(unittest.TestCase):
     def test_copier_les_infos(self):
         pg = self.page("light")
         pg.evaluate("openSettings()")
+        pg.click("#regBtn-application")
         txt = pg.evaluate("texteInfos()")
         self.assertRegex(txt, r"Guide_ZOOTR\nversion (dev|[0-9a-f]{7}) · \d{2}/\d{2}/\d{4}\nHors ligne : ")
         self.assertIn("thème ", txt)
@@ -390,6 +401,7 @@ class Navigateur(unittest.TestCase):
     def test_copier_les_infos_refuse_donne_un_repli(self):
         pg = self.page("light")
         pg.evaluate("openSettings()")
+        pg.click("#regBtn-application")
         pg.evaluate("() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('refusé')) } }); }")
         pg.click("text=Copier les infos")
         pg.wait_for_function("!document.getElementById('infosArea').hidden")
@@ -399,11 +411,92 @@ class Navigateur(unittest.TestCase):
     def test_sources_citees_dans_a_propos(self):
         pg = self.page("light")
         pg.evaluate("openSettings()")
+        pg.click("#regBtn-apropos")
         txt = pg.evaluate("document.getElementById('settingsModal').innerText")
         # Seulement des guides réellement cités dans les fiches ; aucun lien inventé.
         for nom in ("Puissance Zelda", "Zeldacentral", "Zelda Dungeon", "Zelda Wiki", "Nexzy"):
             self.assertIn(nom, txt)
             self.assertIn(nom, INDEX.read_text(encoding="utf-8").split("<script>", 1)[1], f"{nom} n'est cité dans aucune fiche")
+
+    def test_reglages_sections_une_seule_ouverte(self):
+        pg = self.page("light")
+        pg.evaluate("openSettings()")
+        etat = lambda: pg.evaluate("SECTIONS_REGLAGES.map(k => document.getElementById('regBtn-' + k).getAttribute('aria-expanded') + '/' + !document.getElementById('regPan-' + k).hidden)")
+        self.assertEqual(etat(), ["true/true", "false/false", "false/false", "false/false", "false/false"], "Affichage doit être seule ouverte au départ")
+        pg.click("#regBtn-sauvegarde")
+        self.assertEqual(etat(), ["false/false", "true/true", "false/false", "false/false", "false/false"], "une seule section à la fois")
+        pg.click("#regBtn-sauvegarde")
+        self.assertEqual(etat(), ["false/false"] * 5, "rappuyer doit refermer")
+        pg.click("#regBtn-danger")
+        pg.evaluate("closeSettings(); openSettings()")
+        self.assertEqual(etat()[0], "true/true", "Affichage doit être ouverte à chaque ouverture des Réglages")
+        self.assertEqual(etat()[4], "false/false")
+
+    def test_reglages_resumes_des_en_tetes(self):
+        pg = self.page("light")
+        pg.evaluate("openSettings()")
+        res = lambda k: pg.evaluate("(k) => document.getElementById('regResume-' + k).textContent", k)
+        pg.click("[data-theme-choix=dark]")
+        pg.click("[data-texte-choix=grand]")
+        self.assertEqual(res("affichage"), "Sombre · Grand")
+        self.assertEqual(res("sauvegarde"), "jamais exportée")
+        pg.evaluate("noterDernierExport()")
+        self.assertRegex(res("sauvegarde"), r"^\d{2}/\d{2}/\d{4} \d{2}:\d{2}$")
+        self.assertRegex(res("apropos"), r"^version (dev|[0-9a-f]{7})$")
+        self.assertRegex(res("application"), r"^hors ligne : (non|prêt|échec)$")
+
+    def test_reglages_interrupteurs_et_rangees_uniformes(self):
+        pg = self.page("light")
+        pg.evaluate("openSettings()")
+        tout_deplier(pg)
+        info = pg.evaluate("""() => [...document.querySelectorAll('#settingsModal .reg__ligne')].map(l => {
+            const i = l.querySelector('input'); const r = l.getBoundingClientRect(); const c = i.getBoundingClientRect();
+            return { id: i.id, role: i.getAttribute('role'), type: i.type, h: Math.round(r.height), w: Math.round(c.width), ch: Math.round(c.height) }; })""")
+        self.assertEqual(len(info), 4, "wake, démarrage, fées, rappel")
+        for i in info:
+            self.assertEqual((i["role"], i["type"]), ("switch", "checkbox"), i["id"])
+            self.assertGreaterEqual(i["h"], 56, f'rangée {i["id"]} sous 56 px')
+            self.assertEqual((i["w"], i["ch"]), (52, 30), f'interrupteur {i["id"]} de taille différente')
+        # Tous les choix à trois boutons : mêmes dimensions.
+        tailles = pg.evaluate("""() => [...document.querySelectorAll('#settingsModal .segment .btn')].map(b => Math.round(b.getBoundingClientRect().height))""")
+        self.assertEqual(len(tailles), 9)
+        self.assertEqual(set(tailles), {48}, "boutons de choix de hauteurs différentes ou sous 48 px")
+
+    def test_reglages_contraste_aa_toutes_les_sections(self):
+        for scheme in ("light", "dark"):
+            pg = self.page(scheme)
+            pg.evaluate("openSettings()")
+            tout_deplier(pg)
+            pg.add_style_tag(content=".modal-overlay{align-items:flex-start!important}.settings-card{max-height:none!important;overflow:visible!important}")
+            h = pg.evaluate("document.querySelector('.settings-card').scrollHeight")
+            pg.set_viewport_size({"width": 412, "height": h + 120})
+            pg.wait_for_timeout(300)
+            rects = pg.evaluate(JS_RECTS_REGLAGES)
+            pg.add_style_tag(content="*{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important}")
+            png = pg.screenshot(full_page=True)
+            fonds = pg.evaluate(JS_FOND, [base64.b64encode(png).decode(), rects])
+            bas, mesures = [], 0
+            for r, f in zip(rects, fonds):
+                if f is None:
+                    continue
+                mesures += 1
+                grand = r["size"] >= 24 or (r["bold"] and r["size"] >= 18.66)
+                c = ratio(rgb_of(r["color"]), rgb_of(f))
+                if c < (3.0 if grand else 4.5):
+                    bas.append(f'{r["n"]} {c:.2f}')
+            self.assertGreater(mesures, 30, "trop peu de textes mesurés dans les Réglages")
+            self.assertEqual(sorted(set(bas)), [], f"contraste sous AA dans les Réglages en thème {scheme}")
+
+    def test_reglages_aucun_debordement_toutes_sections_trois_tailles(self):
+        pg = self.page("light")
+        pg.evaluate("openSettings()")
+        tout_deplier(pg)
+        for t in ("normal", "grand", "tres-grand"):
+            pg.evaluate("(t) => setTexte(t)", t)
+            self.assertTrue(pg.evaluate("(() => { const c = document.querySelector('.settings-card'); return c.scrollWidth <= c.clientWidth; })()"), f"débordement des Réglages en {t}")
+            tropLarges = pg.evaluate("""() => { const c = document.querySelector('.settings-card').getBoundingClientRect();
+                return [...document.querySelectorAll('#settingsModal .reg *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > c.right + 1; }).map(e => e.id || e.className).slice(0, 5); }""")
+            self.assertEqual(tropLarges, [], f"éléments hors de la carte en {t}")
 
     def test_hors_ligne_indique_son_echec_en_file(self):
         # Ouverte en file:// la page ne peut pas enregistrer de service worker : elle doit le dire, pas rester muette.
@@ -415,6 +508,7 @@ class Navigateur(unittest.TestCase):
         for scheme in ("light",):
             pg = self.page(scheme)
             pg.evaluate("openSettings()")
+            tout_deplier(pg)
             pg.wait_for_timeout(300)
             petits = pg.evaluate("""() => {
               const out = [];
@@ -434,6 +528,7 @@ class Navigateur(unittest.TestCase):
         pg = self.page("light")
         if ouvrir_reglages:
             pg.evaluate("openSettings()")
+            tout_deplier(pg)
             pg.wait_for_timeout(300)
         # Un élément par type (balise + classe) : la page compte plus de cent cases identiques. La fenêtre Réglages couvre la
         # page quand elle est ouverte, d'où deux passes séparées (sinon la photo montrerait la fenêtre, pas l'élément).
