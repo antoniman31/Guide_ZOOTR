@@ -92,3 +92,7 @@ Demande d'Antoni. Un écran dans la page (« GZ », « Ocarina of Time », « Co
 ### Réglages › Affichage — 01/12/2026
 
 Premier des quatre lots demandés pour les Réglages (Affichage, taille du texte, sauvegarde, infos). Thème en trois boutons (avec `aria-pressed`, synchrones avec le bouton de l'en-tête), interrupteurs pour l'écran de démarrage (`oot_100_splash`) et les lueurs de fées (`oot_100_fees`). Une écriture refusée par le stockage affiche le bandeau d'erreur. Quatre tests navigateur, vus échouer sur le code d'avant et sur trois copies sabotées. Non testé sur appareil réel.
+
+### Réglages › Taille du texte — 01/12/2026
+
+Deuxième lot des Réglages. Mesure avant de coder : en passant la taille de base à 125 %, les 570 éléments de texte relevés dans la page et les Réglages (à 412 px) suivent tous, donc agir sur la taille de base suffit. Trois crans : normal, grand (115 %), très grand (130 %), mémorisés dans `oot_100_texte` ; une valeur inconnue dans le stockage revient à « normal ». Trois tests navigateur (facteurs, pas de débordement à 412 px, valeur inconnue, zones de 48 px en très grand), vus échouer sur le code d'avant et sur trois copies sabotées. Non testé sur appareil réel ; les partitions et les fiches ouvertes ne sont pas couvertes par un test de débordement.

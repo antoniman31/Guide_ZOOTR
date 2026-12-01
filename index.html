@@ -484,6 +484,9 @@
   .settings-toggles { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); }
   /* Fées coupées par réglage : même effet que prefers-reduced-motion, mais voulu par Antoni. */
   html[data-fees="0"] .fairies { display: none; }
+  /* Taille du texte : toute la page est en rem (mesuré : 570 éléments de texte sur 570 suivent la taille de base), donc la taille de base suffit. */
+  html[data-texte="grand"] { font-size: 115%; }
+  html[data-texte="tres-grand"] { font-size: 130%; }
 
   /* Sélecteur de lieux (liste déroulante + filtre actif) */
   .region-selector-bar {
@@ -1662,6 +1665,12 @@
       <button type="button" class="btn" data-theme-choix="light" aria-pressed="false" onclick="setTheme('light')">Clair</button>
       <button type="button" class="btn" data-theme-choix="dark" aria-pressed="false" onclick="setTheme('dark')">Sombre</button>
     </div>
+    <p class="settings-label" id="texteLabel">Taille du texte</p>
+    <div class="segment" role="group" aria-labelledby="texteLabel">
+      <button type="button" class="btn" data-texte-choix="normal" aria-pressed="true" onclick="setTexte('normal')">Normal</button>
+      <button type="button" class="btn" data-texte-choix="grand" aria-pressed="false" onclick="setTexte('grand')">Grand</button>
+      <button type="button" class="btn" data-texte-choix="tres-grand" aria-pressed="false" onclick="setTexte('tres-grand')">Très grand</button>
+    </div>
     <div class="settings-toggles">
       <label class="toggle-hide">
         <input type="checkbox" id="wakeToggle" onchange="setWake(this.checked)">
@@ -2372,7 +2381,19 @@ function setFees(on) {
   document.documentElement.setAttribute("data-fees", on ? "1" : "0");
   setReglageBool("oot_100_fees", on);
 }
+const TEXTES = ["normal", "grand", "tres-grand"];
+function setTexte(t, enregistrer = true) {
+  if (!TEXTES.includes(t)) t = "normal";  // valeur venue du stockage : entrée non fiable
+  document.documentElement.setAttribute("data-texte", t);
+  document.querySelectorAll("[data-texte-choix]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.texteChoix === t)));
+  if (!enregistrer) return;
+  try { localStorage.setItem("oot_100_texte", t); }
+  catch (e) { showError("Réglage non enregistré : le stockage du navigateur est refusé. Libère de la place ou autorise-le, puis réessaie."); }
+}
 function initReglagesAffichage() {
+  let t = "normal";
+  try { t = localStorage.getItem("oot_100_texte") || "normal"; } catch (e) {}
+  setTexte(t, false);
   const fees = lireReglageBool("oot_100_fees");
   document.documentElement.setAttribute("data-fees", fees ? "1" : "0");
   const f = document.getElementById("feesToggle"); if (f) f.checked = fees;
