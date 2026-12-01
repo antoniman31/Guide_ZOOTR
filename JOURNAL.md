@@ -29,3 +29,14 @@ Section « Règles propres à ce dépôt » de `CLAUDE.md` complétée : rôle d
 ### Réparation de la CI — 01/12/2026
 
 `ci.yml` était refusé par GitHub sans lancer un seul job : la valeur `name: lourd (navigateur : …)` contenait « : », que YAML lit comme une clé. Valeur mise entre guillemets. Les `.pyc` commités par erreur sont retirés et un `.gitignore` les exclut.
+
+### Fusion de la pile et mise en ligne — 01/12/2026
+
+#7 (réparation de la CI) fusionnée dans #5, #5 repointée vers `main` puis fusionnée par squash (`2c49818`) ; #2, #3 et #4, reprises dans #5, sont fermées. Premier déploiement par `pages.yml` réussi : la page servie porte `BUILD_INFO = "2c49818"` et `BUILD_DATE = "2026-12-01"`. Section « Mise en ligne » retirée de `RESTE-A-FAIRE.md`. Pas encore ouvert sur appareil réel.
+
+Ancienne section « Mise en ligne » de `RESTE-A-FAIRE.md` :
+
+1. Relire puis fusionner les PR empilées (#2, #3, #4, #5, plus #7) sur le « go » d'Antoni, CI verte avant chaque fusion.
+2. Régler Settings › Pages › Source « GitHub Actions ».
+3. Vérifier la première exécution de `pages.yml`.
+4. Ouvrir le site : la version affichée doit être le commit court et la date du build.

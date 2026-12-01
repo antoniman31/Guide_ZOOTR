@@ -1,17 +1,11 @@
 # Reste à faire
 
-Mis à jour le 01/12/2026 (réparation de la CI). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
-
-## Mise en ligne (dans l'ordre)
-
-1. Relire puis fusionner les PR empilées, par squash, sur le « go » d'Antoni : #2 (page), #3 (règles propres), #4 (tests et CI), #5 (version et Pages), plus la PR « Réparer la CI » (vers #5). CI verte avant chaque fusion. `ci.yml` naît dans #4 : #2 et #3 n'ont donc pas de CI, et #4 garde un `ci.yml` illisible tant que la réparation n'y est pas remontée.
-2. Régler Settings › Pages › Source « GitHub Actions » (impossible depuis la session).
-3. Vérifier la première exécution de `pages.yml` (jamais lancé sur GitHub) ; versions d'actions relevées le 01/12/2026, non revérifiées depuis.
-4. Ouvrir https://antoniman31.github.io/Guide_ZOOTR/ : la version affichée doit être le commit court et la date du build.
+Mis à jour le 01/12/2026 (site en ligne). Les chiffres viennent de mesures sur `index.html` (v5.1) ; rien n'a été testé sur appareil réel.
 
 ## À tester sur le S26 et le PC
 
-- Ouverture de la page, thèmes clair et sombre, défilement de l'en-tête et de la bande de navigation.
+- Ouverture de https://antoniman31.github.io/Guide_ZOOTR/ : Réglages › À propos doit afficher le commit court et la date du build.
+- Thèmes clair et sombre, défilement de l'en-tête et de la bande de navigation.
 - Export et import JSON, code de sauvegarde, rappel d'export.
 - Migration d'une ancienne sauvegarde (v5.0) : la copie de secours est dans `oot_sw2_save_avant50`.
 - Portées de l'Ocarina (rendu SVG) et double appui sur le logo AM.31.
