@@ -264,6 +264,36 @@ class Navigateur(unittest.TestCase):
         pg.evaluate("setReglageBool('oot_100_fees', false)")
         self.assertTrue(pg.evaluate("document.getElementById('errorBanner').classList.contains('show')"), "échec d'écriture invisible")
 
+    def test_reglage_taille_du_texte(self):
+        pg = self.page("light")
+        base = pg.evaluate("parseFloat(getComputedStyle(document.documentElement).fontSize)")
+        pg.evaluate("openSettings()")
+        for choix, facteur in (("grand", 1.15), ("tres-grand", 1.30)):
+            pg.click(f"[data-texte-choix={choix}]")
+            taille = pg.evaluate("parseFloat(getComputedStyle(document.documentElement).fontSize)")
+            self.assertAlmostEqual(taille / base, facteur, places=2, msg=choix)
+            self.assertEqual(pg.evaluate(f"document.querySelector('[data-texte-choix={choix}]').getAttribute('aria-pressed')"), "true")
+            # Aucun débordement horizontal à 412 px, ni dans la page ni dans les Réglages.
+            self.assertTrue(pg.evaluate("document.documentElement.scrollWidth <= 412"), f"débordement de la page en {choix}")
+            self.assertTrue(pg.evaluate("(() => { const c = document.querySelector('.settings-card'); return c.scrollWidth <= c.clientWidth; })()"), f"débordement des Réglages en {choix}")
+        pg.reload()
+        self.assertEqual(pg.evaluate("document.documentElement.getAttribute('data-texte')"), "tres-grand", "taille non mémorisée")
+
+    def test_reglage_taille_du_texte_valeur_inconnue(self):
+        # Une valeur étrangère dans le stockage ne doit rien casser : retour à « normal ».
+        pg, erreurs = self._ouvrir_a_froid(init="try { localStorage.setItem('oot_100_texte', '<b>x</b>'); } catch (e) {}")
+        self.assertEqual(pg.evaluate("document.documentElement.getAttribute('data-texte')"), "normal")
+        self.assertEqual(erreurs, [])
+
+    def test_zones_tactiles_48px_texte_tres_grand(self):
+        pg = self.page("light")
+        pg.evaluate("setTexte('tres-grand'); openSettings()")
+        pg.wait_for_timeout(300)
+        petits = pg.evaluate("""() => [...new Set([...document.querySelectorAll('#settingsModal button, #settingsModal input')].filter(e => {
+            const r = e.getBoundingClientRect(); const l = e.closest('label'); const q = l ? l.getBoundingClientRect() : r;
+            return r.width && (Math.max(r.width, q.width) < 48 || Math.max(r.height, q.height) < 48); }).map(e => e.id || e.className))]""")
+        self.assertEqual(petits, [], "zones tactiles sous 48 px en texte très grand")
+
     def test_hors_ligne_indique_son_echec_en_file(self):
         # Ouverte en file:// la page ne peut pas enregistrer de service worker : elle doit le dire, pas rester muette.
         pg = self.page("light")

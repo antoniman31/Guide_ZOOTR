@@ -50,7 +50,7 @@ serveur tiers), plus de quoi l'installer : `manifest.webmanifest`, `sw.js` (serv
 - Les données sont dans l'objet `DATA` (un tableau par onglet, listés dans `TABS`). Un onglet est « à sections » si ses éléments ont
   un champ `sec`, dans l'ordre de `SECTION_ORDER`.
 - Clés `localStorage` : `oot_sw2_save`, `oot_sw2_notes`, `oot_sw2_celebrated`, `oot_sw2_wake`, `oot_100_theme`,
-  `oot_sw2_lastexport`, `oot_sw2_sklist`, `oot_sw2_scarecrow` (mélodie de l'Épouvantail, touches internes `ADRLU`) `oot_100_splash` et `oot_100_fees` (« 0 » = coupé, absent = actif) et la copie de secours `oot_sw2_save_avant50`. En `sessionStorage` : `oot_splash_vu` (l'écran de démarrage n'apparaît qu'une fois par onglet ou lancement ; les tests du navigateur le marquent déjà vu).
+  `oot_sw2_lastexport`, `oot_sw2_sklist`, `oot_sw2_scarecrow` (mélodie de l'Épouvantail, touches internes `ADRLU`) `oot_100_splash` et `oot_100_fees` (« 0 » = coupé, absent = actif), `oot_100_texte` (`normal`, `grand`, `tres-grand`) et la copie de secours `oot_sw2_save_avant50`. En `sessionStorage` : `oot_splash_vu` (l'écran de démarrage n'apparaît qu'une fois par onglet ou lancement ; les tests du navigateur le marquent déjà vu).
 - La numérotation des Skulltulas suit Puissance Zelda. Les autres guides numérotent autrement : ne pas mélanger les sources sans
   marquer la fiche « À vérifier » (champ `verify`).
 - Aucun texte copié d'un guide : toujours reformuler. Pas d'emoji, pas de spoiler.

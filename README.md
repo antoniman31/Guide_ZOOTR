@@ -1,6 +1,6 @@
 # Guide_ZOOTR
 
-Checklist 100 % de Zelda: Ocarina of Time (remake Switch 2), en un seul fichier HTML sans dépendance ni serveur tiers. Installable (PWA) et utilisable hors ligne : `manifest.webmanifest`, `sw.js` et `icones/` (« GZ » dans la police du titre) l'accompagnent. Un écran de démarrage (« GZ », titre) s'affiche 1 s à l'ouverture à froid ; il enchaîne avec celui d'Android, généré depuis le manifeste. Réglages › Affichage : thème (Système, Clair, Sombre), écran toujours allumé, écran de démarrage et lueurs de fées, chacun mémorisé.
+Checklist 100 % de Zelda: Ocarina of Time (remake Switch 2), en un seul fichier HTML sans dépendance ni serveur tiers. Installable (PWA) et utilisable hors ligne : `manifest.webmanifest`, `sw.js` et `icones/` (« GZ » dans la police du titre) l'accompagnent. Un écran de démarrage (« GZ », titre) s'affiche 1 s à l'ouverture à froid ; il enchaîne avec celui d'Android, généré depuis le manifeste. Réglages › Affichage : thème (Système, Clair, Sombre), écran toujours allumé, écran de démarrage et lueurs de fées, chacun mémorisé, et taille du texte (normal, grand 115 %, très grand 130 %).
 
 - **Page** : `index.html`, la version affichée dans Réglages › À propos est le commit court et la date du build, injectés au déploiement. En ligne sur https://antoniman31.github.io/Guide_ZOOTR/ (GitHub Pages, déployé par `pages.yml` après une CI verte sur `main`).
 - **Contenu** : 418 éléments dans 27 catégories ; la progression et les notes restent dans le navigateur de l'appareil (export/import JSON ou code de sauvegarde dans Réglages).
