@@ -88,3 +88,7 @@ L'icône « 100 % / ZOOTR » n'a pas plu non plus. Après deux planches de six p
 ### Écran de démarrage — 01/12/2026
 
 Demande d'Antoni. Un écran dans la page (« GZ », « Ocarina of Time », « Compagnon 100 % », fond et or de l'icône, Hylia Serif déjà embarquée) reste 1 s minimum, puis un fondu de 200 ms ; en mouvement réduit le fondu est coupé mais la seconde reste. Il n'apparaît qu'à l'ouverture à froid (`sessionStorage`, clé `oot_splash_vu`). Choisi parmi quatre maquettes ; une contradiction a été relevée entre « Android seulement » (écran natif, durée non réglable) et « 1 s minimum » : Antoni a tranché pour l'écran dans la page. Trois tests du navigateur (durée, contraste AA, mouvement réduit), vus échouer sur le code d'avant et sur des copies sabotées. Non testé sur appareil réel.
+
+### Réglages › Affichage — 01/12/2026
+
+Premier des quatre lots demandés pour les Réglages (Affichage, taille du texte, sauvegarde, infos). Thème en trois boutons (avec `aria-pressed`, synchrones avec le bouton de l'en-tête), interrupteurs pour l'écran de démarrage (`oot_100_splash`) et les lueurs de fées (`oot_100_fees`). Une écriture refusée par le stockage affiche le bandeau d'erreur. Quatre tests navigateur, vus échouer sur le code d'avant et sur trois copies sabotées. Non testé sur appareil réel.

@@ -181,7 +181,7 @@ class Navigateur(unittest.TestCase):
         self.assertIn("Compagnon", pg.title(), "page non servie hors ligne")
         self.assertGreater(pg.evaluate("document.querySelectorAll('[id^=card-]').length"), 10, "fiches absentes hors ligne")
 
-    def _ouvrir_a_froid(self, **opts):
+    def _ouvrir_a_froid(self, init=None, **opts):
         # Contexte neuf, sans le marquage « déjà vu » : c'est l'ouverture à froid. On note l'instant où #splash quitte le DOM.
         ctx = self.browser.new_context(viewport={"width": 412, "height": 900}, has_touch=True, is_mobile=True, **opts)
         self.addCleanup(ctx.close)
@@ -191,6 +191,8 @@ class Navigateur(unittest.TestCase):
               if (document.getElementById('splash')) window.__vu = true; else if (window.__vu && window.__retire === null) window.__retire = performance.now();
             }).observe(document, {childList: true, subtree: true});
         """)
+        if init:
+            ctx.add_init_script(init)
         pg = ctx.new_page()
         erreurs = []
         pg.on("pageerror", lambda e: erreurs.append(str(e)))
@@ -225,6 +227,42 @@ class Navigateur(unittest.TestCase):
         pg.wait_for_timeout(500)
         self.assertTrue(pg.evaluate("!!document.getElementById('splash')"), "écran parti avant 1 s en mouvement réduit")
         pg.wait_for_function("window.__retire !== null", timeout=5000)
+
+    def test_reglage_theme_en_trois_boutons(self):
+        pg = self.page("light")
+        pg.evaluate("openSettings()")
+        pg.click("[data-theme-choix=dark]")
+        self.assertEqual(pg.evaluate("document.documentElement.getAttribute('data-theme')"), "dark")
+        self.assertEqual(pg.evaluate("document.querySelector('[data-theme-choix=dark]').getAttribute('aria-pressed')"), "true")
+        self.assertEqual(pg.evaluate("document.querySelector('[data-theme-choix=light]').getAttribute('aria-pressed')"), "false")
+        # Le bouton de l'en-tête reste synchrone avec les boutons des Réglages.
+        pg.evaluate("cycleTheme()")
+        self.assertEqual(pg.evaluate("document.querySelector('[data-theme-choix=light]').getAttribute('aria-pressed')"), "true")
+        pg.reload()
+        self.assertEqual(pg.evaluate("document.documentElement.getAttribute('data-theme')"), "light", "thème non mémorisé")
+
+    def test_reglage_fees_coupees_et_memorisees(self):
+        pg = self.page("light")
+        self.assertNotEqual(pg.evaluate("getComputedStyle(document.getElementById('fairies')).display"), "none")
+        pg.evaluate("openSettings()")
+        pg.click("label:has(#feesToggle)")
+        self.assertEqual(pg.evaluate("getComputedStyle(document.getElementById('fairies')).display"), "none")
+        pg.reload()
+        self.assertEqual(pg.evaluate("getComputedStyle(document.getElementById('fairies')).display"), "none", "réglage perdu au rechargement")
+        self.assertFalse(pg.evaluate("document.getElementById('feesToggle').checked"))
+
+    def test_reglage_ecran_demarrage_coupe(self):
+        pg, erreurs = self._ouvrir_a_froid(init="try { localStorage.setItem('oot_100_splash', '0'); } catch (e) {}")
+        self.assertFalse(pg.evaluate("!!document.getElementById('splash')"), "l'écran de démarrage reste malgré le réglage coupé")
+        self.assertEqual(erreurs, [])
+        pg.evaluate("openSettings()")
+        self.assertFalse(pg.evaluate("document.getElementById('splashToggle').checked"))
+
+    def test_reglage_stockage_refuse_se_voit(self):
+        pg = self.page("light")
+        pg.evaluate("() => { Storage.prototype.setItem = function () { throw new Error('plein'); }; }")
+        pg.evaluate("setReglageBool('oot_100_fees', false)")
+        self.assertTrue(pg.evaluate("document.getElementById('errorBanner').classList.contains('show')"), "échec d'écriture invisible")
 
     def test_hors_ligne_indique_son_echec_en_file(self):
         # Ouverte en file:// la page ne peut pas enregistrer de service worker : elle doit le dire, pas rester muette.
