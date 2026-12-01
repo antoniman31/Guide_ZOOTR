@@ -1119,6 +1119,33 @@ class Navigateur(unittest.TestCase):
         self.assertIn("Prochain palier : 30 (encore 10)", resume(), "plus rien à récupérer : on annonce le prochain palier")
         pg.evaluate("DATA.skulltulas.slice(20, 50).forEach(i => toggleItem(i.id, 'skulltulas')); ['eq25','eq26','hc36'].forEach(i => toggleItem(i, 'x'))")
         self.assertIn("Tous les paliers obtenus", resume())
+    # ----- Ce qui débloque le plus -----
+
+    def test_debloque_le_plus_classe_par_nombre_de_fiches(self):
+        pg = self.page("light")
+        pg.click("#nextBtn")
+        lignes = lambda: pg.evaluate("[...document.querySelectorAll('#nextPanel .unlock-row')].map(r => [r.querySelector('.unlock-nom').textContent.trim(), +r.querySelector('.unlock-n').textContent])")
+        # Décompte indépendant : fiches restantes dont le texte de prérequis nomme « Grappin » (autre découpe que celle du code).
+        attendu = pg.evaluate("""() => DATA.skulltulas.concat(...Object.values(DATA)).filter((i, k, a) => a.indexOf(i) === k)
+            .filter(i => i.req && i.req.replace(/\\(ou /g, 'ou ').replace(/\\)/g, '').split(/ \\+ | ou /).map(x => x.trim()).includes('Grappin')).length""")
+        premiere = lignes()[0]
+        self.assertEqual(premiere, ["Grappin", attendu], f"le premier objet doit être le Grappin, nommé par {attendu} fiches")
+        self.assertEqual([n for _, n in lignes()], sorted([n for _, n in lignes()], reverse=True), "classement décroissant")
+        self.assertLessEqual(len(lignes()), 5)
+        # Le Super Grappin remplace le Grappin : l'un coché, les deux disparaissent de la liste.
+        pg.evaluate("toggleItem('ob10', 'objets')")
+        noms = [n for n, _ in lignes()]
+        self.assertNotIn("Grappin", noms)
+        self.assertNotIn("Super Grappin", noms)
+        self.assertEqual(noms[0], "Boomerang", "le suivant du classement passe en tête")
+
+    def test_debloque_le_plus_ouvre_la_fiche_de_l_objet(self):
+        pg = self.page("light")
+        pg.click("#nextBtn")
+        pg.click("#nextPanel .unlock-row:has-text('Boomerang')")
+        pg.wait_for_timeout(500)
+        self.assertEqual(pg.evaluate("activeTab"), "objets", "onglet de l'objet non ouvert")
+        self.assertEqual(pg.get_attribute("#card-ob8 .item-main", "aria-expanded"), "true", "fiche du Boomerang non dépliée")
 
 
 if __name__ == "__main__":

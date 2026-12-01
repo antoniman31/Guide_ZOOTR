@@ -956,6 +956,13 @@
     cursor: pointer;
   }
   .next-item:hover { border-color: var(--border-strong); }
+  .unlock-title { margin-top: var(--space-4); }
+  .unlock-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 60px; padding: 0; background: none; border: 0; border-top: 1px solid var(--border-subtle); color: var(--text-primary); font-family: inherit; text-align: left; cursor: pointer; }
+  .unlock-n { width: 44px; flex-shrink: 0; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; color: var(--accent-gold-strong); }
+  .unlock-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .unlock-nom { font-weight: 700; font-size: 0.95rem; }
+  .unlock-meta { font-size: 0.8rem; color: var(--text-secondary); }
+  .unlock-row:focus-visible { outline: var(--focus-ring); outline-offset: -3px; }
   .next-item-title { font-weight: 700; font-size: 0.92rem; }
   .next-item-meta { font-size: 0.8rem; color: var(--text-secondary); }
 
@@ -2835,6 +2842,7 @@ function updateDashboard() {
   updateSkullHouse();
   updateGroupSums();
   refreshReqs();
+  refreshNext(); // « Ce qui débloque le plus » dépend de tout ce qui est coché, dans tous les onglets
   updateActiveStatCard();
 }
 
@@ -3403,6 +3411,49 @@ function refreshNext() {
   const panel = document.getElementById("nextPanel");
   if (panel && !panel.hidden) renderNext();
 }
+/* ---------- Ce qui débloque le plus : objets manquants classés par nombre de fiches restantes dont le prérequis les nomme ---------- */
+function deblocage() {
+  // On compte des fiches distinctes (une fiche qui nomme deux fois le même objet compte une fois). Une fiche qui accepte
+  // « Grappin ou Boomerang » est comptée pour les deux : le nombre dit « combien de fiches le nomment », pas « combien il en débloque ».
+  const compte = {};
+  getAllItems().forEach(item => {
+    if (!item.req || completed[item.id]) return;
+    const vus = new Set();
+    reqParse(item.req).forEach(alts => alts.forEach(j => vus.add(j)));
+    vus.forEach(j => { compte[j] = (compte[j] || 0) + 1; });
+  });
+  const out = [];
+  Object.entries(compte).forEach(([jeton, n]) => {
+    const r = REQ_REGLES[jeton];
+    // Jetons sans règle ou « libres » : ils ne bloquent jamais, donc rien à obtenir. « 50 Skulltulas » : un compte, pas une fiche.
+    if (!r || r.skulltulas || reqSatisfait(jeton)) return;
+    const cible = (r.un || r.tous).find(id => !completed[id]);
+    if (cible && ITEM_PAR_ID[cible]) out.push({ jeton, n, cible });
+  });
+  out.sort((a, b) => b.n - a.n || a.jeton.localeCompare(b.jeton, "fr"));
+  return out.slice(0, 5);
+}
+function appendDeblocage(panel) {
+  const liste = deblocage();
+  if (!liste.length) return;
+  const h = document.createElement("div");
+  h.className = "next-title unlock-title";
+  h.textContent = "Ce qui débloque le plus";
+  panel.appendChild(h);
+  liste.forEach(({ jeton, n, cible }) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "unlock-row";
+    b.setAttribute("aria-label", jeton + " : prérequis de " + n + " fiche" + (n > 1 ? "s" : "") + ". Ouvrir la fiche.");
+    const nb = document.createElement("span"); nb.className = "unlock-n"; nb.textContent = n;
+    const nm = document.createElement("span"); nm.className = "unlock-nom"; nm.textContent = jeton;
+    const sm = document.createElement("span"); sm.className = "unlock-meta"; sm.textContent = "Prérequis de " + n + " fiche" + (n > 1 ? "s" : "") + " restante" + (n > 1 ? "s" : "");
+    const tx = document.createElement("span"); tx.className = "unlock-txt"; tx.append(nm, sm);
+    b.append(nb, tx);
+    b.addEventListener("click", () => ouvrirFiche(cible));
+    panel.appendChild(b);
+  });
+}
 function renderNext() {
   const panel = document.getElementById("nextPanel");
   panel.textContent = "";
@@ -3416,6 +3467,7 @@ function renderNext() {
     const p = document.createElement("p");
     p.textContent = "Tout est coché dans cet onglet pour l'ère choisie.";
     panel.appendChild(p);
+    appendDeblocage(panel);
     return;
   }
   list.forEach(item => {
@@ -3432,6 +3484,7 @@ function renderNext() {
     b.addEventListener("click", () => goToItem(item.id));
     panel.appendChild(b);
   });
+  appendDeblocage(panel);
 }
 function goToItem(id) {
   selectedRegion = "";
