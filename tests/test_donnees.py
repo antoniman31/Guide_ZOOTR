@@ -1,0 +1,128 @@
+"""Niveau rapide : aucun navigateur, bibliothèque standard + node pour la syntaxe et la migration."""
+import json, os, re, subprocess, tempfile, unittest
+from pathlib import Path
+
+# INDEX permet de viser une copie sabotée pour voir un test échouer (règle « un test ne compte qu'après l'avoir vu échouer »).
+INDEX = Path(os.environ.get("INDEX", Path(__file__).resolve().parent.parent / "index.html"))
+HTML = INDEX.read_text(encoding="utf-8")
+SCRIPT = max(re.findall(r"<script>(.*?)</script>", HTML, re.S), key=len)
+
+
+class Donnees(unittest.TestCase):
+    def test_syntaxe_js(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
+            f.write(SCRIPT)
+        r = subprocess.run(["node", "--check", f.name], capture_output=True, text=True)
+        os.unlink(f.name)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_fiches(self):
+        ids = re.findall(r'^\s*\{ id: "([a-z]+\d+)"', HTML, re.M)
+        # 418 : nombre mesuré sur la v5.1 ; un changement voulu se met à jour ici, dans la même PR.
+        self.assertEqual(len(ids), 418)
+        self.assertEqual(len(set(ids)), len(ids), "ids en double")
+
+    def test_chaque_fiche_a_un_texte(self):
+        for m in re.finditer(r'^\s*\{ id: "([a-z]+\d+)".*$', HTML, re.M):
+            self.assertRegex(m.group(0), r'desc: "[^"]{3,}', m.group(1))
+
+    def test_pas_de_vous_imperatif(self):
+        # Style décidé en v4.9 : infinitif, jamais « vous » dans les descriptions.
+        for m in re.finditer(r'^\s*\{ id: "([a-z]+\d+)".*?desc: "((?:[^"\\]|\\.)*)"', HTML, re.M):
+            self.assertNotRegex(m.group(2), r"(?i)\b(vous|votre|vos)\b", m.group(1))
+
+
+class Signature(unittest.TestCase):
+    def test_texte_exact(self):
+        # Même texte dans toutes les langues (règle commune « Interface »).
+        self.assertIn("Fait par <b>AntoniMan31/Claude Code</b>", HTML)
+
+    def test_version_non_vide(self):
+        # Dans le dépôt, la version est un marqueur remplacé au déploiement ; jamais une valeur figée ni vide.
+        self.assertIn('const BUILD_INFO = "__COMMIT__";', HTML)
+        self.assertIn('const BUILD_DATE = "__DATE__";', HTML)
+
+
+class Injection(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("injecter", Path(__file__).resolve().parent.parent / "scripts" / "injecter_version.py")
+        cls.inj = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.inj)
+
+    def test_remplace_commit_et_date(self):
+        out = self.inj.injecter(HTML, "a1b2c3d", "2026-12-01")
+        self.assertIn('const BUILD_INFO = "a1b2c3d";', out)
+        self.assertIn('const BUILD_DATE = "2026-12-01";', out)
+        self.assertNotIn("__COMMIT__", out)
+
+    def test_refuse_commit_ou_date_invalides(self):
+        for commit, date in (("", "2026-12-01"), ("XYZ", "2026-12-01"), ("a1b2c3d", "01/12/2026")):
+            with self.assertRaises(ValueError):
+                self.inj.injecter(HTML, commit, date)
+
+    def test_refuse_marqueur_absent(self):
+        with self.assertRaises(ValueError):
+            self.inj.injecter(HTML.replace("__COMMIT__", "v5"), "a1b2c3d", "2026-12-01")
+
+    def test_date_paris_changements_d_heure(self):
+        import datetime as dt
+        utc = dt.timezone.utc
+        cas = [
+            (dt.datetime(2026, 12, 1, 8, 0, tzinfo=utc), "2026-12-01"),
+            (dt.datetime(2026, 3, 28, 23, 30, tzinfo=utc), "2026-03-29"),   # hiver : UTC+1, minuit passé à Paris
+            (dt.datetime(2026, 3, 29, 22, 30, tzinfo=utc), "2026-03-30"),   # été, juste après le passage à l'heure d'été : UTC+2
+            (dt.datetime(2026, 10, 24, 22, 30, tzinfo=utc), "2026-10-25"),  # été : UTC+2
+            (dt.datetime(2026, 10, 25, 23, 30, tzinfo=utc), "2026-10-26"),  # hiver : UTC+1
+        ]
+        for instant, attendu in cas:
+            self.assertEqual(self.inj.date_paris(instant), attendu, instant.isoformat())
+        with self.assertRaises(ValueError):
+            self.inj.date_paris(dt.datetime(2026, 12, 1, 8, 0))
+
+    def test_dossier_publie(self):
+        with tempfile.TemporaryDirectory() as d:
+            sortie = Path(d) / "site"
+            self.assertEqual(self.inj.main(["--sortie", str(sortie), "--commit", "a1b2c3d", "--instant", "2026-12-01T08:00:00+00:00"]), 0)
+            self.assertIn('const BUILD_INFO = "a1b2c3d";', (sortie / "index.html").read_text(encoding="utf-8"))
+            self.assertTrue((sortie / "versions").is_dir())
+            self.assertTrue((sortie / ".nojekyll").exists())
+
+
+class Migration(unittest.TestCase):
+    """Rejoue migrateSkIds et SK_MAP dans node, comme au premier chargement de la v5.0."""
+
+    @classmethod
+    def setUpClass(cls):
+        m_map = re.search(r"^const SK_MAP = (\{.*?\});", SCRIPT, re.S | re.M)
+        m_fn = re.search(r"^function migrateSkIds\(obj\) \{.*?^\}", SCRIPT, re.S | re.M)
+        assert m_map and m_fn, "SK_MAP ou migrateSkIds introuvable"
+        cls.code = f"const SK_MAP = {m_map.group(1)};\n{m_fn.group(0)}\n"
+        cls.sk_map = json.loads(m_map.group(1))
+
+    def run_js(self, entree):
+        prog = self.code + f"console.log(JSON.stringify(migrateSkIds({json.dumps(entree)})));"
+        r = subprocess.run(["node", "-e", prog], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def test_ancien_vers_nouveau(self):
+        # sk1 (Frères Je-Sais-Tout) devient sk5 ; sk4 (salle centrale de l'Arbre Mojo) devient sk1 ; sk13 n'a pas d'équivalent sûr.
+        res = self.run_js({"sk1": True, "sk4": True, "sk13": True, "hc1": True})
+        self.assertEqual(res["out"], {"sk5": True, "sk1": True, "hc1": True})
+        self.assertEqual(res["lost"], 1)
+
+    def test_cibles_uniques_et_existantes(self):
+        cibles = list(self.sk_map.values())
+        self.assertEqual(len(cibles), len(set(cibles)), "deux anciens ids vers le même nouvel id")
+        ids = set(re.findall(r'^\s*\{ id: "(sk\d+)"', HTML, re.M))
+        self.assertTrue(set(cibles) <= ids)
+
+    def test_autres_cles_intactes(self):
+        res = self.run_js({"cl84": True, "hc7": True})
+        self.assertEqual(res["out"], {"cl84": True, "hc7": True})
+
+
+if __name__ == "__main__":
+    unittest.main()

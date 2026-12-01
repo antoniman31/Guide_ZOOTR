@@ -1,0 +1,179 @@
+"""Niveau lourd : Chrome (Playwright). Mesure le contraste AA, le focus visible et les zones tactiles à 412 px, en clair et en sombre."""
+import base64, os, unittest
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+INDEX = Path(os.environ.get("INDEX", Path(__file__).resolve().parent.parent / "index.html"))
+CHROME = os.environ.get("CHROME_PATH") or None  # None : le Chromium installé par Playwright
+
+# Contraste mesuré sur le vrai fond : on masque tout le texte, on photographie la page, puis on lit la couleur dominante
+# sous chaque élément. Un calcul sur background-color seul se trompe sur les dégradés (cas de l'en-tête en thème sombre).
+JS_RECTS = """() => {
+  const out = [];
+  document.querySelectorAll('body *').forEach(e => {
+    if (e.closest('svg') || ['SCRIPT','STYLE','OPTION'].includes(e.tagName)) return;
+    if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return;
+    const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
+    if (r.width < 2 || r.height < 2 || cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) return;
+    // Hors de l'écran à droite (bande de navigation qui défile) : absent de la photo, donc non mesurable ici.
+    if (r.right > innerWidth + 1 || r.left < -1) return;
+    out.push({ n: (e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0]),
+               color: cs.color, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height,
+               size: parseFloat(cs.fontSize), bold: parseInt(cs.fontWeight) >= 700 });
+  });
+  return out;
+}"""
+
+JS_FOND = """async ([b64, rects]) => {
+  const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+  return rects.map(r => {
+    const x = Math.max(0, Math.floor(r.x)), y = Math.max(0, Math.floor(r.y));
+    const w = Math.max(1, Math.min(img.width - x, Math.floor(r.w))), h = Math.max(1, Math.min(img.height - y, Math.floor(r.h)));
+    const d = g.getImageData(x, y, w, h).data, seen = {};
+    let best = null, n = 0;
+    for (let i = 0; i < d.length; i += 4) { const k = d[i] + ',' + d[i+1] + ',' + d[i+2]; seen[k] = (seen[k] || 0) + 1; if (seen[k] > n) { n = seen[k]; best = k; } }
+    return best;
+  });
+}"""
+
+
+def lum(rgb):
+    def f(v):
+        v /= 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = rgb
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+
+
+def ratio(a, b):
+    la, lb = lum(a), lum(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+def rgb_of(s):
+    import re
+    return tuple(float(x) for x in re.findall(r"[\d.]+", s)[:3])
+
+
+class Navigateur(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pw = sync_playwright().start()
+        opts = {"args": ["--no-sandbox"]}
+        if CHROME:
+            opts["executable_path"] = CHROME
+        cls.browser = cls.pw.chromium.launch(**opts)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+
+    def page(self, scheme):
+        ctx = self.browser.new_context(viewport={"width": 412, "height": 900}, has_touch=True, is_mobile=True, color_scheme=scheme)
+        self.addCleanup(ctx.close)
+        pg = ctx.new_page()
+        erreurs = []
+        pg.on("pageerror", lambda e: erreurs.append(str(e)))
+        pg.goto(INDEX.resolve().as_uri())
+        pg.wait_for_timeout(400)
+        self.assertEqual(erreurs, [], "erreur JS au chargement")
+        return pg
+
+    def test_a_propos_signature_et_version(self):
+        import re
+        pg = self.page("light")
+        pg.evaluate("openSettings()")
+        txt = pg.evaluate("document.querySelector('.signature').innerText")
+        self.assertIn("Fait par AntoniMan31/Claude Code", txt)
+        # En local : « dev » ; déployée : commit court. Dans les deux cas, une date jj/mm/aaaa.
+        self.assertRegex(txt, r"version (dev|[0-9a-f]{7}) · \d{2}/\d{2}/\d{4}")
+
+    def test_aucun_debordement_horizontal(self):
+        for scheme in ("light", "dark"):
+            pg = self.page(scheme)
+            self.assertTrue(pg.evaluate("document.documentElement.scrollWidth <= 412"), scheme)
+
+    def test_contraste_aa(self):
+        for scheme in ("light", "dark"):
+            pg = self.page(scheme)
+            rects = pg.evaluate(JS_RECTS)
+            pg.add_style_tag(content="*{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important}")
+            png = pg.screenshot(full_page=True)
+            fonds = pg.evaluate(JS_FOND, [base64.b64encode(png).decode(), rects])
+            bas = []
+            for r, f in zip(rects, fonds):
+                if f is None:
+                    continue
+                c = ratio(rgb_of(r["color"]), rgb_of(f))
+                # Seuil AA : 4,5:1, abaissé à 3:1 pour le grand texte (24 px, ou 18,66 px gras) selon WCAG 2.1.
+                grand = r["size"] >= 24 or (r["bold"] and r["size"] >= 18.66)
+                if c < (3.0 if grand else 4.5):
+                    bas.append(f'{r["n"]} {c:.2f}')
+            self.assertEqual(sorted(set(bas)), [], f"contraste sous AA en thème {scheme}")
+
+    def test_zones_tactiles_48px(self):
+        for scheme in ("light",):
+            pg = self.page(scheme)
+            pg.evaluate("openSettings()")
+            pg.wait_for_timeout(300)
+            petits = pg.evaluate("""() => {
+              const out = [];
+              document.querySelectorAll('button,a[href],input,select,textarea,[role=button],[role=tab]').forEach(e => {
+                const cs = getComputedStyle(e); const r = e.getBoundingClientRect();
+                if (!r.width || !r.height || cs.visibility === 'hidden' || e.closest('[hidden]')) return;
+                // Une case de 24 px dans un label de 48 px compte : c'est le label qui reçoit le doigt.
+                const l = e.closest('label'); const q = l ? l.getBoundingClientRect() : r;
+                if (Math.max(r.width, q.width) < 48 || Math.max(r.height, q.height) < 48)
+                  out.push((e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0]) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+              });
+              return [...new Set(out)];
+            }""")
+            self.assertEqual(petits, [], "zones tactiles sous 48 px")
+
+    def verifier_focus(self, ouvrir_reglages):
+        pg = self.page("light")
+        if ouvrir_reglages:
+            pg.evaluate("openSettings()")
+            pg.wait_for_timeout(300)
+        # Un élément par type (balise + classe) : la page compte plus de cent cases identiques. La fenêtre Réglages couvre la
+        # page quand elle est ouverte, d'où deux passes séparées (sinon la photo montrerait la fenêtre, pas l'élément).
+        cibles = pg.evaluate("""(reglages) => {
+          const vu = new Set(), out = [];
+          document.querySelectorAll('button,a[href],input,select,textarea,[role=button],[role=tab]').forEach(e => {
+            const cs = getComputedStyle(e), r = e.getBoundingClientRect();
+            if (!r.width || !r.height || cs.visibility === 'hidden' || e.closest('[hidden]')) return;
+            if (!!e.closest('#settingsModal') !== reglages) return;
+            const k = e.tagName + '.' + e.className + '.' + e.type;
+            if (vu.has(k)) return; vu.add(k); e.setAttribute('data-test-focus', String(out.length)); out.push(k);
+          });
+          return out;
+        }""", ouvrir_reglages)
+        self.assertTrue(cibles, "aucun élément interactif trouvé")
+        sans = []
+        for i, k in enumerate(cibles):
+            el = pg.locator(f'[data-test-focus="{i}"]')
+            el.scroll_into_view_if_needed()
+            pg.wait_for_timeout(50)
+            # La case de 24 px vit dans un label de 48 px : on photographie la zone qui reçoit le doigt.
+            box = pg.evaluate("(i) => { const e = document.querySelector(`[data-test-focus=\"${i}\"]`); const r = (e.closest('label') || e).getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; }", i)
+            clip = {"x": max(0, box["x"] - 8), "y": max(0, box["y"] - 8), "width": min(412, box["width"] + 16), "height": box["height"] + 16}
+            pg.evaluate("document.activeElement && document.activeElement.blur()")
+            avant = pg.screenshot(clip=clip)
+            pg.evaluate("(i) => document.querySelector(`[data-test-focus=\"${i}\"]`).focus({ focusVisible: true })", i)
+            apres = pg.screenshot(clip=clip)
+            if avant == apres:
+                sans.append(k)
+        self.assertEqual(sans, [], "éléments sans focus visible")
+
+    def test_focus_visible_page(self):
+        self.verifier_focus(False)
+
+    def test_focus_visible_reglages(self):
+        self.verifier_focus(True)
+
+
+if __name__ == "__main__":
+    unittest.main()

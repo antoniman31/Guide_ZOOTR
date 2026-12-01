@@ -28,4 +28,30 @@ Décidées par Antoni le 16/11/2026, mises à jour le 25/11/2026. Les règles pr
 
 ## Règles propres à ce dépôt
 
-À compléter : ce que fait le projet, ses commandes de test, ses pièges.
+Checklist 100 % de Zelda: Ocarina of Time (remake Switch 2) : un seul fichier `index.html` (HTML, CSS et JS, sans dépendance ni
+serveur tiers). Il est publié par GitHub Pages (Settings › Pages › Source « GitHub Actions ») ; `versions/` garde les anciennes pages, pour mémoire.
+
+## Commandes
+
+- `python3 -m unittest -v tests.test_donnees` : niveau rapide (syntaxe JS, 418 fiches, signature, version non vide, migration) ; avant tout commit. Demande `node`.
+- `python3 -m unittest -v tests.test_navigateur` : niveau lourd (Chrome via Playwright : contraste AA, focus visible, zones tactiles à 412 px, clair et sombre). Dépendance de développement : `pip install playwright==1.65.2` puis `playwright install chromium`. `CHROME_PATH` vise un Chrome déjà installé.
+- `INDEX=/chemin/copie.html` vise une autre copie de la page, pour vérifier qu'un test échoue sur une copie sabotée.
+- Pas de lint séparé : `node --check` du script est dans `test_donnees`.
+- `python3 scripts/injecter_version.py --sortie site` : fabrique le dossier publié (page avec commit court et date du build, plus `versions/`) ; le workflow `pages.yml` le fait au déploiement, après une CI verte sur `main`.
+- Contrôle à la main : ouvrir `index.html` dans un navigateur, à 360 et 412 px, en clair et en sombre.
+
+## Pièges
+
+- Les ids des fiches (`sk12`, `hc3`, `cl84`…) sont les clés de la progression et des notes, enregistrées dans le navigateur de
+  l'appareil : ne jamais les changer ni les réutiliser pour un autre élément sans migration (voir `migrateSkIds` et le marqueur
+  `oot_sw2_sklist`).
+- Dans le dépôt, `BUILD_INFO` et `BUILD_DATE` sont des marqueurs (`__COMMIT__`, `__DATE__`) remplacés au déploiement : ne jamais y écrire une version à la main. En local, la page affiche « dev ».
+- Les données sont dans l'objet `DATA` (un tableau par onglet, listés dans `TABS`). Un onglet est « à sections » si ses éléments ont
+  un champ `sec`, dans l'ordre de `SECTION_ORDER`.
+- Clés `localStorage` : `oot_sw2_save`, `oot_sw2_notes`, `oot_sw2_celebrated`, `oot_sw2_wake`, `oot_100_theme`,
+  `oot_sw2_lastexport`, `oot_sw2_sklist` et la copie de secours `oot_sw2_save_avant50`.
+- La numérotation des Skulltulas suit Puissance Zelda. Les autres guides numérotent autrement : ne pas mélanger les sources sans
+  marquer la fiche « À vérifier » (champ `verify`).
+- Aucun texte copié d'un guide : toujours reformuler. Pas d'emoji, pas de spoiler.
+- Le contraste n'est pas mesuré sur la bande de navigation qui défile à droite (hors de l'écran, absente de la photo) : à regarder à la main.
+- Rien n'a été testé sur appareil réel (S26, PC) : ne pas écrire « ça marche ».
