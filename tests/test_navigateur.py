@@ -649,7 +649,11 @@ class Navigateur(unittest.TestCase):
         self.assertEqual(pg.evaluate("localStorage.getItem('oot_sw2_poes')"), "1")
         # Deuxième ouverture : plus de message, la copie de secours n'est pas écrasée.
         pg.reload(); pg.wait_for_timeout(600)
-        self.assertEqual(pg.evaluate("document.getElementById('errorBanner').classList.contains('show')"), False)
+        # Échec vu 2 fois sur 7 passes complètes (une fois en local, une fois en CI), jamais seul ni sous charge : le message dit
+        # quelle bannière apparaît et l'état du stockage, pour trouver la cause au lieu de relancer.
+        affichee = pg.evaluate("document.getElementById('errorBanner').classList.contains('show')")
+        self.assertFalse(affichee, "bannière après rechargement : " + pg.evaluate("document.getElementById('errorText').textContent")
+                         + " | stockage : " + pg.evaluate("JSON.stringify(Object.fromEntries(Object.entries(localStorage).map(([k, v]) => [k, v.slice(0, 60)])))"))
         self.assertTrue(pg.evaluate("JSON.parse(localStorage.getItem('oot_sw2_save_avant_poes')).completed.cl1"))
 
     def test_cartes_de_categorie_ont_une_icone_unique_visible(self):
