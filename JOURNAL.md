@@ -242,3 +242,7 @@ Fin du passage sur les fiches « À vérifier ». Décision d'Antoni : `pg` (23 
 ### Retour visuel à l'appui (couches d'état Material 3) — 03/12/2026
 
 Audit de l'interface d'après m3.material.io (couches d'état : survol 8 %, appui 10 %) et developer.android.com : le CSS n'avait que 9 règles `:hover` et une seule `:active` (le bouton de thème), donc un doigt posé sur une fiche, une puce ou une carte ne changeait rien à l'écran. Ajout en fin de feuille de style de deux jetons (`--etat-survol`, `--etat-appui`) et d'une ombre intérieure en `color-mix` sur la couleur du texte (survol seulement avec `(hover: hover)`, appui partout) pour fiches, cases, puces, cartes, boutons, groupes, Maison et Lieux. Le focus garde son anneau. Test `test_retour_visuel_a_l_appui`, vu échouer avant la modification. Les cinq autres lots de l'audit (aria-current, colonne à 840 px, texte secondaire, « Il te manque » plus discret, bord à bord) suivent, une PR chacun.
+
+### Navigation : aria-current sur la bande — 03/12/2026
+
+Lot 2 de l'audit UI. Les pastilles de la bande du bas (catégories et « Lieux ») portaient `aria-pressed`, qui dit « bouton bascule » ; c'est de la navigation, donc la pastille de la page courante porte `aria-current="true"` et les autres n'ont aucun des deux attributs. Le style actif suit `aria-current`. Les puces de filtre et les choix des réglages gardent `aria-pressed` (ce sont de vrais boutons bascule). Test `test_navigation_aria_current` vu échouer avant le code ; deux assertions de Lieux adaptées. Non écouté sur lecteur d'écran réel.
