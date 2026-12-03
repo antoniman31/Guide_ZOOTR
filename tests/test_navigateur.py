@@ -616,10 +616,41 @@ class Navigateur(unittest.TestCase):
         self.assertIn("Réceptacle #1", txt)
         self.assertIn("Pierre #1", txt)
         self.assertFalse(pg.evaluate("!!document.querySelector('#card-pg22 .lien-note')"), "Ganon n'a pas de lien")
-        for onglet in ("poes", "ames"):
-            pg.evaluate("(t) => switchTab(t)", onglet)
-            note = pg.evaluate("document.querySelector('.tab-note').textContent")
-            self.assertIn("mêmes 10 fantômes", note, f"onglet {onglet}")
+        # L'onglet Grands Poes est retiré (03/12/2026) : la note d'Âmes ne renvoie plus vers lui.
+        pg.evaluate("switchTab('ames')")
+        note = pg.evaluate("document.querySelector('.tab-note').textContent")
+        self.assertNotIn("Grands Poes", note)
+        self.assertNotIn("mêmes 10 fantômes", note)
+
+    def test_grands_poes_retire_de_l_interface(self):
+        pg = self.page("light")
+        self.assertEqual(pg.evaluate("document.querySelectorAll('#card-tab-poes, .nav-chip[data-tab=poes]').length"), 0)
+        self.assertEqual(pg.evaluate("TABS.some(t => t.id === 'poes') || !!DATA.poes"), False)
+        self.assertEqual(pg.evaluate("document.querySelectorAll('.stat-card[id^=card-tab-]').length"), pg.evaluate("TABS.length"), "une carte par onglet")
+
+    def test_migration_grands_poes_copie_de_secours_et_message(self):
+        # Une sauvegarde qui porte des Grands Poes (cl1 à cl10) : ils ne sont pas reportés sur Âmes (pas d'appariement sûr), la copie
+        # de secours les garde, un message le dit une seule fois ; Âmes (cl11 à cl20) et le reste sont intacts.
+        init = """try { if (!localStorage.getItem('oot_sw2_save')) {
+            localStorage.setItem('oot_sw2_save', JSON.stringify({cl1: true, cl5: true, cl11: true, sk12: true}));
+            localStorage.setItem('oot_sw2_notes', JSON.stringify({cl2: 'ma note', sk12: 'autre'}));
+            localStorage.setItem('oot_sw2_sklist', 'pz1'); localStorage.setItem('oot_sw2_liens', '2'); } } catch (e) {}"""
+        pg, erreurs = self._ouvrir_a_froid(init=init)
+        pg.wait_for_timeout(600)
+        self.assertEqual(erreurs, [])
+        self.assertEqual(pg.evaluate("['cl1','cl5','cl11','sk12'].map(i => !!completed[i])"), [False, False, True, True])
+        self.assertEqual(pg.evaluate("['cl2','sk12'].map(i => !!notes[i])"), [False, True])
+        copie = pg.evaluate("JSON.parse(localStorage.getItem('oot_sw2_save_avant_poes'))")
+        self.assertTrue(copie["completed"]["cl1"] and copie["completed"]["cl5"], "la copie de secours doit garder les Grands Poes")
+        self.assertEqual(copie["notes"]["cl2"], "ma note")
+        msg = pg.inner_text("#errorBanner")
+        self.assertIn("Grands Poes", msg)
+        self.assertIn("2 case", msg)
+        self.assertEqual(pg.evaluate("localStorage.getItem('oot_sw2_poes')"), "1")
+        # Deuxième ouverture : plus de message, la copie de secours n'est pas écrasée.
+        pg.reload(); pg.wait_for_timeout(600)
+        self.assertEqual(pg.evaluate("document.getElementById('errorBanner').classList.contains('show')"), False)
+        self.assertTrue(pg.evaluate("JSON.parse(localStorage.getItem('oot_sw2_save_avant_poes')).completed.cl1"))
 
     def test_cartes_de_categorie_ont_une_icone_unique_visible(self):
         # Demande d'Antoni : repérer une catégorie d'un coup d'œil. Avant, les icônes étaient masquées sous 420 px
@@ -635,7 +666,7 @@ class Navigateur(unittest.TestCase):
                     return {id: c.id, href: u ? u.getAttribute('href') : null, w: r.width, h: r.height,
                             gauche: r.left < tr.left, debord: c.scrollWidth > c.clientWidth + 1};
                 })""")
-                self.assertEqual(len(cartes), 27)
+                self.assertEqual(len(cartes), 26)  # 27 avant le retrait des Grands Poes (03/12/2026)
                 for c in cartes:
                     self.assertTrue(c["href"], f"{c['id']} sans icône")
                     self.assertGreaterEqual(c["w"], 24, f"{c['id']} icône invisible ou écrasée à {largeur} px ({c['w']})")

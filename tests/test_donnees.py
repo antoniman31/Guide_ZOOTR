@@ -18,9 +18,18 @@ class Donnees(unittest.TestCase):
 
     def test_fiches(self):
         ids = re.findall(r'^\s*\{ id: "([a-z]+\d+)"', HTML, re.M)
-        # 421 : 418 sur la v5.1, moins la Vache #8 (cl91), plus 4 améliorations Mojo (01/12/2026) ; un changement voulu se met à jour ici, dans la même PR.
-        self.assertEqual(len(ids), 421)
+        # 411 : 418 sur la v5.1, moins la Vache #8 (cl91), plus 4 améliorations Mojo (01/12/2026), moins les 10 Grands Poes retirés (03/12/2026) ;
+        # un changement voulu se met à jour ici, dans la même PR.
+        self.assertEqual(len(ids), 411)
         self.assertEqual(len(set(ids)), len(ids), "ids en double")
+
+    def test_grands_poes_retires_et_ids_non_reutilises(self):
+        # Antoni a gardé l'onglet Âmes (mêmes 10 fantômes) et retiré Grands Poes le 03/12/2026. Les ids cl1 à cl10 ne doivent jamais
+        # être réutilisés : une ancienne sauvegarde les porte encore (voir la migration oot_sw2_poes).
+        self.assertNotRegex(HTML, r'^\s*poes: \[', "le tableau DATA.poes doit avoir disparu")
+        self.assertFalse('id: "poes"' in HTML, "l'onglet poes ne doit plus être dans TABS")
+        ids = set(re.findall(r'^\s*\{ id: "([a-z]+\d+)"', HTML, re.M))
+        self.assertEqual(sorted(ids & {f"cl{i}" for i in range(1, 11)}), [], "ids cl1 à cl10 réutilisés")
 
     def test_chaque_icone_utilisee_existe(self):
         # Un « <use href="#ic-…"> » vers un symbole absent s'affiche vide, sans aucune erreur : rien d'autre ne le signale.

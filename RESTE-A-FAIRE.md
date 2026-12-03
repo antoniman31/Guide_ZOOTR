@@ -34,6 +34,7 @@ Mis à jour le 01/12/2026 (décisions sur les données). Les chiffres viennent d
 - Ce qui débloque le plus : ouvrir Filtres puis « Que faire maintenant ? » ; sous les cinq prochaines fiches, cinq objets classés (Grappin 27, Super Grappin 17, Boomerang 15… sans rien de coché) ; toucher une ligne ouvre la fiche de l'objet dans son onglet ; cocher le Super Grappin fait disparaître « Grappin » et « Super Grappin » de la liste sans fermer le panneau.
 - Filtres repliés à l'ouverture : « Filtres » se déplie d'un appui (les trois cases, l'ère, « Que faire maintenant ? », « Lieu »), la pastille rouge donne le nombre de filtres actifs (essayer « À vérifier seulement » puis refermer : la pastille reste), le champ de recherche reste lisible (« Dans Skulltulas… ») aux trois tailles de texte.
 - Fiches liées ajoutées : cocher « Flacon #2 » coche l'épreuve chrono des Super Cocottes ; cocher « Scène de la Forêt — Masque de Mort » coche l'amélioration #14 (et le Masque de Vérité la #13) ; vérifier le compte des Améliorations (14) et des Vaches (8). Sauvegarde déjà alignée : la copie `oot_sw2_save_avant_liens` est réécrite à la première ouverture si des cases s'ajoutent.
+- Retrait de Grands Poes : exporter le JSON avant la mise à jour ; à la première ouverture, si des Grands Poes étaient cochés, un message donne leur nombre et la copie `oot_sw2_save_avant_poes` les garde ; le tableau de bord n'a plus de carte Grands Poes et la bande n'a plus la pastille ; Âmes (10 fiches) est intact. Recocher dans Âmes si besoin.
 - Faisable maintenant : cocher le Grappin dans Objets, puis ouvrir Skulltulas : les fiches qui le demandent n'affichent plus « Il te manque » ; la case « Faisable maintenant » masque les fiches dont il manque un prérequis ; cocher le Super Grappin seul suffit pour « Grappin » ; les lignes rouges restent lisibles en clair et en sombre.
 - Compteur de cœurs : cocher des quarts et un réceptacle, le total (sur 20) et le quart en cours suivent, en clair et en sombre.
 - Liens directs : bouton « Lien » d'une fiche dépliée sur le S26 (le partage Android s'ouvre) et sur le PC (« Lien copié. ») ; ouvrir l'adresse copiée dans un nouvel onglet : la bonne fiche s'ouvre, dépliée, même si un filtre était actif.
@@ -67,6 +68,3 @@ Mis à jour le 01/12/2026 (décisions sur les données). Les chiffres viennent d
 - `original.html` (le compagnon d'origine, v2.1) n'est pas poussé : décidé le 03/12/2026 de ne pas l'ajouter.
 - `versions/` pèse 7,4 Mo et sera publié avec la page, dépôt public : à alléger si le site devient lent.
 
-## Doublons à trancher
-
-- Grands Poes et Âmes : les mêmes 10 fantômes dans deux onglets (deux sources). Pas d'appariement sûr ; garder les deux ou en retirer un (ids à migrer).
