@@ -312,6 +312,25 @@ class FichesAVerifierLot1(unittest.TestCase):
                 self.assertIn(s, v.group(1), f"{i} : source {s} non citée")
 
 
+class FichesAVerifierQuartsDeCoeur(unittest.TestCase):
+    """Lot « quarts de cœur » des « À vérifier » (03/12/2026) : chaque mention cite qui dit quoi ; le texte des fiches ne change pas."""
+    SOURCES = {
+        "hc4": ["VGC", "RPG Site", "KeenGamer", "FinalBoss", "rochers"],
+        "hc11": ["KeenGamer", "FinalBoss", "Zeldacentral", "20 Rubis"],
+        "hc12": ["KeenGamer", "RPG Site", "FinalBoss", "fleurs"],
+        "hc27": ["VGC", "FinalBoss", "KeenGamer", "RPG Site", "55 cm"],
+        "hc30": ["KeenGamer", "VGC", "FinalBoss", "RPG Site", "caisse"],
+        "hc33": ["VGC", "FinalBoss", "RPG Site", "KeenGamer", "750"],
+    }
+
+    def test_mentions_citent_les_sources(self):
+        for i, attendus in self.SOURCES.items():
+            m = re.search(r'^\s*\{ id: "%s",.*?verify: "([^"]*)"' % i, SCRIPT, re.M)
+            self.assertTrue(m, f"{i} : mention absente")
+            for a in attendus:
+                self.assertIn(a, m.group(1), f"{i} : « {a} » absent de la mention")
+
+
 class AttenteArtefact(unittest.TestCase):
     """Course de timing du 01/12/2026 : l'artefact github-pages était créé moins d'une seconde avant que deploy-pages le cherche,
     et l'API ne le listait pas encore. Le script attend qu'il apparaisse, sans jamais faire échouer le déploiement."""
