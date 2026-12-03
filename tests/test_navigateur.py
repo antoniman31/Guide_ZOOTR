@@ -171,6 +171,20 @@ class Navigateur(unittest.TestCase):
         self.assertIsNotNone(px, ".mask-table-note introuvable")
         self.assertGreaterEqual(px, 12.8)
 
+    def test_il_te_manque_discret(self):
+        # « Il te manque » : texte en gris secondaire, seule l'icône clé est rouge (le mot « manque » porte déjà le sens, pas la couleur).
+        pg = self.page("light")
+        sk = pg.evaluate("DATA.skulltulas.find(i => i.req === 'Grappin').id")
+        c = pg.evaluate(f"""(() => {{
+            const r = document.querySelector('#card-{sk} .item-req');
+            const sonde = (v) => {{ const e = document.createElement('i'); e.style.color = v; document.body.appendChild(e); const c = getComputedStyle(e).color; e.remove(); return c; }};
+            return {{manque: r.classList.contains('item-req-manque'), texte: getComputedStyle(r.querySelector('.req-txt')).color,
+                    icone: getComputedStyle(r.querySelector('.icon')).color, danger: sonde('var(--accent-danger)'), gris: sonde('var(--text-secondary)')}};
+        }})()""")
+        self.assertTrue(c["manque"], "la fiche Grappin doit manquer au départ")
+        self.assertEqual(c["icone"], c["danger"], "l'icône clé reste rouge")
+        self.assertEqual(c["texte"], c["gris"], "le texte passe en gris secondaire")
+
     def test_navigation_aria_current(self):
         # Les pastilles de la bande sont de la navigation (page courante), pas des boutons bascule :
         # aria-current, jamais aria-pressed. Les puces de filtre gardent aria-pressed.

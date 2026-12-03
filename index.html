@@ -783,7 +783,9 @@
   .flag { display: inline-flex; align-items: center; gap: 2px; }
   .flag-verify { color: var(--accent-gold-strong); }
   .item-req { font-size: 0.8rem; font-weight: 700; color: var(--accent-gold-strong); display: inline-flex; gap: 4px; align-items: center; }
-  .item-req-manque { color: var(--accent-danger); }
+  /* Prérequis manquant : le texte (« Il te manque… ») dit déjà le problème, il reste donc discret ; seule l'icône clé est rouge. */
+  .item-req-manque { color: var(--text-secondary); }
+  .item-req-manque .icon { color: var(--accent-danger); }
   .item-chevron { width: 24px; height: 24px; flex-shrink: 0; color: var(--accent-gold-strong); transition: transform 0.15s ease; margin-right: var(--space-2); }
   .item-main[aria-expanded="true"] .item-chevron { transform: rotate(180deg); }
   /* La liste coupe ce qui dépasse (coins arrondis) : le contour de focus est dessiné à l'intérieur pour rester visible. */
