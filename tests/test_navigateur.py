@@ -118,23 +118,29 @@ class Navigateur(unittest.TestCase):
             pg = self.page(scheme)
             self.assertTrue(pg.evaluate("document.documentElement.scrollWidth <= 412"), scheme)
 
+    def contraste_sous_aa(self, pg):
+        """Noms des textes de la page ouverte dont le contraste est sous AA (le texte est rendu transparent pour photographier le fond)."""
+        # Retour en haut : la bande du haut est collée à la fenêtre, la photo de la page entière la montre alors à sa place d'origine.
+        pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(300)
+        rects = pg.evaluate(JS_RECTS)
+        pg.add_style_tag(content="*{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important}")
+        png = pg.screenshot(full_page=True)
+        fonds = pg.evaluate(JS_FOND, [base64.b64encode(png).decode(), rects])
+        bas = []
+        for r, f in zip(rects, fonds):
+            if f is None:
+                continue
+            c = ratio(rgb_of(r["color"]), rgb_of(f))
+            # Seuil AA : 4,5:1, abaissé à 3:1 pour le grand texte (24 px, ou 18,66 px gras) selon WCAG 2.1.
+            grand = r["size"] >= 24 or (r["bold"] and r["size"] >= 18.66)
+            if c < (3.0 if grand else 4.5):
+                bas.append(f'{r["n"]} {c:.2f}')
+        return sorted(set(bas)), len(rects)
+
     def test_contraste_aa(self):
         for scheme in ("light", "dark"):
-            pg = self.page(scheme)
-            rects = pg.evaluate(JS_RECTS)
-            pg.add_style_tag(content="*{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important}")
-            png = pg.screenshot(full_page=True)
-            fonds = pg.evaluate(JS_FOND, [base64.b64encode(png).decode(), rects])
-            bas = []
-            for r, f in zip(rects, fonds):
-                if f is None:
-                    continue
-                c = ratio(rgb_of(r["color"]), rgb_of(f))
-                # Seuil AA : 4,5:1, abaissé à 3:1 pour le grand texte (24 px, ou 18,66 px gras) selon WCAG 2.1.
-                grand = r["size"] >= 24 or (r["bold"] and r["size"] >= 18.66)
-                if c < (3.0 if grand else 4.5):
-                    bas.append(f'{r["n"]} {c:.2f}')
-            self.assertEqual(sorted(set(bas)), [], f"contraste sous AA en thème {scheme}")
+            bas, _ = self.contraste_sous_aa(self.page(scheme))
+            self.assertEqual(bas, [], f"contraste sous AA en thème {scheme}")
 
     def test_contraste_aa_bande_navigation(self):
         # La bande défile : ses pastilles lointaines sont hors de l'écran, donc absentes de la photo de test_contraste_aa.
@@ -670,7 +676,12 @@ class Navigateur(unittest.TestCase):
             pg.evaluate("openSettings()")
             tout_deplier(pg)
             pg.wait_for_timeout(300)
-            petits = pg.evaluate("""() => {
+            petits = self.petites_zones(pg)
+            self.assertEqual(petits, [], "zones tactiles sous 48 px")
+
+    def petites_zones(self, pg):
+        if True:
+            return pg.evaluate("""() => {
               const out = [];
               document.querySelectorAll('button,a[href],input,select,textarea,[role=button],[role=tab]').forEach(e => {
                 const cs = getComputedStyle(e); const r = e.getBoundingClientRect();
@@ -682,10 +693,11 @@ class Navigateur(unittest.TestCase):
               });
               return [...new Set(out)];
             }""")
-            self.assertEqual(petits, [], "zones tactiles sous 48 px")
 
-    def verifier_focus(self, ouvrir_reglages):
+    def verifier_focus(self, ouvrir_reglages, preparer=None):
         pg = self.page("light")
+        if preparer:
+            preparer(pg)
         if ouvrir_reglages:
             pg.evaluate("openSettings()")
             tout_deplier(pg)
@@ -1190,6 +1202,48 @@ class Navigateur(unittest.TestCase):
         pg.wait_for_timeout(500)
         self.assertTrue(pg.evaluate(f"!!document.getElementById('card-{sk}')"), "« Faisable maintenant » cache la fiche demandée")
     # ----- Recherche dans tous les onglets -----
+
+    # ----- Écrans ajoutés le 01/12/2026 (recherche « Partout », page « Lieux ») : contraste AA, focus visible, zones tactiles -----
+
+    @staticmethod
+    def etat_partout(pg):
+        pg.fill("#searchInput", "zora")
+        pg.wait_for_timeout(300)
+        pg.click("#scopeAll")
+        pg.click(".search-group:nth-of-type(2) .search-toggle")  # un deuxième groupe déplié : on mesure aussi ses fiches
+        pg.wait_for_timeout(300)
+
+    @staticmethod
+    def etat_liste_lieux(pg):
+        pg.click(".nav-chip[data-tab='lieux']")
+        pg.wait_for_timeout(300)
+
+    @staticmethod
+    def etat_un_lieu(pg):
+        pg.click(".nav-chip[data-tab='lieux']")
+        pg.click(".lieu-row >> nth=1")
+        pg.wait_for_timeout(300)
+
+    ETATS_NOUVEAUX_ECRANS = (("partout", "etat_partout"), ("liste des lieux", "etat_liste_lieux"), ("un lieu", "etat_un_lieu"))
+
+    def test_contraste_aa_nouveaux_ecrans(self):
+        for scheme in ("light", "dark"):
+            for nom, etat in self.ETATS_NOUVEAUX_ECRANS:
+                pg = self.page(scheme)
+                getattr(self, etat)(pg)
+                bas, n = self.contraste_sous_aa(pg)
+                self.assertGreater(n, 20, f"presque aucun texte mesuré ({nom})")
+                self.assertEqual(bas, [], f"contraste sous AA : {nom}, thème {scheme}")
+
+    def test_zones_tactiles_nouveaux_ecrans(self):
+        for nom, etat in self.ETATS_NOUVEAUX_ECRANS:
+            pg = self.page("light")
+            getattr(self, etat)(pg)
+            self.assertEqual(self.petites_zones(pg), [], f"zones tactiles sous 48 px : {nom}")
+
+    def test_focus_visible_nouveaux_ecrans(self):
+        for nom, etat in self.ETATS_NOUVEAUX_ECRANS:
+            self.verifier_focus(False, preparer=getattr(self, etat))
 
     LIEUX_JS = """() => { const m = {}; Object.entries(DATA).forEach(([t, l]) => l.forEach(i => { (m[i.region] = m[i.region] || {n: 0, ong: new Set(), fait: 0}); m[i.region].n++; m[i.region].ong.add(t); if (completed[i.id]) m[i.region].fait++; }));
       return Object.entries(m).map(([r, v]) => [r, v.n, v.ong.size, v.fait]); }"""
