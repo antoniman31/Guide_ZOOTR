@@ -142,6 +142,25 @@ class Navigateur(unittest.TestCase):
             bas, _ = self.contraste_sous_aa(self.page(scheme))
             self.assertEqual(bas, [], f"contraste sous AA en thème {scheme}")
 
+    def test_retour_visuel_a_l_appui(self):
+        # Couche d'état Material 3 (appui 10 %) : un doigt posé sur une fiche, une puce, une carte ou un bouton doit se voir.
+        # Avant ce lot, le CSS n'avait qu'une règle :active (le bouton de thème) : l'appui ne changeait rien à l'écran.
+        for scheme in ("light", "dark"):
+            pg = self.page(scheme)
+            # « .btn » en dernier : le premier est « Filtres », que le relâchement du doigt referme.
+            for sel in (".chip", ".item-main", ".nav-chip", ".stat-card", ".group-toggle", ".sh-row", ".check-touch", ".btn"):
+                with self.subTest(scheme=scheme, sel=sel):
+                    cible = pg.locator(sel + ":visible").first
+                    cible.scroll_into_view_if_needed()
+                    boite = cible.bounding_box()
+                    pg.mouse.move(boite["x"] + boite["width"] / 2, boite["y"] + boite["height"] / 2)
+                    avant = cible.evaluate("e => getComputedStyle(e).boxShadow")
+                    pg.mouse.down()
+                    appui = cible.evaluate("e => getComputedStyle(e).boxShadow")
+                    pg.mouse.up()
+                    self.assertNotEqual(appui, "none", f"{sel} : rien ne change à l'appui")
+                    self.assertNotEqual(appui, avant, f"{sel} : l'appui n'ajoute aucune couche d'état")
+
     def test_contraste_aa_bande_navigation(self):
         # La bande défile : ses pastilles lointaines sont hors de l'écran, donc absentes de la photo de test_contraste_aa.
         # On la fait défiler par pas d'une largeur visible et on mesure ce qui entre à l'écran à chaque pas.
