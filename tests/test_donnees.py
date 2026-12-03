@@ -224,7 +224,7 @@ class Prerequis(unittest.TestCase):
         "Bottes des Airs": {"eq39"}, "Ocarina du Temps": {"ob18"}, "Tunique Goron": {"eq36"}, "Tunique Zora": {"eq37"},
         "Écaille d'Or": {"eq35"}, "Bâton Mojo": {"ob15"},
         "3 Pierres": {"pg33", "pg34", "pg35"}, "4 masques vendus": {"mk2", "mk4", "mk6", "mk8"},
-        "Masque de Goron rendu": {"mk12"}, "Masque Zora rendu": {"mk13"},
+        "Masque Zora rendu": {"mk13"},
     }
     TITRE = {  # fragment attendu (sans accents, minuscules) dans le titre de la fiche visée
         "ob9": "grappin", "ob10": "super grappin", "ob8": "boomerang", "ob13": "sac de bombes", "eq6": "epona",
@@ -280,6 +280,36 @@ class Prerequis(unittest.TestCase):
 
     def test_non_bloquants_decides(self):
         self.assertEqual(set(self.libres), {"petite clé", "100 Rubis", "Flamme Bleue", "Rien", "Carte Gerudo"})
+
+
+class FichesAVerifierLot1(unittest.TestCase):
+    """Lot 1 des « À vérifier » (03/12/2026) : sources en désaccord notées des deux côtés, fiche confirmée débarrassée de sa mention."""
+
+    @staticmethod
+    def ligne(i):
+        m = re.search(r'^\s*\{ id: "%s",.*$' % i, SCRIPT, re.M)
+        assert m, i
+        return m.group(0)
+
+    def test_eq18_confirmee_sans_ameliorée(self):
+        l = self.ligne("eq18")
+        self.assertNotIn("verify:", l)
+        self.assertNotIn("améliorée", l, "les guides ne disent pas « améliorée »")
+
+    def test_mk13_sans_prerequis_inventé(self):
+        l = self.ligne("mk13")
+        self.assertNotIn("req:", l, "l'ordre d'emprunt n'est fixé par aucun guide")
+        self.assertIn("verify:", l)
+
+    def test_mentions_citent_les_sources(self):
+        attendu = {"mk6": ["FinalBoss", "VGC", "KeenGamer", "Zeldacentral"], "mk13": ["FinalBoss", "KeenGamer"],
+                   "eq44": ["VGC", "Zeldacentral"], "ob5": ["RPG Site", "Puissance Zelda"]}
+        for i, sources in attendu.items():
+            l = self.ligne(i)
+            v = re.search(r'verify: "([^"]*)"', l)
+            self.assertTrue(v, f"{i} : mention absente")
+            for s in sources:
+                self.assertIn(s, v.group(1), f"{i} : source {s} non citée")
 
 
 class AttenteArtefact(unittest.TestCase):
