@@ -41,7 +41,6 @@ Mis à jour le 01/12/2026 (décisions sur les données). Les chiffres viennent d
 - Import : importer un JSON ou un code où un boss est coché sans son réceptacle ; le message « N case(s) cochée(s) automatiquement » doit s'afficher, et l'annulation doit tout restaurer. Exporter avant.
 - Fiches liées : sur le S26, cocher un boss et voir son réceptacle et sa pierre se cocher ; décocher ; lire la ligne « Se coche avec ». Après la première ouverture, vérifier le message du nombre de cases ajoutées et que la progression est juste (copie `oot_sw2_save_avant_liens` gardée). Exporter le JSON avant de mettre à jour.
 - Icônes des cartes de catégorie : sur le S26, vérifier que chacune se reconnaît à 24 px (Âmes `mist`, Flèches, Ennemis `target` sont les plus faibles), que les titres de deux lignes ne sont pas coupés, et le rendu en clair comme en sombre.
-- Triforce : une Triforce de 72 × 62 px reste dans la page (`ic-triforce`), alors que la règle du projet l'écarte ; à trancher (la retirer ou la garder).
 
 ## Déploiement
 
@@ -49,10 +48,10 @@ Mis à jour le 01/12/2026 (décisions sur les données). Les chiffres viennent d
 
 ## Données à trancher
 
-- Prérequis « Faisable maintenant » : « Épona » a pour repère le Chant d'Épona (pas le cheval lui-même) et « Insecte en flacon » vaut n'importe quel flacon coché ; « Carte Gerudo » (1 fiche) a été rangée parmi les prérequis qui ne bloquent jamais, avec petite clé, 100 Rubis, Flamme Bleue et Rien. À confirmer à l'usage.
+- Prérequis « Faisable maintenant » : « Épona » a pour repère le Chant d'Épona (pas le cheval lui-même) et « Insecte en flacon » vaut n'importe quel flacon coché ; « Carte Gerudo » (1 fiche) a été rangée parmi les prérequis qui ne bloquent jamais, avec petite clé, 100 Rubis, Flamme Bleue et Rien. À confirmer à l'usage (décidé le 03/12/2026 : on laisse tel quel jusqu'à une erreur vue sur le S26).
 - Améliorations Mojo (`eq49` à `eq52`) : ajoutées le 01/12/2026 d'après Zeldacentral seul (lu en résumé), toutes « À vérifier ». `eq51` et `eq52` sont les étapes « Scène de la Forêt » des masques (liées à `mk11` et `mk10`) ; `eq49` et `eq50` (marchand, 40 rubis) n'ont ni emplacement ni ère confirmés. À confirmer en jeu.
 - Skulltulas #18, #99 et #100 : tranché le 01/12/2026, les fiches sont déjà telles que choisies (#18 lieu et Grappin du guide avec texte à nous, #99 Enfant, #100 Adulte d'après les objets requis, déduction non confirmée par le guide). Elles gardent « À vérifier » : à confirmer en jeu, puis retirer la mention.
-- 13 anciennes Skulltulas sans équivalent sûr après la renumérotation de la v5.0 : leur progression n'a pas été reportée (anciens ids sk13, sk20, sk21, sk40, sk43, sk51, sk57, sk68, sk69, sk72, sk77, sk83, sk97). À recocher à la main si besoin.
+- 13 anciennes Skulltulas sans équivalent sûr après la renumérotation de la v5.0 : leur progression n'a pas été reportée (anciens ids sk13, sk20, sk21, sk40, sk43, sk51, sk57, sk68, sk69, sk72, sk77, sk83, sk97). Décidé le 03/12/2026 : rien dans l'appli, Antoni recoche à la main si besoin.
 - Pêche (`eq35`, `hc27`) : fiches alignées le 01/12/2026 sur Puissance Zelda (plus de 60 cm adulte, plus de 50 cm enfant) ; elles gardent « À vérifier » (source unique pour le remake, autres guides en livres ou 55 cm). À confirmer en jeu.
 - `eq28`, `eq29`, `eq35` : descriptions courtes gardées volontairement.
 - 125 fiches portent « À vérifier » : 49 dans les collectibles (préfixe `cl`), 26 Clés et Cartes (`ck`, d'après le jeu d'origine), 23 Réceptacles (`pg`, dont les boss d'eau, d'ombre et d'esprit appuyés sur FinalBoss.io seul), 12 équipements, 6 quarts de cœur, 3 Skulltulas, 3 ennemis, 2 masques, 1 objet.
@@ -62,13 +61,10 @@ Mis à jour le 01/12/2026 (décisions sur les données). Les chiffres viennent d
 
 - Une PR qui touche l'interface finit par la liste « à vérifier sur le S26 ou le PC » : la section ci-dessus la tient à jour.
 
-## En attente d'un « ok » d'Antoni
-
-- Pause des fées : abandonnée, à rouvrir seulement si Antoni s'en souvient.
 
 ## Dépôt
 
-- `original.html` (le compagnon d'origine, v2.1) n'est pas poussé ; à ajouter seulement si Antoni le veut.
+- `original.html` (le compagnon d'origine, v2.1) n'est pas poussé : décidé le 03/12/2026 de ne pas l'ajouter.
 - `versions/` pèse 7,4 Mo et sera publié avec la page, dépôt public : à alléger si le site devient lent.
 
 ## Doublons à trancher
