@@ -1033,7 +1033,8 @@ class Navigateur(unittest.TestCase):
         pg = self.page("light")
         self.assertEqual(pg.evaluate("DATA.ameliorations.length"), 14, "Zeldacentral compte 14 améliorations")
         for i in ("eq49", "eq50", "eq51", "eq52"):
-            self.assertTrue(pg.evaluate(f"!!(ITEM_PAR_ID.{i} && ITEM_PAR_ID.{i}.verify)"), f"{i} absente ou sans « À vérifier » (source unique)")
+            # Le 03/12/2026, VGC, KeenGamer et FinalBoss ont confirmé ces quatre fiches : la mention « source unique » est partie.
+            self.assertTrue(pg.evaluate(f"!!ITEM_PAR_ID.{i} && !ITEM_PAR_ID.{i}.verify"), f"{i} absente ou encore marquée « À vérifier »")
         # Les deux améliorations obtenues avec les masques sont les étapes « Scène de la Forêt » : elles se cochent ensemble.
         pg.evaluate("toggleItem('mk10', 'masks')")
         self.assertTrue(pg.evaluate("!!completed.eq52"), "Masque de Mort (mk10) doit cocher l'amélioration de Bâtons Mojo")
