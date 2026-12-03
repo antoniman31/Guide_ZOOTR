@@ -154,6 +154,23 @@ class Navigateur(unittest.TestCase):
         self.assertEqual(largeur, 840, "colonne de 840 px")
         self.assertLessEqual(abs(gauche - droite), 1, "colonne centrée")
 
+    def test_texte_secondaire_12_8_px(self):
+        # Le texte secondaire (méta des fiches, prérequis, tableau des masques) ne descend pas sous 12,8 px (0,8 rem) :
+        # c'était 12,48 px (0,78 rem), un peu juste au doigt sur un écran de téléphone.
+        pg = self.page("light")
+        pg.evaluate("chooseTab('skulltulas')")
+        pg.wait_for_timeout(300)
+        tailles = pg.evaluate("""() => ['.item-meta', '.item-req'].map(s => {
+            const e = document.querySelector('#mainContent ' + s); return [s, e ? parseFloat(getComputedStyle(e).fontSize) : null]; })""")
+        for sel, px in tailles:
+            self.assertIsNotNone(px, sel + " introuvable")
+            self.assertGreaterEqual(px, 12.8, sel + " trop petit")
+        pg.evaluate("chooseTab('masks')")
+        pg.wait_for_timeout(300)
+        px = pg.evaluate("(() => { const e = document.querySelector('.mask-table-note'); return e ? parseFloat(getComputedStyle(e).fontSize) : null; })()")
+        self.assertIsNotNone(px, ".mask-table-note introuvable")
+        self.assertGreaterEqual(px, 12.8)
+
     def test_navigation_aria_current(self):
         # Les pastilles de la bande sont de la navigation (page courante), pas des boutons bascule :
         # aria-current, jamais aria-pressed. Les puces de filtre gardent aria-pressed.
