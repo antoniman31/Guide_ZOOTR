@@ -28,6 +28,17 @@ class Donnees(unittest.TestCase):
         definies = set(re.findall(r'<symbol id="(ic-[\w-]+)"', HTML))
         self.assertEqual(sorted(utilisees - definies), [], "icônes utilisées mais sans <symbol>")
 
+    def test_icones_material_sont_la_variante_arrondie(self):
+        # Règle commune : Material Symbols, variante arrondie. Le tracé de chaque symbole est comparé à celui relevé dans la source
+        # officielle (tests/icones_material.json) ; un symbole ni dans cette liste ni dans « hors Material » est un oubli.
+        ref = json.loads((Path(__file__).parent / "icones_material.json").read_text(encoding="utf-8"))
+        symboles = {m.group(1): re.sub(r"\s+", " ", re.search(r' d="([^"]+)"', m.group(2)).group(1)) if re.search(r' d="', m.group(2)) else None
+                    for m in re.finditer(r'<symbol id="(ic-[\w-]+)"[^>]*>(.*?)</symbol>', HTML, re.S)}
+        hors = set(ref["_hors_material"]["ids"])
+        self.assertEqual(sorted(set(symboles) - set(ref["icones"]) - hors), [], "symbole absent de icones_material.json")
+        pas_arrondis = [i for i, v in ref["icones"].items() if symboles.get(i) != v["d"]]
+        self.assertEqual(pas_arrondis, [], "symboles dont le tracé n'est pas celui de la variante arrondie officielle")
+
     def test_chaque_fiche_a_un_texte(self):
         for m in re.finditer(r'^\s*\{ id: "([a-z]+\d+)".*$', HTML, re.M):
             self.assertRegex(m.group(0), r'desc: "[^"]{3,}', m.group(1))
