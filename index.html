@@ -1173,7 +1173,7 @@
     line-height: 1.15;
   }
   .nav-chip-count { font-size: 0.72rem; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-  .nav-chip[aria-pressed="true"] {
+  .nav-chip[aria-current="true"] {
     background: var(--surface-3);
     border: 2px solid var(--border-strong);
     box-shadow: 0 0 10px var(--glow-gold);
@@ -4082,7 +4082,6 @@ function buildNav() {
     b.type = "button";
     b.className = "nav-chip";
     b.dataset.tab = id;
-    b.setAttribute("aria-pressed", "false");
     const l = document.createElement("span");
     l.className = "nav-chip-label";
     l.textContent = t.short;
@@ -4102,7 +4101,6 @@ function buildNav() {
   bl.type = "button";
   bl.className = "nav-chip";
   bl.dataset.tab = "lieux";
-  bl.setAttribute("aria-pressed", "false");
   const ll = document.createElement("span");
   ll.className = "nav-chip-label";
   ll.textContent = "Lieux";
@@ -4123,13 +4121,15 @@ function updateNav() {
     if (c) c.textContent = list.filter(i => completed[i.id]).length + "/" + list.length;
     const b = el.querySelector('.nav-chip[data-tab="' + id + '"]');
     if (b) {
-      b.setAttribute("aria-pressed", String(activeTab === id && !lieuxMode));
-      if (activeTab === id && !lieuxMode) el.scrollLeft = b.offsetLeft - (el.clientWidth - b.offsetWidth) / 2;
+      // Navigation : la pastille de la page courante porte aria-current, les autres n'ont rien.
+      const courante = activeTab === id && !lieuxMode;
+      if (courante) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+      if (courante) el.scrollLeft = b.offsetLeft - (el.clientWidth - b.offsetWidth) / 2;
     }
   });
   const bl = el.querySelector('.nav-chip[data-tab="lieux"]');
   if (bl) {
-    bl.setAttribute("aria-pressed", String(!!lieuxMode));
+    if (lieuxMode) bl.setAttribute("aria-current", "true"); else bl.removeAttribute("aria-current");
     if (lieuxMode) el.scrollLeft = bl.offsetLeft - (el.clientWidth - bl.offsetWidth) / 2;
     const cl = document.getElementById("navc-lieux");
     if (cl) cl.textContent = String(statsLieux().length);

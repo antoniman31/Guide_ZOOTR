@@ -142,6 +142,18 @@ class Navigateur(unittest.TestCase):
             bas, _ = self.contraste_sous_aa(self.page(scheme))
             self.assertEqual(bas, [], f"contraste sous AA en thème {scheme}")
 
+    def test_navigation_aria_current(self):
+        # Les pastilles de la bande sont de la navigation (page courante), pas des boutons bascule :
+        # aria-current, jamais aria-pressed. Les puces de filtre gardent aria-pressed.
+        pg = self.page("light")
+        self.assertEqual(pg.evaluate("document.querySelectorAll('.nav-chip[aria-pressed]').length"), 0, "aria-pressed interdit sur la bande")
+        self.assertEqual(pg.evaluate("document.querySelectorAll('.nav-chip[aria-current=true]').length"), 1, "une seule pastille courante")
+        self.assertEqual(pg.evaluate("document.querySelector('.nav-chip[aria-current=true]').dataset.tab"), pg.evaluate("activeTab"))
+        pg.click(".nav-chip[data-tab='hearts']")
+        pg.wait_for_timeout(300)
+        self.assertEqual(pg.evaluate("document.querySelector('.nav-chip[aria-current=true]').dataset.tab"), "hearts")
+        self.assertEqual(pg.evaluate("document.querySelectorAll('.nav-chip[aria-current=true]').length"), 1)
+
     def test_retour_visuel_a_l_appui(self):
         # Couche d'état Material 3 (appui 10 %) : un doigt posé sur une fiche, une puce, une carte ou un bouton doit se voir.
         # Avant ce lot, le CSS n'avait qu'une règle :active (le bouton de thème) : l'appui ne changeait rien à l'écran.
@@ -1315,8 +1327,8 @@ class Navigateur(unittest.TestCase):
         ns = [n for _, n, _ in lignes]
         self.assertEqual(ns, sorted(ns, reverse=True), "les lieux les plus chargés d'abord")
         self.assertTrue(all(h >= 48 for _, _, h in lignes), "zones tactiles d'au moins 48 px")
-        self.assertEqual(pg.get_attribute(".nav-chip[data-tab='lieux']", "aria-pressed"), "true")
-        self.assertEqual(pg.evaluate("document.querySelectorAll('.nav-chip[aria-pressed=true]').length"), 1, "une seule pastille active")
+        self.assertEqual(pg.get_attribute(".nav-chip[data-tab='lieux']", "aria-current"), "true")
+        self.assertEqual(pg.evaluate("document.querySelectorAll('.nav-chip[aria-current=true]').length"), 1, "une seule pastille courante")
 
     def test_lieux_vue_d_un_lieu_groupee_par_onglet(self):
         pg = self.page("light")
@@ -1344,7 +1356,7 @@ class Navigateur(unittest.TestCase):
         pg.wait_for_timeout(300)
         self.assertEqual(pg.evaluate("document.querySelectorAll('.lieu-row, .lieu-head').length"), 0, "la page Lieux doit disparaître")
         self.assertEqual(pg.evaluate("activeTab"), "hearts")
-        self.assertEqual(pg.get_attribute(".nav-chip[data-tab='lieux']", "aria-pressed"), "false")
+        self.assertIsNone(pg.get_attribute(".nav-chip[data-tab='lieux']", "aria-current"), "la pastille Lieux ne doit plus être courante")
 
     def test_lieux_respecte_les_filtres_et_ouvrirfiche_quitte_la_page(self):
         pg = self.page("light")
