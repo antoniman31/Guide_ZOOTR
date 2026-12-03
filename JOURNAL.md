@@ -250,3 +250,7 @@ Lot 2 de l'audit UI. Les pastilles de la bande du bas (catégories et « Lieux �
 ### Colonne centrée sur grand écran — 03/12/2026
 
 Lot 3 de l'audit UI. À partir de 840 px de large (classe de fenêtre M3 « large »), la liste des fiches (`main`) tient dans une colonne de 840 px centrée ; avant, elle s'étirait sur 1228 px à 1280 px d'écran (mesuré). Le téléphone n'est pas touché. L'en-tête et le tableau de bord gardent leur largeur : seul `main` est contraint. Test `test_colonne_centree_sur_grand_ecran` vu échouer avant le CSS. À regarder sur le PC.
+
+### Texte secondaire à 0,8 rem — 03/12/2026
+
+Lot 4 de l'audit UI. Le texte secondaire (méta des fiches `.item-meta`, prérequis `.item-req`, en-têtes et note du tableau des masques) passe de 0,78 rem (12,48 px) à 0,8 rem (12,8 px). Les pastilles numériques à taille fixe (`.sh-node`, `.filters-count`) gardent 0,78 rem. Mesuré avant/après (hauteur de `main`, Chromium, défilement non compris) : Skulltulas 9276 → 9565 px à 360 px de large (+289, +3,1 %) et 8247 → 8343 px à 412 px (+96, +1,2 %) ; Équipement 875 → 902 et 798 → 804 ; Masques 1623 → 1674 et 1533 → 1542. Le surcoût vient de lignes qui passent à la ligne suivante. Test `test_texte_secondaire_12_8_px` vu échouer avant le CSS. À regarder sur le S26.
