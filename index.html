@@ -148,6 +148,11 @@
     padding: var(--space-5) var(--space-4) 72px;
   }
 
+  /* Grand écran (classe de fenêtre M3 « large », 840 dp et plus) : les fiches restent dans une colonne lisible, centrée. */
+  @media (min-width: 840px) {
+    main { max-width: 840px; margin-inline: auto; }
+  }
+
   /* Sélecteur de thèmes (en-tête, cycle en une icône) */
   .theme-cycle {
     position: static;

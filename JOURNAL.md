@@ -246,3 +246,7 @@ Audit de l'interface d'après m3.material.io (couches d'état : survol 8 %, appu
 ### Navigation : aria-current sur la bande — 03/12/2026
 
 Lot 2 de l'audit UI. Les pastilles de la bande du bas (catégories et « Lieux ») portaient `aria-pressed`, qui dit « bouton bascule » ; c'est de la navigation, donc la pastille de la page courante porte `aria-current="true"` et les autres n'ont aucun des deux attributs. Le style actif suit `aria-current`. Les puces de filtre et les choix des réglages gardent `aria-pressed` (ce sont de vrais boutons bascule). Test `test_navigation_aria_current` vu échouer avant le code ; deux assertions de Lieux adaptées. Non écouté sur lecteur d'écran réel.
+
+### Colonne centrée sur grand écran — 03/12/2026
+
+Lot 3 de l'audit UI. À partir de 840 px de large (classe de fenêtre M3 « large »), la liste des fiches (`main`) tient dans une colonne de 840 px centrée ; avant, elle s'étirait sur 1228 px à 1280 px d'écran (mesuré). Le téléphone n'est pas touché. L'en-tête et le tableau de bord gardent leur largeur : seul `main` est contraint. Test `test_colonne_centree_sur_grand_ecran` vu échouer avant le CSS. À regarder sur le PC.
