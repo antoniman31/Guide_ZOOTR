@@ -142,6 +142,18 @@ class Navigateur(unittest.TestCase):
             bas, _ = self.contraste_sous_aa(self.page(scheme))
             self.assertEqual(bas, [], f"contraste sous AA en thème {scheme}")
 
+    def test_colonne_centree_sur_grand_ecran(self):
+        # Sur grand écran, les fiches ne s'étirent pas sur toute la largeur : colonne de 840 px centrée (classe de fenêtre « large » M3).
+        pg = self.page("light")
+        mesure = "(() => { const r = document.getElementById('mainContent').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.left), Math.round(innerWidth - r.right)]; })()"
+        largeur, _, _ = pg.evaluate(mesure)
+        self.assertLess(largeur, 840, "le téléphone garde toute la largeur")
+        pg.set_viewport_size({"width": 1280, "height": 900})
+        pg.wait_for_timeout(200)
+        largeur, gauche, droite = pg.evaluate(mesure)
+        self.assertEqual(largeur, 840, "colonne de 840 px")
+        self.assertLessEqual(abs(gauche - droite), 1, "colonne centrée")
+
     def test_navigation_aria_current(self):
         # Les pastilles de la bande sont de la navigation (page courante), pas des boutons bascule :
         # aria-current, jamais aria-pressed. Les puces de filtre gardent aria-pressed.
