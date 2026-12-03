@@ -331,6 +331,17 @@ class FichesAVerifierQuartsDeCoeur(unittest.TestCase):
                 self.assertIn(a, m.group(1), f"{i} : « {a} » absent de la mention")
 
 
+class FichesAVerifierEpreuves(unittest.TestCase):
+    """Lot « Salle des Ennemis Déchus » (03/12/2026) : la mention cite la source de la récompense et dit ce qui reste ouvert."""
+
+    def test_mentions_citent_keengamer(self):
+        for i in ("fo1", "fo2", "fo3"):
+            m = re.search(r'^\s*\{ id: "%s",.*?verify: "([^"]*)"' % i, SCRIPT, re.M)
+            self.assertTrue(m, f"{i} : mention absente")
+            self.assertIn("KeenGamer", m.group(1), f"{i} : source non citée")
+            self.assertIn("non officiels", m.group(1), f"{i} : la mention sur les noms doit rester")
+
+
 class AttenteArtefact(unittest.TestCase):
     """Course de timing du 01/12/2026 : l'artefact github-pages était créé moins d'une seconde avant que deploy-pages le cherche,
     et l'API ne le listait pas encore. Le script attend qu'il apparaisse, sans jamais faire échouer le déploiement."""

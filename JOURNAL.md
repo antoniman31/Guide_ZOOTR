@@ -222,3 +222,7 @@ Sources validées par Antoni : FinalBoss.io, VGC, KeenGamer, RPG Site (Zelda Wik
 ### « À vérifier », quarts de cœur — 03/12/2026
 
 Mêmes sources que le lot 1 (FinalBoss.io, VGC, KeenGamer, RPG Site ; Zelda Wiki bloqué). Les six fiches `hc4`, `hc11`, `hc12`, `hc27`, `hc30` et `hc33` gardent « À vérifier » ; leur texte ne change pas, leur mention dit qui donne quoi : rochers de `hc4` non expliqués par les guides, supplément de creusage de `hc11` (5 ou 20 Rubis), tombe de `hc12` sans fleurs dans aucun guide (Chant du Soleil : FinalBoss oui, KeenGamer non), seuil de pêche de `hc27` (50 ou 55 cm), caisse ou coffre de `hc30`, seuil de l'archerie de `hc33` (700, 750 ou 1 000 points, prix d'entrée non confirmé). KeenGamer n'a été lu qu'en partie (résumé pour la fin du guide). Test : `FichesAVerifierQuartsDeCoeur`, vu échouer avant la modification.
+
+### « À vérifier », épreuves et Skulltulas — 03/12/2026
+
+`fo1` à `fo3` (Salle des Ennemis Déchus) : la mention cite KeenGamer pour la récompense (trophée dans la chambre de Link, Forêt Kokiri) et dit que les autres guides lus ne précisent pas où elle s'expose ; la fiche garde « À vérifier » (noms français non officiels). Texte des fiches inchangé. `sk18`, `sk99` et `sk100` : laissées telles quelles, le choix d'Antoni du 01/12/2026 est déjà dans les fiches. Test : `FichesAVerifierEpreuves`, vu échouer avant la modification. Source lue par un résumé de recherche, pas la page entière.
