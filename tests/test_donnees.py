@@ -382,6 +382,34 @@ class FichesAVerifierEquipement(unittest.TestCase):
                 self.assertIn(a, v.group(1), f"{i} : « {a} » absent de la mention")
 
 
+class FichesAVerifierCollecte(unittest.TestCase):
+    """Lot « collecte » des « À vérifier » (03/12/2026) : Âmes, coffres à graines et vaches. Rien n'est confirmé par deux guides indépendants,
+    donc aucune mention ne part : elles disent ce que les guides lus confirment, contredisent ou ne couvrent pas."""
+
+    @staticmethod
+    def verifier(i):
+        m = re.search(r'^\s*\{ id: "%s",.*?verify: "([^"]*)"' % i, SCRIPT, re.M)
+        assert m, f"{i} : mention absente"
+        return m.group(1)
+
+    def test_ames_citent_les_deux_guides(self):
+        for i in ["cl%d" % n for n in range(11, 21)]:
+            v = self.verifier(i)
+            for a in ("KeenGamer", "FinalBoss", "500 points", "20", "30"):
+                self.assertIn(a, v, f"{i} : « {a} » absent")
+
+    def test_coffres_a_graines_signalent_l_absence_de_source(self):
+        for i in ["cl%d" % n for n in range(93, 106)]:
+            v = self.verifier(i)
+            self.assertIn("Business Scrub", v)
+            self.assertIn("ne mentionne de coffre ou de marchand de graines", v, f"{i} : l'absence de source doit être écrite")
+
+    def test_vaches_citent_leur_source(self):
+        attendu = {"cl29": "FinalBoss", "cl88": "FinalBoss", "cl89": "FinalBoss", "cl92": "RPG Site"}
+        for i, a in attendu.items():
+            self.assertIn(a, self.verifier(i), f"{i} : source non citée")
+
+
 class AttenteArtefact(unittest.TestCase):
     """Course de timing du 01/12/2026 : l'artefact github-pages était créé moins d'une seconde avant que deploy-pages le cherche,
     et l'API ne le listait pas encore. Le script attend qu'il apparaisse, sans jamais faire échouer le déploiement."""
