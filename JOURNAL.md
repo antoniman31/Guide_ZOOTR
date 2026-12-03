@@ -262,3 +262,7 @@ Lot 5 de l'audit UI (maquette validée par Antoni). Sur une fiche dont le prére
 ### Bord à bord (viewport-fit=cover) — 03/12/2026
 
 Lot 6 de l'audit UI. Correction d'une erreur de ma part : la bande de catégories est collée en **haut** (`position: sticky; top: 0`), pas en bas comme je l'ai écrit dans le lot 2 (« bande du bas » dans ce journal et dans `RESTE-A-FAIRE.md` : à lire « bande du haut »). Les éléments fixes en bas sont la barre d'annulation (`.undo-bar`) et le rappel d'export (`.export-nudge`). `viewport-fit=cover` est ajouté et les éléments collés aux bords gardent une marge sûre : haut sur la bande, bas sur la barre d'annulation et le rappel d'export, côtés par les jetons `--marge-g` / `--marge-d` (conteneur et bande). Sans encoche ni barre de gestes ces marges valent 0 : la mise en page ne bouge pas (suites de tests inchangées). Tests `BordABord` vus échouer avant le code. Effet réel **non vérifié** : aucun appareil à encoche ni S26 ici.
+
+### Règles communes mises à jour — 03/12/2026
+
+Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 456a10f), par la propagation automatique.
