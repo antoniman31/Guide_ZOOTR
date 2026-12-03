@@ -1271,6 +1271,20 @@
   .splash__trait { width: 6rem; height: 3px; margin: 1rem 0; background: #e5c158; }
   .splash__titre { font-size: 1.4rem; }
   .splash__sous { font-size: 1.1rem; opacity: 0.85; margin-top: 0.4rem; }
+
+  /* Couches d'état Material 3 (m3.material.io, spécifications des composants) : survol 8 %, appui 10 % de la couleur du texte posée
+     sur le fond. Une ombre intérieure suit le rayon de l'élément et passe sous son contenu, sans pseudo-élément ni position à ajouter.
+     Au toucher il n'y a pas de survol : sans cette couche, un appui sur une fiche ou une puce ne changeait rien à l'écran.
+     Le focus garde son anneau (--focus-ring) : il est déjà visible et mesuré par les tests. */
+  :root { --etat-survol: 8%; --etat-appui: 10%; }
+  @media (hover: hover) {
+    .nav-chip:hover, .chip:hover, .item-main:hover, .check-touch:hover, .group-toggle:hover, .sh-row:hover, .sh-toggle:hover,
+    .lieu-row:hover { box-shadow: inset 0 0 0 999px color-mix(in srgb, currentColor var(--etat-survol), transparent); }
+  }
+  .btn:active, .nav-chip:active, .stat-card:active, .chip:active, .group-toggle:active, .item-main:active, .check-touch:active,
+  .sh-row:active, .sh-toggle:active, .mini-btn:active, .reg__btn:active, .lieu-row:active, .next-item:active {
+    box-shadow: inset 0 0 0 999px color-mix(in srgb, currentColor var(--etat-appui), transparent);
+  }
 </style>
 </head>
 <body>
