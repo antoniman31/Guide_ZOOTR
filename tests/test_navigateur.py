@@ -649,7 +649,11 @@ class Navigateur(unittest.TestCase):
         self.assertEqual(pg.evaluate("localStorage.getItem('oot_sw2_poes')"), "1")
         # Deuxième ouverture : plus de message, la copie de secours n'est pas écrasée.
         pg.reload(); pg.wait_for_timeout(600)
-        self.assertEqual(pg.evaluate("document.getElementById('errorBanner').classList.contains('show')"), False)
+        # Échec vu 2 fois sur 7 passes complètes (une fois en local, une fois en CI), jamais seul ni sous charge : le message dit
+        # quelle bannière apparaît et l'état du stockage, pour trouver la cause au lieu de relancer.
+        affichee = pg.evaluate("document.getElementById('errorBanner').classList.contains('show')")
+        self.assertFalse(affichee, "bannière après rechargement : " + pg.evaluate("document.getElementById('errorText').textContent")
+                         + " | stockage : " + pg.evaluate("JSON.stringify(Object.fromEntries(Object.entries(localStorage).map(([k, v]) => [k, v.slice(0, 60)])))"))
         self.assertTrue(pg.evaluate("JSON.parse(localStorage.getItem('oot_sw2_save_avant_poes')).completed.cl1"))
 
     def test_cartes_de_categorie_ont_une_icone_unique_visible(self):
@@ -1033,7 +1037,8 @@ class Navigateur(unittest.TestCase):
         pg = self.page("light")
         self.assertEqual(pg.evaluate("DATA.ameliorations.length"), 14, "Zeldacentral compte 14 améliorations")
         for i in ("eq49", "eq50", "eq51", "eq52"):
-            self.assertTrue(pg.evaluate(f"!!(ITEM_PAR_ID.{i} && ITEM_PAR_ID.{i}.verify)"), f"{i} absente ou sans « À vérifier » (source unique)")
+            # Le 03/12/2026, VGC, KeenGamer et FinalBoss ont confirmé ces quatre fiches : la mention « source unique » est partie.
+            self.assertTrue(pg.evaluate(f"!!ITEM_PAR_ID.{i} && !ITEM_PAR_ID.{i}.verify"), f"{i} absente ou encore marquée « À vérifier »")
         # Les deux améliorations obtenues avec les masques sont les étapes « Scène de la Forêt » : elles se cochent ensemble.
         pg.evaluate("toggleItem('mk10', 'masks')")
         self.assertTrue(pg.evaluate("!!completed.eq52"), "Masque de Mort (mk10) doit cocher l'amélioration de Bâtons Mojo")

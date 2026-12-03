@@ -342,6 +342,46 @@ class FichesAVerifierEpreuves(unittest.TestCase):
             self.assertIn("non officiels", m.group(1), f"{i} : la mention sur les noms doit rester")
 
 
+class FichesAVerifierEquipement(unittest.TestCase):
+    """Lot « équipement, chants et sacs » (03/12/2026) : confirmées par trois guides = mention retirée ; contredites = texte corrigé ;
+    partielles = mention qui dit ce que les guides confirment et ce qu'ils ne couvrent pas."""
+
+    @staticmethod
+    def ligne(i):
+        m = re.search(r'^\s*\{ id: "%s",.*$' % i, SCRIPT, re.M)
+        assert m, i
+        return m.group(0)
+
+    def test_confirmees_sans_mention(self):
+        for i in ("eq32", "eq35", "eq49", "eq50", "eq51", "eq52"):
+            self.assertNotIn("verify:", self.ligne(i), f"{i} : confirmée par les guides, la mention doit partir")
+
+    def test_marchands_des_bois_perdus_localises(self):
+        self.assertNotIn("ne précise ni l'emplacement", self.ligne("eq49") + self.ligne("eq50"))
+        self.assertIn("Clairière des Bois Sacrés", self.ligne("eq50"))
+
+    def test_requiem_appris_a_la_sortie_du_temple(self):
+        l = self.ligne("eq14").split("verify:")[0]
+        self.assertNotIn("dès la première arrivée", l)
+        self.assertIn("sortie", l)
+
+    def test_tunique_goron_sans_tunnels(self):
+        l = self.ligne("eq36").split("verify:")[0]
+        self.assertNotIn("tunnels", l, "les tunnels concernent le Goron de l'extension de bombes, en enfant")
+        self.assertIn("600 Rubis", l)
+
+    def test_mentions_partielles_citent_les_sources(self):
+        attendu = {"eq12": ["KeenGamer", "FinalBoss", "VGC"], "eq14": ["Zeldacentral", "VGC", "KeenGamer", "FinalBoss"],
+                   "eq28": ["FinalBoss", "KeenGamer", "VGC"], "eq33": ["FinalBoss", "KeenGamer", "VGC"],
+                   "eq36": ["Zeldacentral", "FinalBoss", "KeenGamer"], "eq41": ["FinalBoss"], "eq42": ["FinalBoss", "Nabooru"],
+                   "eq48": ["KeenGamer", "FinalBoss", "VGC"]}
+        for i, sources in attendu.items():
+            v = re.search(r'verify: "([^"]*)"', self.ligne(i))
+            self.assertTrue(v, f"{i} : mention absente")
+            for a in sources:
+                self.assertIn(a, v.group(1), f"{i} : « {a} » absent de la mention")
+
+
 class AttenteArtefact(unittest.TestCase):
     """Course de timing du 01/12/2026 : l'artefact github-pages était créé moins d'une seconde avant que deploy-pages le cherche,
     et l'API ne le listait pas encore. Le script attend qu'il apparaisse, sans jamais faire échouer le déploiement."""
