@@ -104,6 +104,30 @@ class Pwa(unittest.TestCase):
                 self.assertTrue((self.RACINE / f).is_file(), f"précache d'un fichier absent : {f}")
 
 
+class BordABord(unittest.TestCase):
+    """Bord à bord : la page s'étend sous les barres système (viewport-fit=cover), donc les éléments collés aux bords
+    gardent une marge sûre (env(safe-area-inset-*)). Sans encoche ces marges valent 0 : la mise en page ne change pas."""
+
+    def bloc(self, selecteur):
+        m = re.search(r"(?<![\w.-])" + re.escape(selecteur) + r"\s*\{([^}]*)\}", HTML)
+        self.assertIsNotNone(m, selecteur + " introuvable")
+        return m.group(1)
+
+    def test_viewport_fit_cover(self):
+        meta = re.search(r'<meta name="viewport"[^>]*>', HTML).group(0)
+        self.assertIn("viewport-fit=cover", meta)
+
+    def test_marges_sures_sur_les_elements_colles_aux_bords(self):
+        self.assertIn("env(safe-area-inset-top", self.bloc(".sticky-nav"), "bande collée en haut")
+        self.assertIn("env(safe-area-inset-bottom", self.bloc(".undo-bar"), "barre d'annulation en bas")
+        self.assertIn("env(safe-area-inset-bottom", self.bloc(".export-nudge"), "rappel d'export en bas")
+        # Côtés (paysage avec encoche) : jetons --marge-g / --marge-d, utilisés par le conteneur et par la bande.
+        self.assertRegex(HTML, r"--marge-g:[^;]*env\(safe-area-inset-left")
+        self.assertRegex(HTML, r"--marge-d:[^;]*env\(safe-area-inset-right")
+        self.assertIn("var(--marge-g)", self.bloc(".container"))
+        self.assertIn("var(--marge-d)", self.bloc(".sticky-nav"))
+
+
 class Signature(unittest.TestCase):
     def test_texte_exact(self):
         # Même texte dans toutes les langues (règle commune « Interface »).

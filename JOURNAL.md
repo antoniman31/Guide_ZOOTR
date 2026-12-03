@@ -258,3 +258,7 @@ Lot 4 de l'audit UI. Le texte secondaire (méta des fiches `.item-meta`, préreq
 ### « Il te manque » plus discret — 03/12/2026
 
 Lot 5 de l'audit UI (maquette validée par Antoni). Sur une fiche dont le prérequis n'est pas rempli, le texte « Il te manque : … » passe du rouge au gris secondaire ; seule l'icône clé reste rouge. Le sens est porté par les mots, pas par la couleur. Prérequis rempli : inchangé (doré). Test `test_il_te_manque_discret` vu échouer avant le CSS ; le contraste du gris reste mesuré par les tests AA existants. À regarder sur le S26.
+
+### Bord à bord (viewport-fit=cover) — 03/12/2026
+
+Lot 6 de l'audit UI. Correction d'une erreur de ma part : la bande de catégories est collée en **haut** (`position: sticky; top: 0`), pas en bas comme je l'ai écrit dans le lot 2 (« bande du bas » dans ce journal et dans `RESTE-A-FAIRE.md` : à lire « bande du haut »). Les éléments fixes en bas sont la barre d'annulation (`.undo-bar`) et le rappel d'export (`.export-nudge`). `viewport-fit=cover` est ajouté et les éléments collés aux bords gardent une marge sûre : haut sur la bande, bas sur la barre d'annulation et le rappel d'export, côtés par les jetons `--marge-g` / `--marge-d` (conteneur et bande). Sans encoche ni barre de gestes ces marges valent 0 : la mise en page ne bouge pas (suites de tests inchangées). Tests `BordABord` vus échouer avant le code. Effet réel **non vérifié** : aucun appareil à encoche ni S26 ici.
